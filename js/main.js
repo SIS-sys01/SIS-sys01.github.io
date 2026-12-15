@@ -1,5 +1,5 @@
 /* ==========================================================================
-   KSIS 메인 스크립트 — 카드 렌더링, GoSite 필터/검색, KST 궤도 시계, 내비게이션
+   KSIS 메인 스크립트 — 카드 렌더링, 대표 아이콘, 새 탭 보장, 스크롤 액티비티
    ========================================================================== */
 (function () {
   const madeGrid = document.getElementById('made-grid');
@@ -10,6 +10,8 @@
   const statProjects = document.getElementById('stat-projects');
   const statSites = document.getElementById('stat-sites');
   const yearEl = document.getElementById('current-year');
+  const progressBar = document.getElementById('scroll-progress');
+  const satStage = document.getElementById('satellite-stage');
 
   let activeCategory = 'all';
   let searchQuery = '';
@@ -17,14 +19,13 @@
   /* 1. 실시간 한국 표준시(KST) 관제 시계 */
   function updateClock() {
     if (!clockEl) return;
-    const now = new Date();
     const kst = new Intl.DateTimeFormat('ko-KR', {
       timeZone: 'Asia/Seoul',
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
       hour12: false
-    }).format(now);
+    }).format(new Date());
     clockEl.textContent = `KST ${kst}`;
   }
   updateClock();
@@ -34,23 +35,19 @@
     yearEl.textContent = String(new Date().getFullYear());
   }
 
-  /* 2. 히어로 상단 텔레메트리 카운트 자동 반영 */
+  /* 2. 히어로 텔레메트리 수치 자동 반영 */
   const totalSites = GOSITE_CATEGORIES.reduce((sum, cat) => sum + cat.items.length, 0);
   if (statProjects) statProjects.textContent = `${MADE_BY_SIS.length} APP`;
   if (statSites) statSites.textContent = `${totalSites} NODES`;
 
-  /* 3. Made by SIS 카드 렌더링 */
+  /* 3. Made by SIS 컴팩트 카드 렌더링 */
   function renderMadeBySis() {
     if (!madeGrid) return;
 
-    const projectCards = MADE_BY_SIS.map((app) => {
-      const featuresHtml = app.features.map((feat) => `<li>${escapeHtml(feat)}</li>`).join('');
+    madeGrid.innerHTML = MADE_BY_SIS.map((app) => {
       const tagsHtml = app.tags.map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`).join('');
-
       return `
         <article class="glass-card project-card">
-          <div class="card-corner tl"></div>
-          <div class="card-corner br"></div>
           <div class="project-top">
             <span class="project-code">${escapeHtml(app.code)} · ${escapeHtml(app.platform)}</span>
             <span class="project-status">${escapeHtml(app.status)}</span>
@@ -69,28 +66,13 @@
             </div>
           </div>
           <p class="project-desc">${escapeHtml(app.description)}</p>
-          <ul class="feature-list">${featuresHtml}</ul>
           <div class="tag-row">${tagsHtml}</div>
         </article>
       `;
     }).join('');
-
-    const futureSlotHtml = `
-      <aside class="glass-card future-slot" aria-label="다음 프로젝트 예정 슬롯">
-        <div class="future-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-          </svg>
-        </div>
-        <h3>NEXT PAYLOAD</h3>
-        <p>새로운 SIS 프로젝트가 완성되면 이 궤도 슬롯에 순차적으로 배치됩니다.</p>
-      </aside>
-    `;
-
-    madeGrid.innerHTML = projectCards + futureSlotHtml;
   }
 
-  /* 4. GoSite 카테고리 필터 탭 렌더링 */
+  /* 4. Go to Site 카테고리 필터 탭 */
   function renderFilterTabs() {
     if (!filterTabs) return;
 
@@ -125,7 +107,12 @@
     });
   }
 
-  /* 5. GoSite 사이트 카드 렌더링 */
+  /* 5. Go to Site 카드 렌더링 (사이트 실제 대표 파비콘 + 새 탭 오픈 보장) */
+  function buildFaviconUrl(site) {
+    const host = site.iconHost || site.domain.split('/')[0];
+    return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=128`;
+  }
+
   function renderGoSites() {
     if (!gositeContainer) return;
 
@@ -142,32 +129,46 @@
         if (filteredItems.length === 0) return '';
 
         const cardsHtml = filteredItems
-          .map(
-            (site) => `
-            <a
-              href="${escapeHtml(site.url)}"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="site-card ${cat.featured ? 'is-featured' : ''}"
-              style="--card-accent: ${escapeHtml(site.accent)}"
-            >
-              <div class="site-icon" aria-hidden="true">${escapeHtml(site.monogram)}</div>
-              <div class="site-info">
-                <div class="site-name-row">
-                  <span class="site-name">${escapeHtml(site.name)}</span>
-                  ${site.koName && site.koName !== site.name ? `<span class="site-ko">${escapeHtml(site.koName)}</span>` : ''}
+          .map((site) => {
+            const iconHtml = site.customSvg
+              ? site.customSvg
+              : `<img
+                    class="site-favicon"
+                    src="${escapeHtml(buildFaviconUrl(site))}"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                  />
+                  <span class="site-monogram">${escapeHtml(site.monogram)}</span>`;
+            return `
+              <a
+                href="${escapeHtml(site.url)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="site-card ${cat.featured ? 'is-featured' : ''}"
+                style="--card-accent: ${escapeHtml(site.accent)}"
+                data-external-url="${escapeHtml(site.url)}"
+              >
+                <div class="site-icon" aria-hidden="true">
+                  ${iconHtml}
                 </div>
-                <p class="site-desc">${escapeHtml(site.desc)}</p>
-                <span class="site-domain">${escapeHtml(site.domain)}</span>
-              </div>
-              <span class="site-ext" aria-hidden="true">
-                <svg viewBox="0 0 20 20" fill="none">
-                  <path d="M7 13 14 6m0 0H8.5M14 6v5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </span>
-            </a>
-          `
-          )
+                <div class="site-info">
+                  <div class="site-name-row">
+                    <span class="site-name">${escapeHtml(site.name)}</span>
+                    ${site.koName && site.koName !== site.name ? `<span class="site-ko">${escapeHtml(site.koName)}</span>` : ''}
+                  </div>
+                  <p class="site-desc">${escapeHtml(site.desc)}</p>
+                  <span class="site-domain">${escapeHtml(site.domain)}</span>
+                </div>
+                <span class="site-ext" aria-hidden="true" title="새 탭에서 열기">
+                  <svg viewBox="0 0 20 20" fill="none">
+                    <path d="M7 13 14 6m0 0H8.5M14 6v5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+              </a>
+            `;
+          })
           .join('');
 
         return `
@@ -189,6 +190,34 @@
     gositeContainer.innerHTML =
       blocks ||
       `<div class="empty-state">검색어 "<strong>${escapeHtml(searchQuery)}</strong>"에 해당하는 사이트가 없습니다. 다른 키워드로 찾아보세요.</div>`;
+
+    // 대표 아이콘 로딩 실패 시 또는 기본 지구본 아이콘일 경우 모노그램 백업 활성화
+    gositeContainer.querySelectorAll('.site-favicon').forEach((img) => {
+      img.addEventListener('error', () => {
+        const box = img.closest('.site-icon');
+        if (box) box.classList.add('fallback-mode');
+      });
+      img.addEventListener('load', () => {
+        if (img.naturalWidth <= 16 && img.naturalHeight <= 16) {
+          const box = img.closest('.site-icon');
+          if (box) box.classList.add('fallback-mode');
+        }
+      });
+    });
+
+    // 새 탭 / 새 창 오픈 이중 보장 (현재 KSIS 화면이 절대 날아가지 않도록 보호)
+    gositeContainer.querySelectorAll('.site-card[data-external-url]').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        // Ctrl/Shift/휠클릭 등 브라우저 기본 새 탭 동작은 그대로 존중
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        const url = card.getAttribute('data-external-url');
+        if (!url) return;
+        const popup = window.open(url, '_blank', 'noopener,noreferrer');
+        if (popup) {
+          e.preventDefault();
+        }
+      });
+    });
   }
 
   if (searchInput) {
@@ -198,7 +227,44 @@
     });
   }
 
-  /* 6. 모바일 메뉴 토글 & 스크롤 시 활성 메뉴 표시 */
+  /* 6. 스크롤 진행도 바 + 히어로 위성 미세 패럴랙스 + 섹션 등장 액티비티 */
+  function onScroll() {
+    const scrollTop = window.scrollY || 0;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const pct = Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100));
+
+    if (progressBar) {
+      progressBar.style.width = `${pct.toFixed(2)}%`;
+    }
+
+    if (satStage && scrollTop < 700) {
+      const yShift = scrollTop * 0.08;
+      const rot = scrollTop * 0.015;
+      satStage.style.transform = `translateY(${yShift.toFixed(1)}px) rotate(${rot.toFixed(2)}deg)`;
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  const revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && revealEls.length > 0) {
+    const revealObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            revealObs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+    );
+    revealEls.forEach((el) => revealObs.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('is-visible'));
+  }
+
+  /* 7. 모바일 메뉴 토글 & 현재 섹션 활성 표시 */
   const navToggle = document.getElementById('nav-toggle');
   const siteNav = document.getElementById('site-nav');
   const navLinks = Array.from(document.querySelectorAll('.nav-link'));
@@ -222,7 +288,7 @@
     .filter(Boolean);
 
   if ('IntersectionObserver' in window && sections.length > 0) {
-    const observer = new IntersectionObserver(
+    const navObs = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
@@ -233,9 +299,9 @@
           }
         });
       },
-      { rootMargin: '-30% 0px -55% 0px', threshold: 0.05 }
+      { rootMargin: '-28% 0px -55% 0px', threshold: 0.05 }
     );
-    sections.forEach((sec) => observer.observe(sec));
+    sections.forEach((sec) => navObs.observe(sec));
   }
 
   function escapeHtml(value) {
