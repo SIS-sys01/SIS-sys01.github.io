@@ -3,8 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="KSIS — Korea Strategic Intelligence Satellite. 대한민국 전략 위성 콘셉트의 디지털 관제 허브." />
+  <meta name="description" content="KSIS — Korea Strategic Intelligence Satellite. 대한민국 전략 위성 콘셉트의 개인 디지털 관제 허브." />
   <meta name="theme-color" content="#04060c" />
+  <link rel="canonical" href="https://sis-sys01.github.io/" />
+
+  <!-- 카카오톡·문자·SNS 공유용 미리보기 카드 (Open Graph & Twitter Card) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="KSIS" />
+  <meta property="og:title" content="KSIS · Korea Strategic Intelligence Satellite" />
+  <meta property="og:description" content="대한민국 전략 위성 콘셉트의 개인 디지털 관제 허브 — About KSIS · Made by SIS · Go to Site" />
+  <meta property="og:url" content="https://sis-sys01.github.io/" />
+  <meta property="og:image" content="https://sis-sys01.github.io/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="KSIS · Korea Strategic Intelligence Satellite" />
+  <meta name="twitter:description" content="대한민국 전략 위성 콘셉트의 개인 디지털 관제 허브" />
+  <meta name="twitter:image" content="https://sis-sys01.github.io/og-card.png" />
+
   <title>KSIS · Korea Strategic Intelligence Satellite</title>
 
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
@@ -15,7 +31,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
-  <link rel="stylesheet" href="css/style.css?v=20261215g" />
+  <link rel="stylesheet" href="css/style.css?v=20261215i" />
 </head>
 <body>
   <!-- 우주 별빛 + 별자리 연결선 + 스크롤 반응형 궤도 캔버스 -->
@@ -352,7 +368,8 @@
               <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6" />
               <path d="M13.5 13.5 17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
             </svg>
-            <input type="search" id="site-search" placeholder="사이트 이름 검색 (예: AI, 유튜브, 드론...)" autocomplete="off" />
+            <input type="search" id="site-search" placeholder="사이트 검색 (예: AI, 유튜브, 드론...)" autocomplete="off" />
+            <kbd class="search-kbd mono" title="키보드 / 키를 누르면 바로 검색할 수 있습니다">/</kbd>
           </label>
         </div>
 
@@ -375,9 +392,44 @@
     </div>
   </footer>
 
+  <!-- Made by SIS 앱 상세 안내 팝업 (모달) -->
+  <div class="app-modal-backdrop" id="app-modal" role="dialog" aria-modal="true" aria-labelledby="modal-app-title" hidden>
+    <div class="app-modal-panel glass-card">
+      <div class="card-corner tl"></div>
+      <div class="card-corner br"></div>
+      <div class="app-modal-head">
+        <div class="app-modal-brand">
+          <div class="project-emblem" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none">
+              <circle cx="14" cy="15.5" r="8.5" stroke="currentColor" stroke-width="1.8" />
+              <path d="M14 15.5V10.5M14 15.5L17.5 17.5" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M11 4.5h6M14 4.5V7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <span class="project-code" id="modal-app-code">APP-01</span>
+            <h3 class="app-modal-title" id="modal-app-title">GymTimer</h3>
+            <p class="project-subtitle" id="modal-app-subtitle"></p>
+          </div>
+        </div>
+        <button type="button" class="app-modal-close" id="app-modal-close" aria-label="상세 창 닫기">✕</button>
+      </div>
+      <div class="app-modal-body" id="app-modal-body"></div>
+    </div>
+  </div>
+
   <!-- 우하단 스크롤 추종 원형 퀵 메뉴 (...) -->
   <div class="fab-nav" id="fab-nav">
     <div class="fab-menu" id="fab-menu" role="menu" aria-label="빠른 섹션 이동" hidden>
+      <a href="#top" class="fab-menu-item fab-orb" role="menuitem" data-section="top" aria-label="맨 위로">
+        <span class="fab-tooltip" aria-hidden="true">맨 위로</span>
+        <span class="fab-orb-circle">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 19V5m0 0-5 5m5-5 5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="fab-orb-label mono">TOP</span>
+        </span>
+      </a>
       <a href="#about" class="fab-menu-item fab-orb" role="menuitem" data-section="about" aria-label="About KSIS">
         <span class="fab-tooltip" aria-hidden="true">About KSIS</span>
         <span class="fab-orb-circle">
@@ -430,8 +482,8 @@
     </button>
   </div>
 
-  <script src="js/data.js?v=20261215g"></script>
-  <script src="js/orbital-bg.js?v=20261215g"></script>
-  <script src="js/main.js?v=20261215g"></script>
+  <script src="js/data.js?v=20261215i"></script>
+  <script src="js/orbital-bg.js?v=20261215i"></script>
+  <script src="js/main.js?v=20261215i"></script>
 </body>
 </html>

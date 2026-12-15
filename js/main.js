@@ -16,6 +16,12 @@
   const yearEl = document.getElementById('current-year');
   const progressBar = document.getElementById('scroll-progress');
   const satStage = document.getElementById('satellite-stage');
+  const appModal = document.getElementById('app-modal');
+  const appModalClose = document.getElementById('app-modal-close');
+  const modalAppCode = document.getElementById('modal-app-code');
+  const modalAppTitle = document.getElementById('modal-app-title');
+  const modalAppSubtitle = document.getElementById('modal-app-subtitle');
+  const modalAppBody = document.getElementById('app-modal-body');
 
   let madeExpanded = false;
   let activeCategory = 'all';
@@ -63,7 +69,7 @@
       .map((app) => {
         const tagsHtml = app.tags.map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`).join('');
         return `
-          <article class="glass-card project-card">
+          <article class="glass-card project-card" role="button" tabindex="0" data-app-id="${escapeHtml(app.id)}" aria-label="${escapeHtml(app.name)} 상세 안내 열기">
             <div class="project-top">
               <span class="project-code">${escapeHtml(app.code)} · ${escapeHtml(app.platform)}</span>
               <span class="project-status">${escapeHtml(app.status)}</span>
@@ -83,10 +89,29 @@
             </div>
             <p class="project-desc">${escapeHtml(app.description)}</p>
             <div class="tag-row">${tagsHtml}</div>
+            <div class="project-card-foot">
+              <span>상세 사용법 보기</span>
+              <span aria-hidden="true">↗</span>
+            </div>
           </article>
         `;
       })
       .join('');
+
+    madeGrid.querySelectorAll('.project-card[data-app-id]').forEach((card) => {
+      const openHandler = () => {
+        const appId = card.getAttribute('data-app-id');
+        const found = MADE_BY_SIS.find((item) => item.id === appId);
+        if (found) openAppModal(found);
+      };
+      card.addEventListener('click', openHandler);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openHandler();
+        }
+      });
+    });
 
     // 섹션 상단 우측 '··· 더보기 / 접기' 버튼
     if (madeHeadControls) {
@@ -145,6 +170,78 @@
     const bottomBtn = document.getElementById('made-bottom-toggle');
     if (topBtn) topBtn.addEventListener('click', toggleMade);
     if (bottomBtn) bottomBtn.addEventListener('click', toggleMade);
+  }
+
+  /* 3-1. Made by SIS 앱 상세 안내 팝업 열기 / 닫기 */
+  function openAppModal(app) {
+    if (!appModal || !modalAppBody) return;
+    if (modalAppCode) modalAppCode.textContent = `${app.code} · ${app.platform}`;
+    if (modalAppTitle) modalAppTitle.textContent = app.name;
+    if (modalAppSubtitle) modalAppSubtitle.textContent = app.subtitle;
+
+    const details = app.details || {};
+    const modesHtml =
+      details.modes && details.modes.length > 0
+        ? `<div>
+             <div class="modal-section-label">CORE MODES</div>
+             <div class="modal-modes-grid">
+               ${details.modes
+                 .map(
+                   (m) => `<div class="modal-mode-box">
+                             <h4>${escapeHtml(m.title)}</h4>
+                             <p>${escapeHtml(m.desc)}</p>
+                           </div>`
+                 )
+                 .join('')}
+             </div>
+           </div>`
+        : '';
+
+    const highlightsHtml =
+      details.highlights && details.highlights.length > 0
+        ? `<div>
+             <div class="modal-section-label">KEY FEATURES</div>
+             <ul class="modal-highlight-list">
+               ${details.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
+             </ul>
+           </div>`
+        : '';
+
+    const linksHtml =
+      details.links && details.links.length > 0
+        ? `<div class="modal-links-row">
+             ${details.links
+               .map(
+                 (l) => `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">${escapeHtml(l.label)} ↗</a>`
+               )
+               .join('')}
+           </div>`
+        : '';
+
+    const releaseHtml = details.releaseNote
+      ? `<div class="modal-release-bar">
+           <span>${escapeHtml(details.releaseNote)}</span>
+           ${linksHtml}
+         </div>`
+      : linksHtml;
+
+    modalAppBody.innerHTML = `<p class="project-desc">${escapeHtml(app.description)}</p>${modesHtml}${highlightsHtml}${releaseHtml}`;
+    appModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (appModalClose) appModalClose.focus();
+  }
+
+  function closeAppModal() {
+    if (!appModal || appModal.hidden) return;
+    appModal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  if (appModal && appModalClose) {
+    appModalClose.addEventListener('click', closeAppModal);
+    appModal.addEventListener('click', (e) => {
+      if (e.target === appModal) closeAppModal();
+    });
   }
 
   /* 4. Go to Site 카테고리 필터 탭 (순서: 주요 포털 -> AI -> 업무 -> 영상 -> 게임 -> 기타) */
@@ -477,6 +574,11 @@
       item.addEventListener('click', (e) => {
         const targetId = item.getAttribute('href');
         setFabOpen(false);
+        if (targetId === '#top') {
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
         if (targetId && targetId.startsWith('#')) {
           const targetEl = document.querySelector(targetId);
           if (targetEl) {
@@ -496,6 +598,26 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         setFabOpen(false);
+        closeAppModal();
+        if (document.activeElement === searchInput && searchInput) {
+          searchInput.blur();
+        }
+        return;
+      }
+
+      // 키보드 '/' 단축키: Go to Site 검색창으로 즉시 이동 & 포커스
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (searchInput) {
+          e.preventDefault();
+          const gositeSec = document.getElementById('gosite');
+          if (gositeSec) gositeSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          window.setTimeout(() => {
+            searchInput.focus();
+            searchInput.select();
+          }, 180);
+        }
       }
     });
   }

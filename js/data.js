@@ -15,7 +15,27 @@ const MADE_BY_SIS = [
     platform: 'Flutter · Android',
     description:
       '운동·휴식 스와이프 전환, 반복 횟수 자동 카운트, 터치 잠금, 유튜브 분할 화면과 프리셋 저장을 지원하는 집중형 운동 타이머입니다.',
-    tags: ['Timer Switch', 'Royal Set', 'YouTube 분할', 'Preset']
+    tags: ['Timer Switch', 'Royal Set', 'YouTube 분할', 'Preset'],
+    details: {
+      modes: [
+        {
+          title: 'Timer Switch (인터벌 타이머)',
+          desc: '운동·휴식 30초~600초(30초 단위) 조절, 전체 30분~180분 또는 세트 1~100회 설정, 숫자 영역 우측 스와이프로 단계 즉시 전환, 종료 10초 전 배경 맥동 경고'
+        },
+        {
+          title: 'Royal Set (반복 횟수 카운트)',
+          desc: 'READY 준비(5~30초) 대기 후 설정 간격(1~60초)마다 목표 횟수(5~100회)를 자동으로 카운트해 운동 리듬 유지'
+        }
+      ],
+      highlights: [
+        '숫자 영역 상·하 스와이프로 운동 중 화면 터치 잠금 ON/OFF',
+        '유튜브 서치 분할 화면 및 즐겨찾기 슬롯 길게 눌러 저장·관리',
+        '자주 쓰는 운동 루틴을 PRESET으로 저장해 1초 만에 불러오기',
+        '오디오 덕킹(알림음 재생 시 배경음악 볼륨 자동 조절) 지원'
+      ],
+      releaseNote: '안드로이드 앱 배포·스토어 등록 준비 중 (추후 다운로드 링크 연결 예정)',
+      links: []
+    }
   }
 ];
 
