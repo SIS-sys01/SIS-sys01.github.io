@@ -295,6 +295,89 @@ const GOSITE_CATEGORIES = [
     ]
   },
   {
+    id: 'stock',
+    title: '주식',
+    enTitle: 'STOCKS & OFFICIAL FINANCE',
+    badge: 'STOCK',
+    featured: false,
+    defaultOpen: false,
+    items: [
+      {
+        name: 'KRX 정보데이터',
+        koName: '한국거래소 공식',
+        url: 'https://data.krx.co.kr',
+        domain: 'data.krx.co.kr',
+        iconHost: 'data.krx.co.kr',
+        desc: '한국거래소 공식 포털 — 코스피·코스닥 지수, 종목 시세, 외국인·기관 수급 및 공매도 원천 데이터',
+        accent: '#0284c7',
+        monogram: 'KRX'
+      },
+      {
+        name: 'DART 전자공시',
+        koName: '금융감독원 공식',
+        url: 'https://dart.fss.or.kr',
+        domain: 'dart.fss.or.kr',
+        iconHost: 'dart.fss.or.kr',
+        desc: '금융감독원 공식 공시 시스템 — 상장사 사업보고서, 분기 실적, 재무제표 및 주요 공시 원문 조회',
+        accent: '#2563eb',
+        monogram: 'DT'
+      },
+      {
+        name: 'SEIBro 세이브로',
+        koName: '한국예탁결제원 공식',
+        url: 'https://seibro.or.kr',
+        domain: 'seibro.or.kr',
+        iconHost: 'seibro.or.kr',
+        desc: '한국예탁결제원 증권정보 포털 — 배당금·배당락 일정, 해외주식(서학개미) 순매수·보관금액 통계',
+        accent: '#0ea5e9',
+        monogram: 'SB'
+      },
+      {
+        name: '네이버 페이 증권',
+        koName: '국내·해외 시세',
+        url: 'https://finance.naver.com',
+        domain: 'finance.naver.com',
+        iconHost: 'finance.naver.com',
+        desc: '국내·미국 실시간 주가, 업종별 시황, 종목 뉴스, 컨센서스 및 재무 차트를 가장 빠르게 확인',
+        accent: '#03c75a',
+        monogram: 'NF'
+      },
+      {
+        name: '인베스팅닷컴',
+        koName: 'Investing.com',
+        url: 'https://kr.investing.com',
+        domain: 'kr.investing.com',
+        iconHost: 'kr.investing.com',
+        playUrl: 'https://play.google.com/store/apps/details?id=com.fusionmedia.investing',
+        desc: '미국·글로벌 주가지수, 나스닥 선물, 원·달러 환율, 원자재 및 주요 경제지표 캘린더 실시간 제공',
+        accent: '#f97316',
+        monogram: 'IV'
+      },
+      {
+        name: '트레이딩뷰',
+        koName: 'TradingView',
+        url: 'https://kr.tradingview.com',
+        domain: 'kr.tradingview.com',
+        iconHost: 'kr.tradingview.com',
+        playUrl: 'https://play.google.com/store/apps/details?id=com.tradingview.tradingviewapp',
+        desc: '글로벌 표준 전문가급 실시간 차트 — 국내·미국 주식, ETF, 지수 기술적 보조지표 분석 특화',
+        accent: '#38bdf8',
+        monogram: 'TV'
+      },
+      {
+        name: '야후 파이낸스',
+        koName: 'Yahoo Finance',
+        url: 'https://finance.yahoo.com',
+        domain: 'finance.yahoo.com',
+        iconHost: 'finance.yahoo.com',
+        playUrl: 'https://play.google.com/store/apps/details?id=com.yahoo.mobile.client.android.finance',
+        desc: '미국 주식 실적 발표, 애널리스트 목표 주가, 기업 재무제표 및 글로벌 금융 뉴스 대표 포털',
+        accent: '#7c3aed',
+        monogram: 'YF'
+      }
+    ]
+  },
+  {
     id: 'video',
     title: '영상',
     enTitle: 'MEDIA & STREAMING',

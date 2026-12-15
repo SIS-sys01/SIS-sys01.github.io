@@ -440,16 +440,40 @@ input {
 
 .telemetry-bar {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.8rem;
-  max-width: 520px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.72rem;
+  max-width: 540px;
 }
 
 .telemetry-item {
-  padding: 0.74rem 0.9rem;
+  padding: 0.74rem 0.92rem;
   border-radius: 12px;
   background: rgba(9, 14, 27, 0.74);
   border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.telemetry-visitors {
+  transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.telemetry-visitors:hover {
+  border-color: var(--border-glow);
+  background: rgba(14, 24, 44, 0.9);
+  transform: translateY(-2px);
+}
+
+.visitor-badge {
+  display: block;
+  height: 20px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+  border-radius: 4px;
+  margin-top: 2px;
 }
 
 .telemetry-label {
@@ -2211,16 +2235,16 @@ svg.sub-app-icon {
   }
 
   .telemetry-bar {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
   }
 
   .telemetry-item {
-    padding: 0.62rem 0.65rem;
+    padding: 0.65rem 0.75rem;
   }
 
   .telemetry-value {
-    font-size: 0.74rem;
+    font-size: 0.8rem;
   }
 
   .spec-grid,
