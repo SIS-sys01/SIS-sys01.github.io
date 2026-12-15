@@ -315,6 +315,14 @@
           })
           .join('');
 
+        const bodyHtml = isOpen
+          ? `<div class="category-body">
+              <div class="site-grid ${cat.featured ? 'featured-grid' : ''}">
+                ${cardsHtml}
+              </div>
+            </div>`
+          : '';
+
         return `
           <div class="category-block ${isOpen ? 'is-open' : 'is-collapsed'}" data-category="${cat.id}">
             <button
@@ -332,11 +340,7 @@
                 <span class="chevron" aria-hidden="true">${isOpen ? '▲' : '▼'}</span>
               </span>
             </button>
-            <div class="category-body" ${isOpen ? '' : 'hidden'}>
-              <div class="site-grid ${cat.featured ? 'featured-grid' : ''}">
-                ${cardsHtml}
-              </div>
-            </div>
+            ${bodyHtml}
           </div>
         `;
       })

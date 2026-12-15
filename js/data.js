@@ -122,6 +122,17 @@ const GOSITE_CATEGORIES = [
         meta: { country: '미국', signup: '간편 가입', price: '무료 / 유료' }
       },
       {
+        name: 'Grok',
+        koName: '그록',
+        url: 'https://grok.com',
+        domain: 'grok.com',
+        iconHost: 'grok.com',
+        desc: 'xAI 실시간 웹·X 연동 대화형 AI',
+        accent: '#e2e8f0',
+        monogram: 'GK',
+        meta: { country: '미국', signup: '간편 가입', price: '무료 / 유료' }
+      },
+      {
         name: '모두의 AI',
         koName: '대국민 AI 포털',
         url: 'https://ai4all.go.kr',
@@ -131,6 +142,17 @@ const GOSITE_CATEGORIES = [
         accent: '#3b82f6',
         monogram: 'AI',
         meta: { country: '한국', signup: '간편 인증', price: '무료(공공)' }
+      },
+      {
+        name: '에이닷올',
+        koName: 'SKT A.ll',
+        url: 'https://adot.ai',
+        domain: 'adot.ai',
+        iconHost: 'adot.ai',
+        desc: 'SKT 대국민 AI (웹·전화 1532-1000)',
+        accent: '#6366f1',
+        monogram: 'A.',
+        meta: { country: '한국', signup: '간편·무가입', price: '무료(공공)' }
       },
       {
         name: '이음큐브',
@@ -185,16 +207,6 @@ const GOSITE_CATEGORIES = [
         monogram: 'WN'
       },
       {
-        name: 'Q-Net',
-        koName: '국가자격시험',
-        url: 'https://www.q-net.or.kr',
-        domain: 'q-net.or.kr',
-        iconHost: 'www.q-net.or.kr',
-        desc: '국가기술자격·과정평가형 시험 일정 및 접수',
-        accent: '#14b8a6',
-        monogram: 'QN'
-      },
-      {
         name: 'NCS',
         koName: '국가직무능력표준',
         url: 'https://www.ncs.go.kr',
@@ -203,6 +215,26 @@ const GOSITE_CATEGORIES = [
         desc: 'NCS 학습모듈 및 직무능력표준 공식 포털',
         accent: '#6366f1',
         monogram: 'NC'
+      },
+      {
+        name: '큐넷',
+        koName: 'Q-Net 국가자격',
+        url: 'https://www.q-net.or.kr',
+        domain: 'q-net.or.kr',
+        iconHost: 'www.q-net.or.kr',
+        desc: '국가기술자격 시험 일정·원서접수 공식 포털',
+        accent: '#14b8a6',
+        monogram: 'QN'
+      },
+      {
+        name: '씨큐넷',
+        koName: 'CQ-Net 과정평가형',
+        url: 'https://c.q-net.or.kr',
+        domain: 'c.q-net.or.kr',
+        iconHost: 'www.q-net.or.kr',
+        desc: '과정평가형·일학습병행 자격 공식 포털',
+        accent: '#06b6d4',
+        monogram: 'CQ'
       },
       {
         name: '사람인',
