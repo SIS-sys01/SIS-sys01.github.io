@@ -440,6 +440,10 @@
   const navToggle = document.getElementById('nav-toggle');
   const siteNav = document.getElementById('site-nav');
   const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+  const fabNav = document.getElementById('fab-nav');
+  const fabTrigger = document.getElementById('fab-trigger');
+  const fabMenu = document.getElementById('fab-menu');
+  const fabItems = Array.from(document.querySelectorAll('.fab-menu-item'));
 
   if (navToggle && siteNav) {
     navToggle.addEventListener('click', () => {
@@ -455,6 +459,47 @@
     });
   }
 
+  /* 우하단 퀵 메뉴 팝업 (...) 열기/닫기 및 부드러운 이동 */
+  function setFabOpen(open) {
+    if (!fabTrigger || !fabMenu) return;
+    fabTrigger.setAttribute('aria-expanded', String(open));
+    fabMenu.hidden = !open;
+  }
+
+  if (fabTrigger && fabMenu) {
+    fabTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const currentlyOpen = fabTrigger.getAttribute('aria-expanded') === 'true';
+      setFabOpen(!currentlyOpen);
+    });
+
+    fabItems.forEach((item) => {
+      item.addEventListener('click', (e) => {
+        const targetId = item.getAttribute('href');
+        setFabOpen(false);
+        if (targetId && targetId.startsWith('#')) {
+          const targetEl = document.querySelector(targetId);
+          if (targetEl) {
+            e.preventDefault();
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (fabNav && !fabNav.contains(e.target)) {
+        setFabOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        setFabOpen(false);
+      }
+    });
+  }
+
   const sections = ['about', 'made', 'gosite']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
@@ -467,6 +512,9 @@
             const id = entry.target.id;
             navLinks.forEach((link) => {
               link.classList.toggle('active', link.dataset.section === id);
+            });
+            fabItems.forEach((item) => {
+              item.classList.toggle('active', item.dataset.section === id);
             });
           }
         });

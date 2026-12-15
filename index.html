@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
-  <link rel="stylesheet" href="css/style.css?v=20261215c" />
+  <link rel="stylesheet" href="css/style.css?v=20261215d" />
 </head>
 <body>
   <!-- 우주 별빛 + 별자리 연결선 + 스크롤 반응형 궤도 캔버스 -->
@@ -375,8 +375,42 @@
     </div>
   </footer>
 
-  <script src="js/data.js?v=20261215c"></script>
-  <script src="js/orbital-bg.js?v=20261215c"></script>
-  <script src="js/main.js?v=20261215c"></script>
+  <!-- 우하단 스크롤 추종 퀵 메뉴 팝업 (...) -->
+  <div class="fab-nav" id="fab-nav">
+    <div class="fab-menu" id="fab-menu" role="menu" aria-label="빠른 섹션 이동" hidden>
+      <a href="#about" class="fab-menu-item" role="menuitem" data-section="about">
+        <span class="fab-code mono">01</span>
+        <span>About KSIS</span>
+      </a>
+      <a href="#made" class="fab-menu-item" role="menuitem" data-section="made">
+        <span class="fab-code mono">02</span>
+        <span>Made by SIS</span>
+      </a>
+      <a href="#gosite" class="fab-menu-item" role="menuitem" data-section="gosite">
+        <span class="fab-code mono">03</span>
+        <span>Go to Site</span>
+      </a>
+    </div>
+    <button
+      type="button"
+      class="fab-trigger"
+      id="fab-trigger"
+      aria-label="빠른 이동 메뉴 열기"
+      aria-haspopup="true"
+      aria-expanded="false"
+      aria-controls="fab-menu"
+      title="빠른 이동 메뉴"
+    >
+      <span class="fab-dots" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+    </button>
+  </div>
+
+  <script src="js/data.js?v=20261215d"></script>
+  <script src="js/orbital-bg.js?v=20261215d"></script>
+  <script src="js/main.js?v=20261215d"></script>
 </body>
 </html>
