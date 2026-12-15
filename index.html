@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="KSIS — Strategic Intelligence Satellite. 전략 위성 콘셉트의 개인 디지털 허브, Made by SIS 및 GoSite 바로가기." />
+  <meta name="theme-color" content="#04060c" />
+  <title>KSIS · Strategic Intelligence Satellite</title>
+
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+  <!-- 폰트: 미래지향적 위성 헤딩(Orbitron), 모노스페이스(JetBrains Mono), 깔끔한 한글(Pretendard) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 우주 별빛 + 위성 궤도 실시간 배경 캔버스 -->
+  <canvas id="orbital-canvas" aria-hidden="true"></canvas>
+  <div class="space-vignette" aria-hidden="true"></div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <!-- 상단 고정 내비게이션 -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="KSIS 홈으로 이동">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <ellipse cx="18" cy="18" rx="15" ry="6.2" transform="rotate(-26 18 18)" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.75" />
+            <circle cx="18" cy="18" r="5" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="18" cy="18" r="2" fill="#e0f2fe" />
+            <circle cx="29.5" cy="11.5" r="2.2" fill="#38bdf8" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">KSIS</span>
+          <span class="brand-sub">STRATEGIC SATELLITE</span>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="주요 메뉴">
+        <a href="#about" class="nav-link" data-section="about">
+          <span class="nav-code">01</span> About KSIS
+        </a>
+        <a href="#made" class="nav-link" data-section="made">
+          <span class="nav-code">02</span> Made by SIS
+        </a>
+        <a href="#gosite" class="nav-link" data-section="gosite">
+          <span class="nav-code">03</span> GoSite
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 히어로 섹션: 전략 위성 관제 대시보드 -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="mono">ORBITAL LINK ACTIVE · SIS-01</span>
+            <span class="status-sep" aria-hidden="true">|</span>
+            <span class="mono" id="mission-clock">KST --:--:--</span>
+          </div>
+
+          <h1 id="hero-title" class="hero-title">
+            <span class="title-glow">KSIS</span>
+            <span class="title-sub">Strategic Intelligence Satellite</span>
+          </h1>
+
+          <p class="hero-desc">
+            깊은 어둠 속 궤도 위에서 넓게 조망하는 <strong>전략 위성(SIS)</strong>처럼,<br class="desktop-br" />
+            직접 만든 디지털 작품과 자주 찾는 웹 거점을 한곳에 연결하는 개인 관제 허브입니다.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#gosite" class="btn btn-primary">
+              <span>GoSite 바로가기</span>
+              <svg class="btn-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10h12m0 0-4.5-4.5M16 10l-4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            <a href="#made" class="btn btn-ghost">Made by SIS 보기</a>
+            <a href="#about" class="btn btn-ghost">About KSIS</a>
+          </div>
+
+          <div class="telemetry-bar" aria-label="KSIS 시스템 상태">
+            <div class="telemetry-item">
+              <span class="telemetry-label">CALLSIGN</span>
+              <span class="telemetry-value">KSIS / SIS-01</span>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-label">PAYLOAD</span>
+              <span class="telemetry-value" id="stat-projects">1 APP</span>
+            </div>
+            <div class="telemetry-item">
+              <span class="telemetry-label">LINKED SITES</span>
+              <span class="telemetry-value" id="stat-sites">14 NODES</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 전략 위성 & 지구 궤도 SVG 비주얼 -->
+        <div class="hero-visual" aria-hidden="true">
+          <div class="satellite-stage">
+            <div class="orbital-ring ring-outer"></div>
+            <div class="orbital-ring ring-mid"></div>
+            <div class="orbital-ring ring-inner"></div>
+            <div class="radar-sweep"></div>
+
+            <!-- 지구 실루엣 및 궤도선 + 전략 위성 본체 -->
+            <svg class="satellite-svg" viewBox="0 0 420 420" fill="none">
+              <defs>
+                <radialGradient id="earthGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#1e3a5f" stop-opacity="0.95" />
+                  <stop offset="55%" stop-color="#0b1528" stop-opacity="0.98" />
+                  <stop offset="100%" stop-color="#03050a" stop-opacity="1" />
+                </radialGradient>
+                <radialGradient id="earthGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="68%" stop-color="#38bdf8" stop-opacity="0" />
+                  <stop offset="92%" stop-color="#38bdf8" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="solarPanel" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="50%" stop-color="#1d4ed8" />
+                  <stop offset="100%" stop-color="#0f172a" />
+                </linearGradient>
+                <linearGradient id="beamGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+
+              <!-- 대기권 글로우 & 지구 본체 -->
+              <circle cx="210" cy="235" r="138" fill="url(#earthGlow)" />
+              <circle cx="210" cy="235" r="112" fill="url(#earthGrad)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.2" />
+
+              <!-- 위도/경도 와이어프레임 -->
+              <ellipse cx="210" cy="235" rx="112" ry="38" stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="3 5" />
+              <ellipse cx="210" cy="235" rx="68" ry="112" stroke="#38bdf8" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="3 5" />
+              <path d="M112 195 Q210 165 308 195" stroke="#38bdf8" stroke-opacity="0.18" stroke-width="1" />
+              <path d="M118 280 Q210 310 302 280" stroke="#38bdf8" stroke-opacity="0.15" stroke-width="1" />
+
+              <!-- 지상 통신 노드 포인트 -->
+              <circle cx="235" cy="198" r="3.2" fill="#38bdf8" />
+              <circle cx="235" cy="198" r="9" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1" class="pulse-ring" />
+              <circle cx="176" cy="222" r="2.2" fill="#818cf8" />
+              <circle cx="268" cy="248" r="2.2" fill="#38bdf8" fill-opacity="0.8" />
+
+              <!-- 위성 궤도 아크 -->
+              <ellipse cx="210" cy="215" rx="182" ry="62" transform="rotate(-24 210 215)" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="6 6" />
+              <ellipse cx="210" cy="215" rx="164" ry="88" transform="rotate(18 210 215)" stroke="#6366f1" stroke-opacity="0.25" stroke-width="1" />
+
+              <!-- 위성 스캔 빔 -->
+              <polygon points="274,104 218,195 256,204" fill="url(#beamGrad)" />
+
+              <!-- 전략 위성(SIS) 본체 그룹 -->
+              <g class="satellite-craft" transform="translate(274, 104) rotate(-22)">
+                <!-- 좌측 태양광 패널 -->
+                <rect x="-56" y="-11" width="38" height="22" rx="2" fill="url(#solarPanel)" stroke="#7dd3fc" stroke-width="1.1" />
+                <line x1="-43" y1="-11" x2="-43" y2="11" stroke="#bae6fd" stroke-opacity="0.45" stroke-width="0.8" />
+                <line x1="-30" y1="-11" x2="-30" y2="11" stroke="#bae6fd" stroke-opacity="0.45" stroke-width="0.8" />
+                <line x1="-56" y1="0" x2="-18" y2="0" stroke="#bae6fd" stroke-opacity="0.45" stroke-width="0.8" />
+
+                <!-- 우측 태양광 패널 -->
+                <rect x="18" y="-11" width="38" height="22" rx="2" fill="url(#solarPanel)" stroke="#7dd3fc" stroke-width="1.1" />
+                <line x1="31" y1="-11" x2="31" y2="11" stroke="#bae6fd" stroke-opacity="0.45" stroke-width="0.8" />
+                <line x1="44" y1="-11" x2="44" y2="11" stroke="#bae6fd" stroke-opacity="0.45" stroke-width="0.8" />
+                <line x1="18" y1="0" x2="56" y2="0" stroke="#bae6fd" stroke-opacity="0.45" stroke-width="0.8" />
+
+                <!-- 연결 암 -->
+                <line x1="-18" y1="0" x2="-11" y2="0" stroke="#e0f2fe" stroke-width="2" />
+                <line x1="11" y1="0" x2="18" y2="0" stroke="#e0f2fe" stroke-width="2" />
+
+                <!-- 중앙 모듈 본체 -->
+                <rect x="-11" y="-13" width="22" height="26" rx="4" fill="#0f172a" stroke="#e0f2fe" stroke-width="1.5" />
+                <rect x="-6" y="-8" width="12" height="10" rx="1.5" fill="#38bdf8" fill-opacity="0.28" stroke="#38bdf8" stroke-width="0.9" />
+                <circle cx="0" cy="7" r="2.2" fill="#38bdf8" />
+
+                <!-- 하단 통신 접시 안테나 -->
+                <path d="M-7 16 Q0 23 7 16" stroke="#7dd3fc" stroke-width="1.4" fill="none" />
+                <line x1="0" y1="13" x2="0" y2="21" stroke="#7dd3fc" stroke-width="1.2" />
+                <circle cx="0" cy="22" r="1.8" fill="#e0f2fe" />
+              </g>
+            </svg>
+
+            <div class="hud-tag hud-top-left mono">ALT 540 KM</div>
+            <div class="hud-tag hud-bottom-right mono">SIG LOCK · 99.8%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 섹션 1: About KSIS (개인정보 제외 간단 정보) -->
+    <section class="section" id="about" aria-labelledby="about-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow mono">SECTOR 01 · MISSION BRIEFING</span>
+          <h2 id="about-heading" class="section-title">About KSIS</h2>
+          <p class="section-lead">
+            개인정보는 비워두고, <strong>전략 위성(Strategic Intelligence Satellite)</strong>의 시선과 창작 철학만 간결하게 담았습니다.
+          </p>
+        </div>
+
+        <div class="about-layout">
+          <article class="glass-card about-main">
+            <div class="card-corner tl"></div>
+            <div class="card-corner br"></div>
+            <div class="about-badge mono">IDENTIFICATION · KSIS</div>
+            <h3>궤도 위에서 아이디어를 포착하고 실행하는 개인 베이스캠프</h3>
+            <p>
+              <strong>KSIS</strong>는 <em>Strategic Intelligence Satellite(전략 위성)</em>에서 영감을 받은 개인 브랜드이자 디지털 관제실입니다.
+              높은 궤도에서 전체 지형을 한눈에 내려다보듯, 일상의 불편함과 흥미로운 아이디어를 차분하게 정리하고
+              실제로 쓸 수 있는 앱과 도구로 만들어 갑니다.
+            </p>
+            <p>
+              이 공간에는 불필요한 개인 신상 정보 대신, 직접 제작한 프로젝트(<strong>Made by SIS</strong>)와
+              매일 사용하는 핵심 웹 거점(<strong>GoSite</strong>)을 깔끔하게 정리해 두었습니다.
+            </p>
+
+            <dl class="spec-grid">
+              <div class="spec-box">
+                <dt>CODENAME</dt>
+                <dd>KSIS / SIS</dd>
+              </div>
+              <div class="spec-box">
+                <dt>CONCEPT</dt>
+                <dd>Strategic Satellite</dd>
+              </div>
+              <div class="spec-box">
+                <dt>FOCUS</dt>
+                <dd>App · AI · Web Hub</dd>
+              </div>
+              <div class="spec-box">
+                <dt>PRIVACY</dt>
+                <dd>Zero Personal Info</dd>
+              </div>
+            </dl>
+          </article>
+
+          <div class="pillar-stack">
+            <article class="glass-card pillar-card">
+              <div class="pillar-icon mono">S</div>
+              <div>
+                <h4>Strategic · 전략적 시야</h4>
+                <p>복잡한 문제를 멀리서 한눈에 바라보고, 가장 실용적이고 깔끔한 해답을 설계합니다.</p>
+              </div>
+            </article>
+
+            <article class="glass-card pillar-card">
+              <div class="pillar-icon mono">I</div>
+              <div>
+                <h4>Intelligence · 지능형 도구</h4>
+                <p>다양한 AI와 디지털 기술을 적극적으로 연결해 작업 효율과 창작의 폭을 넓힙니다.</p>
+              </div>
+            </article>
+
+            <article class="glass-card pillar-card">
+              <div class="pillar-icon mono">S</div>
+              <div>
+                <h4>Satellite · 연결의 허브</h4>
+                <p>직접 만든 앱과 자주 방문하는 사이트를 하나의 궤도 안에서 빠르게 호출합니다.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 섹션 2: Made by SIS (GymTimer 전시) -->
+    <section class="section" id="made" aria-labelledby="made-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow mono">SECTOR 02 · DEPLOYED PAYLOAD</span>
+          <h2 id="made-heading" class="section-title">Made by SIS</h2>
+          <p class="section-lead">
+            직접 기획하고 제작한 디지털 작품들을 기록하는 공간입니다.
+          </p>
+        </div>
+
+        <!-- js/main.js가 js/data.js의 내용을 읽어 카드를 자동 생성합니다 -->
+        <div class="made-grid" id="made-grid"></div>
+      </div>
+    </section>
+
+    <!-- 섹션 3: GoSite (자주 가는 사이트 모음) -->
+    <section class="section" id="gosite" aria-labelledby="gosite-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-eyebrow mono">SECTOR 03 · UPLINK DIRECTORY</span>
+          <h2 id="gosite-heading" class="section-title">GoSite</h2>
+          <p class="section-lead">
+            자주 방문하거나 중요하게 활용하는 핵심 사이트들을 분류별로 빠르게 연결합니다.
+          </p>
+        </div>
+
+        <!-- 카테고리 필터 + 빠른 검색 컨트롤 -->
+        <div class="gosite-toolbar">
+          <div class="filter-tabs" id="filter-tabs" role="tablist" aria-label="사이트 분류 필터"></div>
+
+          <label class="search-box" aria-label="사이트 검색">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6" />
+              <path d="M13.5 13.5 17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <input type="search" id="site-search" placeholder="사이트 이름 검색 (예: AI, 유튜브, 드론...)" autocomplete="off" />
+          </label>
+        </div>
+
+        <!-- js/main.js가 분류별 사이트 카드를 자동 생성합니다 -->
+        <div id="gosite-container" class="gosite-container"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="mono footer-code">KSIS · SIS-01</span>
+        <span class="footer-desc">Strategic Intelligence Satellite Personal Hub</span>
+      </div>
+      <div class="footer-meta mono">
+        <span>ORBIT: GITHUB PAGES</span>
+        <span aria-hidden="true">·</span>
+        <span>&copy; <span id="current-year">2026</span> KSIS</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/orbital-bg.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
