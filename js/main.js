@@ -376,6 +376,24 @@
                  </div>`
               : '';
 
+            // 공식 안드로이드 앱이 있는 경우 구글 플레이스토어 바로가기 배지 생성
+            const playBadgeHtml = site.playUrl
+              ? `<a
+                   href="${escapeHtml(site.playUrl)}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="site-play-btn"
+                   data-external-url="${escapeHtml(site.playUrl)}"
+                   title="${escapeHtml(site.name)} 공식 앱 (Google Play 스토어)"
+                   aria-label="${escapeHtml(site.name)} Google Play 스토어 앱 열기"
+                 >
+                   <svg class="play-tri" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                     <path d="M3.2 2.2 13 8 3.2 13.8V2.2Z" fill="currentColor" />
+                   </svg>
+                   <span class="mono">APP</span>
+                 </a>`
+              : '';
+
             const isComplex = Boolean(subAppsHtml || metaHtml);
 
             return `
@@ -383,28 +401,41 @@
                 class="site-card ${cat.featured ? 'is-featured' : ''} ${isComplex ? 'has-footer' : ''}"
                 style="--card-accent: ${escapeHtml(site.accent)}"
               >
-                <a
-                  href="${escapeHtml(site.url)}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="site-card-main"
-                  data-external-url="${escapeHtml(site.url)}"
-                >
-                  <div class="site-icon" aria-hidden="true">${iconHtml}</div>
-                  <div class="site-info">
-                    <div class="site-name-row">
-                      <span class="site-name">${escapeHtml(site.name)}</span>
-                      ${site.koName && site.koName !== site.name ? `<span class="site-ko">${escapeHtml(site.koName)}</span>` : ''}
+                <div class="site-card-top">
+                  <a
+                    href="${escapeHtml(site.url)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="site-card-main"
+                    data-external-url="${escapeHtml(site.url)}"
+                  >
+                    <div class="site-icon" aria-hidden="true">${iconHtml}</div>
+                    <div class="site-info">
+                      <div class="site-name-row">
+                        <span class="site-name">${escapeHtml(site.name)}</span>
+                        ${site.koName && site.koName !== site.name ? `<span class="site-ko">${escapeHtml(site.koName)}</span>` : ''}
+                      </div>
+                      <p class="site-desc">${escapeHtml(site.desc)}</p>
+                      <span class="site-domain">${escapeHtml(site.domain)}</span>
                     </div>
-                    <p class="site-desc">${escapeHtml(site.desc)}</p>
-                    <span class="site-domain">${escapeHtml(site.domain)}</span>
+                  </a>
+                  <div class="site-card-actions">
+                    ${playBadgeHtml}
+                    <a
+                      href="${escapeHtml(site.url)}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="site-ext"
+                      data-external-url="${escapeHtml(site.url)}"
+                      aria-label="${escapeHtml(site.name)} 웹사이트 새 탭 열기"
+                      title="웹사이트 새 탭 열기"
+                    >
+                      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M7 13 14 6m0 0H8.5M14 6v5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </a>
                   </div>
-                  <span class="site-ext" aria-hidden="true" title="새 탭에서 열기">
-                    <svg viewBox="0 0 20 20" fill="none">
-                      <path d="M7 13 14 6m0 0H8.5M14 6v5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                  </span>
-                </a>
+                </div>
                 ${subAppsHtml}
                 ${metaHtml}
               </div>
