@@ -356,11 +356,10 @@
                           rel="noopener noreferrer"
                           class="sub-app-chip"
                           data-external-url="${escapeHtml(sub.url)}"
-                          title="${escapeHtml(site.koName)} ${escapeHtml(sub.name)} — ${escapeHtml(sub.desc || '')}"
+                          title="${escapeHtml(site.koName)} ${escapeHtml(sub.name)} 새 탭 열기"
                         >
                           ${subIconHtml}
                           <span class="sub-app-name">${escapeHtml(sub.name)}</span>
-                          ${sub.desc ? `<span class="sub-app-desc">${escapeHtml(sub.desc)}</span>` : ''}
                         </a>
                       `;
                       })

@@ -47,7 +47,7 @@ const GOSITE_CATEGORIES = [
     enTitle: 'PRIMARY PORTALS',
     badge: 'MAIN',
     featured: true,
-    defaultOpen: true, // 처음부터 펼쳐짐
+    defaultOpen: true,
     items: [
       {
         name: 'Google',
@@ -56,15 +56,15 @@ const GOSITE_CATEGORIES = [
         domain: 'google.com',
         iconHost: 'www.google.com',
         playUrl: 'https://play.google.com/store/apps/details?id=com.google.android.googlequicksearchbox',
-        desc: '글로벌 정보 검색 및 구글 워크스페이스 허브',
+        desc: '전 세계 웹·학술·이미지 검색에 가장 강하며, Gmail·드라이브·유튜브 등 구글 서비스의 중심 허브',
         accent: '#4285f4',
         monogram: 'G',
         subApps: [
-          { name: 'Gmail', desc: '이메일·계정 연동', url: 'https://mail.google.com', iconHost: 'mail.google.com' },
-          { name: 'Drive', desc: '클라우드 저장소', url: 'https://drive.google.com', iconHost: 'drive.google.com' },
-          { name: '지도', desc: '전세계 길찾기', url: 'https://maps.google.com', iconHost: 'maps.google.com' },
-          { name: '번역', desc: '실시간 다국어', url: 'https://translate.google.com', iconHost: 'translate.google.com' },
-          { name: '캘린더', desc: '일정·알림 관리', url: 'https://calendar.google.com', iconHost: 'calendar.google.com' }
+          { name: 'Gmail', url: 'https://mail.google.com', iconHost: 'mail.google.com' },
+          { name: 'Drive', url: 'https://drive.google.com', iconHost: 'drive.google.com' },
+          { name: '지도', url: 'https://maps.google.com', iconHost: 'maps.google.com' },
+          { name: '번역', url: 'https://translate.google.com', iconHost: 'translate.google.com' },
+          { name: '캘린더', url: 'https://calendar.google.com', iconHost: 'calendar.google.com' }
         ]
       },
       {
@@ -74,33 +74,30 @@ const GOSITE_CATEGORIES = [
         domain: 'naver.com',
         iconHost: 'www.naver.com',
         playUrl: 'https://play.google.com/store/apps/details?id=com.nhn.android.search',
-        desc: '국내 뉴스·지식·생활 서비스 통합 허브',
+        desc: '국내 뉴스·블로그 후기·카페·지도·쇼핑까지 한국 생활 정보 검색에 가장 최적화된 포털',
         accent: '#03c75a',
         monogram: 'N',
         subApps: [
           {
             name: '메일',
-            desc: '네이버 이메일',
             url: 'https://mail.naver.com',
             customSvg:
               '<svg class="sub-app-icon" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="5" fill="#03c75a"/><path d="M5 8.2 12 13l7-4.8M6 7.5h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Z" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
           },
-          { name: '지도', desc: '국내 길·맛집', url: 'https://map.naver.com', iconHost: 'map.naver.com' },
+          { name: '지도', url: 'https://map.naver.com', iconHost: 'map.naver.com' },
           {
             name: '블로그',
-            desc: '후기·정보 기록',
             url: 'https://section.blog.naver.com',
             customSvg:
               '<svg class="sub-app-icon" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="5" fill="#03c75a"/><path d="M7.5 16.5 15.8 8.2a1.7 1.7 0 0 1 2.4 2.4l-8.3 8.3-3.1.7.7-3.1Z" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></svg>'
           },
           {
             name: '카페',
-            desc: '관심사 커뮤니티',
             url: 'https://section.cafe.naver.com',
             customSvg:
               '<svg class="sub-app-icon" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="5" fill="#03c75a"/><path d="M6.5 9.5h8.5v4.5a3.5 3.5 0 0 1-3.5 3.5H10A3.5 3.5 0 0 1 6.5 14V9.5Zm8.5 1h1.7a1.8 1.8 0 0 1 0 3.6H15" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
           },
-          { name: '쇼핑', desc: '최저가·상품', url: 'https://shopping.naver.com', iconHost: 'shopping.naver.com' }
+          { name: '쇼핑', url: 'https://shopping.naver.com', iconHost: 'shopping.naver.com' }
         ]
       }
     ]
@@ -111,7 +108,7 @@ const GOSITE_CATEGORIES = [
     enTitle: 'ARTIFICIAL INTELLIGENCE',
     badge: 'AI',
     featured: false,
-    defaultOpen: true, // 처음부터 펼쳐짐
+    defaultOpen: true,
     items: [
       {
         name: 'Gemini',
@@ -120,7 +117,7 @@ const GOSITE_CATEGORIES = [
         domain: 'gemini.google.com',
         iconHost: 'gemini.google.com',
         playUrl: 'https://play.google.com/store/apps/details?id=com.google.android.apps.bard',
-        desc: 'Google 멀티모달 AI 어시스턴트',
+        desc: '구글 검색·유튜브·드라이브와 실시간 연동되며 이미지·영상·방대한 자료 분석에 강점',
         accent: '#38bdf8',
         monogram: 'GM',
         meta: { country: '미국', signup: '구글 즉시', price: '무료 / 유료' }
@@ -132,7 +129,7 @@ const GOSITE_CATEGORIES = [
         domain: 'claude.ai',
         iconHost: 'claude.ai',
         playUrl: 'https://play.google.com/store/apps/details?id=com.anthropic.claude',
-        desc: 'Anthropic 정교한 글쓰기·분석 AI',
+        desc: '자연스러운 한국어 문장력, 긴 문서 정리, 정교한 코딩과 논리적 분석에 특히 뛰어남',
         accent: '#d97757',
         monogram: 'CL',
         meta: { country: '미국', signup: '간편 가입', price: '무료 / 유료' }
@@ -144,7 +141,7 @@ const GOSITE_CATEGORIES = [
         domain: 'chatgpt.com',
         iconHost: 'chatgpt.com',
         playUrl: 'https://play.google.com/store/apps/details?id=com.openai.chatgpt',
-        desc: 'OpenAI 대화형 AI 에이전트',
+        desc: '일상 질문·아이디어 회의·이미지 생성·음성 대화까지 가장 다재다능한 대표 범용 AI',
         accent: '#10a37f',
         monogram: 'GP',
         meta: { country: '미국', signup: '간편 가입', price: '무료 / 유료' }
@@ -156,7 +153,7 @@ const GOSITE_CATEGORIES = [
         domain: 'grok.com',
         iconHost: 'grok.com',
         playUrl: 'https://play.google.com/store/apps/details?id=ai.x.grok',
-        desc: 'xAI 실시간 웹·X 연동 대화형 AI',
+        desc: 'xAI 개발 — 실시간 X(트위터)·최신 이슈 반영이 빠르고 직관적·솔직한 답변이 특징',
         accent: '#e2e8f0',
         monogram: 'GK',
         meta: { country: '미국', signup: '간편 가입', price: '무료 / 유료' }
@@ -167,7 +164,7 @@ const GOSITE_CATEGORIES = [
         url: 'https://ai4all.go.kr',
         domain: 'ai4all.go.kr',
         iconHost: 'ai4all.go.kr',
-        desc: '대한민국 대국민 AI 서비스 공식 누리집',
+        desc: '정부·민간이 함께 제공하는 대국민 무료 AI 통합 안내 및 참여 서비스 연결 공식 포털',
         accent: '#3b82f6',
         monogram: 'AI',
         meta: { country: '한국', signup: '간편 인증', price: '무료(공공)' }
@@ -179,7 +176,7 @@ const GOSITE_CATEGORIES = [
         domain: 'adot.ai',
         iconHost: 'adot.ai',
         playUrl: 'https://play.google.com/store/apps/details?id=com.skt.nugu.apollo',
-        desc: 'SKT 대국민 AI (웹·전화 1532-1000)',
+        desc: 'SKT 대국민 AI — 통화 요약·일정 비서 강점, 앱 설치 없이 전화(1532-1000)로도 이용',
         accent: '#6366f1',
         monogram: 'A.',
         meta: { country: '한국', signup: '간편·무가입', price: '무료(공공)' }
@@ -191,7 +188,7 @@ const GOSITE_CATEGORIES = [
         domain: 'ai.daum.net/moai',
         iconHost: 'daum.net',
         playUrl: 'https://play.google.com/store/apps/details?id=net.daum.moai',
-        desc: 'KT 컨소시엄 대국민 AI 서비스 웹 접속',
+        desc: 'KT 대국민 AI — 생활 정보·민원 안내 특화, 다음(Daum)·지니TV·전화(100번) 연동 지원',
         accent: '#ef4444',
         monogram: 'EC',
         meta: { country: '한국', signup: '간편 로그인', price: '무료(공공)' }
@@ -203,7 +200,7 @@ const GOSITE_CATEGORIES = [
         domain: 'ai4all.kakao.com',
         iconHost: 'kakaocorp.com',
         playUrl: 'https://play.google.com/store/apps/details?id=com.kakao.talk',
-        desc: '카카오 대국민 AI (PC 웹·카톡 연동)',
+        desc: '카카오 대국민 AI — 카카오톡 안에서 대화하듯 일상 검색·KTX 예매·정부 지원제도 안내',
         accent: '#fee500',
         monogram: 'KK',
         meta: { country: '한국', signup: '카톡 즉시', price: '무료(공공)' }
@@ -216,7 +213,7 @@ const GOSITE_CATEGORIES = [
     enTitle: 'EMPLOYMENT & CAREER',
     badge: 'WORK',
     featured: false,
-    defaultOpen: false, // 처음에는 접힘 -> 클릭 시 펼침
+    defaultOpen: false,
     items: [
       {
         name: '고용24',
@@ -225,7 +222,7 @@ const GOSITE_CATEGORIES = [
         domain: 'work24.go.kr',
         iconHost: 'www.work24.go.kr',
         playUrl: 'https://play.google.com/store/apps/details?id=kr.or.keis.mo',
-        desc: '구인·구직·실업급여·직업훈련 통합 서비스',
+        desc: '워크넷·고용보험·직업훈련(HRD-Net)을 하나로 묶어 실업급여·내일배움카드까지 처리',
         accent: '#2563eb',
         monogram: '24'
       },
@@ -235,7 +232,7 @@ const GOSITE_CATEGORIES = [
         url: 'https://www.work.go.kr',
         domain: 'work.go.kr',
         iconHost: 'www.work.go.kr',
-        desc: '일자리 검색·직업심리검사·채용정보 포털',
+        desc: '검증된 일자리 검색과 무료 직업심리검사, 진로·취업 지원 정보를 제공하는 공공 포털',
         accent: '#0ea5e9',
         monogram: 'WN'
       },
@@ -245,7 +242,7 @@ const GOSITE_CATEGORIES = [
         url: 'https://www.ncs.go.kr',
         domain: 'ncs.go.kr',
         iconHost: 'www.ncs.go.kr',
-        desc: 'NCS 학습모듈 및 직무능력표준 공식 포털',
+        desc: '직업상담사 등 국가직무능력표준(NCS) 공식 학습모듈 원문 열람 및 평가 기준 확인',
         accent: '#6366f1',
         monogram: 'NC'
       },
@@ -256,7 +253,7 @@ const GOSITE_CATEGORIES = [
         domain: 'q-net.or.kr',
         iconHost: 'www.q-net.or.kr',
         playUrl: 'https://play.google.com/store/apps/details?id=kr.or.hrdkorea.qnet.mqnet',
-        desc: '국가기술자격 시험 일정·원서접수 공식 포털',
+        desc: '국가기술·전문자격 시험 일정 조회, 원서 접수, 합격 발표 및 모바일 자격증 발급',
         accent: '#14b8a6',
         monogram: 'QN'
       },
@@ -266,7 +263,7 @@ const GOSITE_CATEGORIES = [
         url: 'https://c.q-net.or.kr',
         domain: 'c.q-net.or.kr',
         iconHost: 'www.q-net.or.kr',
-        desc: '과정평가형·일학습병행 자격 공식 포털',
+        desc: '과정평가형 국가기술자격·일학습병행 교육과정 검색과 내부·외부평가 공식 안내',
         accent: '#06b6d4',
         monogram: 'CQ'
       },
@@ -277,7 +274,7 @@ const GOSITE_CATEGORIES = [
         domain: 'saramin.co.kr',
         iconHost: 'www.saramin.co.kr',
         playUrl: 'https://play.google.com/store/apps/details?id=kr.co.saramin.brandapp',
-        desc: '국내 대표 기업 채용 공고·이력서 플랫폼',
+        desc: 'AI 맞춤 채용 추천, 기업 리뷰·연봉 조회, 모의면접과 이력서 관리에 강한 채용 플랫폼',
         accent: '#3b82f6',
         monogram: 'SR'
       },
@@ -288,7 +285,7 @@ const GOSITE_CATEGORIES = [
         domain: 'jobkorea.co.kr',
         iconHost: 'www.jobkorea.co.kr',
         playUrl: 'https://play.google.com/store/apps/details?id=com.jobkorea.app',
-        desc: '취업·이직·기업 연봉 및 채용 정보 플랫폼',
+        desc: '공채 달력, 원픽 맞춤 추천, 합격 자소서와 기업 분석 자료가 풍부한 국내 취업 플랫폼',
         accent: '#1d4ed8',
         monogram: 'JK'
       }
@@ -300,7 +297,7 @@ const GOSITE_CATEGORIES = [
     enTitle: 'MEDIA & STREAMING',
     badge: 'VIDEO',
     featured: false,
-    defaultOpen: false, // 처음에는 접힘 -> 클릭 시 펼침
+    defaultOpen: false,
     items: [
       {
         name: 'YouTube',
@@ -309,7 +306,7 @@ const GOSITE_CATEGORIES = [
         domain: 'youtube.com',
         iconHost: 'www.youtube.com',
         playUrl: 'https://play.google.com/store/apps/details?id=com.google.android.youtube',
-        desc: '영상 스트리밍·정보·음악 채널',
+        desc: '강의·뉴스·음악·쇼츠까지 전 세계 최대 영상 플랫폼 (프리미엄 구독 시 광고 제거·백그라운드)',
         accent: '#ff0033',
         monogram: 'YT',
         meta: { country: '미국', signup: '구글 즉시', price: '무료 / 유료' }
@@ -321,7 +318,7 @@ const GOSITE_CATEGORIES = [
         domain: 'netflix.com',
         iconHost: 'www.netflix.com',
         playUrl: 'https://play.google.com/store/apps/details?id=com.netflix.mediaclient',
-        desc: '글로벌 시리즈·영화 스트리밍',
+        desc: '자체 제작 오리지널 시리즈·글로벌 영화·다큐멘터리 라인업이 가장 풍부한 정액제 OTT',
         accent: '#e50914',
         monogram: 'NF',
         meta: { country: '미국', signup: '빠른 가입', price: '유료 구독' }
@@ -333,7 +330,7 @@ const GOSITE_CATEGORIES = [
         domain: 'tving.com',
         iconHost: 'www.tving.com',
         playUrl: 'https://play.google.com/store/apps/details?id=net.cj.cjhv.gs.tving',
-        desc: '국내 드라마·예능·스포츠 OTT',
+        desc: 'tvN·JTBC 등 국내 인기 드라마·예능 다시보기와 KBO 프로야구 생중계에 특화된 국내 OTT',
         accent: '#ff153c',
         monogram: 'TV',
         meta: { country: '한국', signup: 'SNS 간편', price: '유료 구독' }
@@ -346,7 +343,7 @@ const GOSITE_CATEGORIES = [
     enTitle: 'GAMING',
     badge: 'GAME',
     featured: false,
-    defaultOpen: false, // 처음에는 접힘 -> 클릭 시 펼침
+    defaultOpen: false,
     items: [
       {
         name: 'Warframe',
@@ -355,7 +352,7 @@ const GOSITE_CATEGORIES = [
         domain: 'warframe.com/ko',
         iconHost: 'www.warframe.com',
         playUrl: 'https://play.google.com/store/apps/details?id=com.digitalextremes.warframenexus',
-        desc: 'SF 우주 액션 RPG 공식 홈페이지',
+        desc: '우주 SF 협동 액션 RPG — 무료 플레이, 스피디한 파쿠르 전투와 방대한 장비 파밍이 특징',
         accent: '#60a5fa',
         monogram: 'WF'
       },
@@ -365,7 +362,7 @@ const GOSITE_CATEGORIES = [
         url: 'https://cyphers.nexon.com',
         domain: 'cyphers.nexon.com',
         iconHost: 'cyphers.nexon.com',
-        desc: '3D 팀 액션 대전 게임 공식 홈페이지',
+        desc: '능력자 5:5 팀 대전 3D 액션 게임 — 개성 넘치는 캐릭터 스킬과 박진감 있는 한타 전투',
         accent: '#a855f7',
         monogram: 'CY'
       }
@@ -377,7 +374,7 @@ const GOSITE_CATEGORIES = [
     enTitle: 'UTILITIES & ETC',
     badge: 'ETC',
     featured: false,
-    defaultOpen: false, // 처음에는 접힘 -> 클릭 시 펼침
+    defaultOpen: false,
     items: [
       {
         name: '드론원스탑',
@@ -387,7 +384,7 @@ const GOSITE_CATEGORIES = [
         playUrl: 'https://play.google.com/store/apps/details?id=kr.go.drone.onestop',
         customSvg:
           '<svg viewBox="0 0 32 32" fill="none" width="28" height="28"><circle cx="8" cy="8" r="4" stroke="#0284c7" stroke-width="2"/><circle cx="24" cy="8" r="4" stroke="#0284c7" stroke-width="2"/><circle cx="8" cy="24" r="4" stroke="#0284c7" stroke-width="2"/><circle cx="24" cy="24" r="4" stroke="#0284c7" stroke-width="2"/><path d="M11 11l10 10M21 11L11 21" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/><rect x="12.5" y="12.5" width="7" height="7" rx="2" fill="#0ea5e9" stroke="#0f172a" stroke-width="1.6"/></svg>',
-        desc: '드론 비행승인·항공촬영 허가 공식 포털',
+        desc: '드론 기체 신고, 비행승인, 항공촬영 허가 신청 및 비행금지구역 공역 조회 공식 포털',
         accent: '#22d3ee',
         monogram: 'DR'
       }
