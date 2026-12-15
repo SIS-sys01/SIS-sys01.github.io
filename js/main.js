@@ -349,18 +349,32 @@
                             decoding="async"
                             referrerpolicy="no-referrer"
                           />`;
+                        const subPlayHtml = sub.playUrl
+                          ? `<a
+                               href="${escapeHtml(sub.playUrl)}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="sub-app-play"
+                               data-external-url="${escapeHtml(sub.playUrl)}"
+                               title="${escapeHtml(site.koName)} ${escapeHtml(sub.name)} 앱 (Google Play)"
+                               aria-label="${escapeHtml(site.koName)} ${escapeHtml(sub.name)} Google Play 앱 열기"
+                             ><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.2 2.2 13 8 3.2 13.8V2.2Z" fill="currentColor" /></svg><span class="mono">APP</span></a>`
+                          : '';
                         return `
-                        <a
-                          href="${escapeHtml(sub.url)}"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          class="sub-app-chip"
-                          data-external-url="${escapeHtml(sub.url)}"
-                          title="${escapeHtml(site.koName)} ${escapeHtml(sub.name)} 새 탭 열기"
-                        >
-                          ${subIconHtml}
-                          <span class="sub-app-name">${escapeHtml(sub.name)}</span>
-                        </a>
+                        <div class="sub-app-chip">
+                          <a
+                            href="${escapeHtml(sub.url)}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="sub-app-main"
+                            data-external-url="${escapeHtml(sub.url)}"
+                            title="${escapeHtml(site.koName)} ${escapeHtml(sub.name)} 웹 새 탭 열기"
+                          >
+                            ${subIconHtml}
+                            <span class="sub-app-name">${escapeHtml(sub.name)}</span>
+                          </a>
+                          ${subPlayHtml}
+                        </div>
                       `;
                       })
                       .join('')}

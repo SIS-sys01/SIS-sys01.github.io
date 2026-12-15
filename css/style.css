@@ -1263,33 +1263,67 @@ input {
 .sub-app-chip {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  align-items: stretch;
+  justify-content: space-between;
   text-align: center;
-  gap: 0.22rem;
-  padding: 0.56rem 0.28rem;
   border-radius: 10px;
   background: rgba(15, 23, 42, 0.72);
   border: 1px solid rgba(148, 163, 184, 0.14);
   color: #e2e8f0;
-  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+  overflow: hidden;
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.sub-app-chip:hover {
+  transform: translateY(-2px);
+  background: rgba(30, 41, 59, 0.92);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.sub-app-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  padding: 0.52rem 0.25rem 0.38rem;
+  color: inherit;
+}
+
+.sub-app-main:hover {
+  color: #ffffff;
 }
 
 .sub-app-name {
-  font-size: 0.73rem;
+  font-size: 0.72rem;
   font-weight: 700;
   line-height: 1.2;
 }
 
-.sub-app-desc {
-  font-size: 0.62rem;
-  font-weight: 400;
-  line-height: 1.25;
-  color: var(--text-muted);
+.sub-app-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  padding: 0.22rem 0.25rem;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.1);
+  border-top: 1px solid rgba(52, 211, 153, 0.22);
+  transition: background-color 0.16s ease, color 0.16s ease;
 }
 
-.sub-app-chip:hover .sub-app-desc {
-  color: #cbd5e1;
+.sub-app-play:hover {
+  color: #031510;
+  background: linear-gradient(135deg, #34d399, #10b981);
+}
+
+.sub-app-play svg {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
 }
 
 .sub-app-chip:hover {
@@ -1995,8 +2029,8 @@ svg.sub-app-icon {
   }
 
   .sub-app-chip {
-    min-height: 54px;
-    padding: 0.42rem 0.18rem;
+    min-height: 62px;
+    padding: 0;
   }
 
   .search-box {

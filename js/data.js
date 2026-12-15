@@ -60,11 +60,11 @@ const GOSITE_CATEGORIES = [
         accent: '#4285f4',
         monogram: 'G',
         subApps: [
-          { name: 'Gmail', url: 'https://mail.google.com', iconHost: 'mail.google.com' },
-          { name: 'Drive', url: 'https://drive.google.com', iconHost: 'drive.google.com' },
-          { name: '지도', url: 'https://maps.google.com', iconHost: 'maps.google.com' },
-          { name: '번역', url: 'https://translate.google.com', iconHost: 'translate.google.com' },
-          { name: '캘린더', url: 'https://calendar.google.com', iconHost: 'calendar.google.com' }
+          { name: 'Gmail', url: 'https://mail.google.com', iconHost: 'mail.google.com', playUrl: 'https://play.google.com/store/apps/details?id=com.google.android.gm' },
+          { name: 'Drive', url: 'https://drive.google.com', iconHost: 'drive.google.com', playUrl: 'https://play.google.com/store/apps/details?id=com.google.android.apps.docs' },
+          { name: '지도', url: 'https://maps.google.com', iconHost: 'maps.google.com', playUrl: 'https://play.google.com/store/apps/details?id=com.google.android.apps.maps' },
+          { name: '번역', url: 'https://translate.google.com', iconHost: 'translate.google.com', playUrl: 'https://play.google.com/store/apps/details?id=com.google.android.apps.translate' },
+          { name: '캘린더', url: 'https://calendar.google.com', iconHost: 'calendar.google.com', playUrl: 'https://play.google.com/store/apps/details?id=com.google.android.calendar' }
         ]
       },
       {
@@ -81,23 +81,26 @@ const GOSITE_CATEGORIES = [
           {
             name: '메일',
             url: 'https://mail.naver.com',
+            playUrl: 'https://play.google.com/store/apps/details?id=com.nhn.android.mail',
             customSvg:
               '<svg class="sub-app-icon" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="5" fill="#03c75a"/><path d="M5 8.2 12 13l7-4.8M6 7.5h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Z" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
           },
-          { name: '지도', url: 'https://map.naver.com', iconHost: 'map.naver.com' },
+          { name: '지도', url: 'https://map.naver.com', iconHost: 'map.naver.com', playUrl: 'https://play.google.com/store/apps/details?id=com.nhn.android.nmap' },
           {
             name: '블로그',
             url: 'https://section.blog.naver.com',
+            playUrl: 'https://play.google.com/store/apps/details?id=com.nhn.android.blog',
             customSvg:
               '<svg class="sub-app-icon" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="5" fill="#03c75a"/><path d="M7.5 16.5 15.8 8.2a1.7 1.7 0 0 1 2.4 2.4l-8.3 8.3-3.1.7.7-3.1Z" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></svg>'
           },
           {
             name: '카페',
             url: 'https://section.cafe.naver.com',
+            playUrl: 'https://play.google.com/store/apps/details?id=com.nhn.android.navercafe',
             customSvg:
               '<svg class="sub-app-icon" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="5" fill="#03c75a"/><path d="M6.5 9.5h8.5v4.5a3.5 3.5 0 0 1-3.5 3.5H10A3.5 3.5 0 0 1 6.5 14V9.5Zm8.5 1h1.7a1.8 1.8 0 0 1 0 3.6H15" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
           },
-          { name: '쇼핑', url: 'https://shopping.naver.com', iconHost: 'shopping.naver.com' }
+          { name: '쇼핑', url: 'https://shopping.naver.com', iconHost: 'shopping.naver.com', playUrl: 'https://play.google.com/store/apps/details?id=com.navercorp.navershopping' }
         ]
       }
     ]
