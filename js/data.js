@@ -1,8 +1,8 @@
 /* ==========================================================================
    KSIS 홈페이지 데이터 파일 (비전공자도 쉽게 수정 가능한 설정 파일)
    --------------------------------------------------------------------------
-   - Made by SIS에 새 앱을 추가하려면 MADE_BY_SIS 배열에 항목을 추가하세요.
-   - Go to Site에 새 사이트를 추가하려면 GOSITE_CATEGORIES 안의 items에 추가하세요.
+   - Made by SIS: MADE_BY_SIS 배열에 앱을 추가하세요. (4개 이상이면 자동 '··· 더보기' 활성화!)
+   - Go to Site : GOSITE_CATEGORIES 배열 순서대로 탭과 섹션이 표시됩니다.
    ========================================================================== */
 
 const MADE_BY_SIS = [
@@ -19,6 +19,7 @@ const MADE_BY_SIS = [
   }
 ];
 
+/* Go to Site 순서: 주요 포털 -> AI -> 업무 -> 영상 -> 게임 -> 기타 */
 const GOSITE_CATEGORIES = [
   {
     id: 'portal',
@@ -26,6 +27,7 @@ const GOSITE_CATEGORIES = [
     enTitle: 'PRIMARY PORTALS',
     badge: 'MAIN',
     featured: true,
+    defaultOpen: true, // 처음부터 펼쳐짐
     items: [
       {
         name: 'Google',
@@ -33,9 +35,16 @@ const GOSITE_CATEGORIES = [
         url: 'https://www.google.com',
         domain: 'google.com',
         iconHost: 'www.google.com',
-        desc: '글로벌 정보 검색 및 웹 탐색의 시작점',
+        desc: '글로벌 정보 검색 및 구글 워크스페이스 허브',
         accent: '#4285f4',
-        monogram: 'G'
+        monogram: 'G',
+        subApps: [
+          { name: 'Gmail', url: 'https://mail.google.com', iconHost: 'mail.google.com' },
+          { name: 'Drive', url: 'https://drive.google.com', iconHost: 'drive.google.com' },
+          { name: '지도', url: 'https://maps.google.com', iconHost: 'maps.google.com' },
+          { name: '번역', url: 'https://translate.google.com', iconHost: 'translate.google.com' },
+          { name: '캘린더', url: 'https://calendar.google.com', iconHost: 'calendar.google.com' }
+        ]
       },
       {
         name: 'Naver',
@@ -43,48 +52,31 @@ const GOSITE_CATEGORIES = [
         url: 'https://www.naver.com',
         domain: 'naver.com',
         iconHost: 'www.naver.com',
-        desc: '국내 뉴스·지식·생활 정보 통합 포털',
+        desc: '국내 뉴스·지식·생활 서비스 통합 허브',
         accent: '#03c75a',
-        monogram: 'N'
-      }
-    ]
-  },
-  {
-    id: 'video',
-    title: '영상',
-    enTitle: 'MEDIA & STREAMING',
-    badge: 'VIDEO',
-    featured: false,
-    items: [
-      {
-        name: 'YouTube',
-        koName: '유튜브',
-        url: 'https://www.youtube.com',
-        domain: 'youtube.com',
-        iconHost: 'www.youtube.com',
-        desc: '영상 스트리밍·정보·음악 채널',
-        accent: '#ff0033',
-        monogram: 'YT'
-      },
-      {
-        name: 'Netflix',
-        koName: '넷플릭스',
-        url: 'https://www.netflix.com',
-        domain: 'netflix.com',
-        iconHost: 'www.netflix.com',
-        desc: '글로벌 시리즈·영화 스트리밍',
-        accent: '#e50914',
-        monogram: 'NF'
-      },
-      {
-        name: 'TVING',
-        koName: '티빙',
-        url: 'https://www.tving.com',
-        domain: 'tving.com',
-        iconHost: 'www.tving.com',
-        desc: '국내 드라마·예능·스포츠 OTT',
-        accent: '#ff153c',
-        monogram: 'TV'
+        monogram: 'N',
+        subApps: [
+          {
+            name: '메일',
+            url: 'https://mail.naver.com',
+            customSvg:
+              '<svg class="sub-app-icon" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="5" fill="#03c75a"/><path d="M5 8.2 12 13l7-4.8M6 7.5h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Z" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+          },
+          { name: '지도', url: 'https://map.naver.com', iconHost: 'map.naver.com' },
+          {
+            name: '블로그',
+            url: 'https://section.blog.naver.com',
+            customSvg:
+              '<svg class="sub-app-icon" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="5" fill="#03c75a"/><path d="M7.5 16.5 15.8 8.2a1.7 1.7 0 0 1 2.4 2.4l-8.3 8.3-3.1.7.7-3.1Z" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></svg>'
+          },
+          {
+            name: '카페',
+            url: 'https://section.cafe.naver.com',
+            customSvg:
+              '<svg class="sub-app-icon" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="5" fill="#03c75a"/><path d="M6.5 9.5h8.5v4.5a3.5 3.5 0 0 1-3.5 3.5H10A3.5 3.5 0 0 1 6.5 14V9.5Zm8.5 1h1.7a1.8 1.8 0 0 1 0 3.6H15" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+          },
+          { name: '쇼핑', url: 'https://shopping.naver.com', iconHost: 'shopping.naver.com' }
+        ]
       }
     ]
   },
@@ -94,6 +86,7 @@ const GOSITE_CATEGORIES = [
     enTitle: 'ARTIFICIAL INTELLIGENCE',
     badge: 'AI',
     featured: false,
+    defaultOpen: true, // 처음부터 펼쳐짐
     items: [
       {
         name: 'Gemini',
@@ -103,7 +96,8 @@ const GOSITE_CATEGORIES = [
         iconHost: 'gemini.google.com',
         desc: 'Google 멀티모달 AI 어시스턴트',
         accent: '#38bdf8',
-        monogram: 'GM'
+        monogram: 'GM',
+        meta: { country: '미국', signup: '구글 즉시', price: '무료 / 유료' }
       },
       {
         name: 'Claude',
@@ -113,7 +107,8 @@ const GOSITE_CATEGORIES = [
         iconHost: 'claude.ai',
         desc: 'Anthropic 정교한 글쓰기·분석 AI',
         accent: '#d97757',
-        monogram: 'CL'
+        monogram: 'CL',
+        meta: { country: '미국', signup: '간편 가입', price: '무료 / 유료' }
       },
       {
         name: 'ChatGPT',
@@ -123,7 +118,8 @@ const GOSITE_CATEGORIES = [
         iconHost: 'chatgpt.com',
         desc: 'OpenAI 대화형 AI 에이전트',
         accent: '#10a37f',
-        monogram: 'GP'
+        monogram: 'GP',
+        meta: { country: '미국', signup: '간편 가입', price: '무료 / 유료' }
       },
       {
         name: '모두의 AI',
@@ -133,7 +129,8 @@ const GOSITE_CATEGORIES = [
         iconHost: 'ai4all.go.kr',
         desc: '대한민국 대국민 AI 서비스 공식 누리집',
         accent: '#3b82f6',
-        monogram: 'AI'
+        monogram: 'AI',
+        meta: { country: '한국', signup: '간편 인증', price: '무료(공공)' }
       },
       {
         name: '이음큐브',
@@ -143,7 +140,8 @@ const GOSITE_CATEGORIES = [
         iconHost: 'daum.net',
         desc: 'KT 컨소시엄 대국민 AI 서비스 웹 접속',
         accent: '#ef4444',
-        monogram: 'EC'
+        monogram: 'EC',
+        meta: { country: '한국', signup: '간편 로그인', price: '무료(공공)' }
       },
       {
         name: '톡톡박사',
@@ -153,7 +151,121 @@ const GOSITE_CATEGORIES = [
         iconHost: 'kakaocorp.com',
         desc: '카카오 대국민 AI (PC 웹·카톡 연동)',
         accent: '#fee500',
-        monogram: 'KK'
+        monogram: 'KK',
+        meta: { country: '한국', signup: '카톡 즉시', price: '무료(공공)' }
+      }
+    ]
+  },
+  {
+    id: 'work',
+    title: '업무',
+    enTitle: 'EMPLOYMENT & CAREER',
+    badge: 'WORK',
+    featured: false,
+    defaultOpen: false, // 처음에는 접힘 -> 클릭 시 펼침
+    items: [
+      {
+        name: '고용24',
+        koName: '통합 고용포털',
+        url: 'https://www.work24.go.kr',
+        domain: 'work24.go.kr',
+        iconHost: 'www.work24.go.kr',
+        desc: '구인·구직·실업급여·직업훈련 통합 서비스',
+        accent: '#2563eb',
+        monogram: '24'
+      },
+      {
+        name: '워크넷',
+        koName: '고용·취업정보',
+        url: 'https://www.work.go.kr',
+        domain: 'work.go.kr',
+        iconHost: 'www.work.go.kr',
+        desc: '일자리 검색·직업심리검사·채용정보 포털',
+        accent: '#0ea5e9',
+        monogram: 'WN'
+      },
+      {
+        name: 'Q-Net',
+        koName: '국가자격시험',
+        url: 'https://www.q-net.or.kr',
+        domain: 'q-net.or.kr',
+        iconHost: 'www.q-net.or.kr',
+        desc: '국가기술자격·과정평가형 시험 일정 및 접수',
+        accent: '#14b8a6',
+        monogram: 'QN'
+      },
+      {
+        name: 'NCS',
+        koName: '국가직무능력표준',
+        url: 'https://www.ncs.go.kr',
+        domain: 'ncs.go.kr',
+        iconHost: 'www.ncs.go.kr',
+        desc: 'NCS 학습모듈 및 직무능력표준 공식 포털',
+        accent: '#6366f1',
+        monogram: 'NC'
+      },
+      {
+        name: '사람인',
+        koName: '채용·커리어',
+        url: 'https://www.saramin.co.kr',
+        domain: 'saramin.co.kr',
+        iconHost: 'www.saramin.co.kr',
+        desc: '국내 대표 기업 채용 공고·이력서 플랫폼',
+        accent: '#3b82f6',
+        monogram: 'SR'
+      },
+      {
+        name: '잡코리아',
+        koName: '취업·이직',
+        url: 'https://www.jobkorea.co.kr',
+        domain: 'jobkorea.co.kr',
+        iconHost: 'www.jobkorea.co.kr',
+        desc: '취업·이직·기업 연봉 및 채용 정보 플랫폼',
+        accent: '#1d4ed8',
+        monogram: 'JK'
+      }
+    ]
+  },
+  {
+    id: 'video',
+    title: '영상',
+    enTitle: 'MEDIA & STREAMING',
+    badge: 'VIDEO',
+    featured: false,
+    defaultOpen: false, // 처음에는 접힘 -> 클릭 시 펼침
+    items: [
+      {
+        name: 'YouTube',
+        koName: '유튜브',
+        url: 'https://www.youtube.com',
+        domain: 'youtube.com',
+        iconHost: 'www.youtube.com',
+        desc: '영상 스트리밍·정보·음악 채널',
+        accent: '#ff0033',
+        monogram: 'YT',
+        meta: { country: '미국', signup: '구글 즉시', price: '무료 / 유료' }
+      },
+      {
+        name: 'Netflix',
+        koName: '넷플릭스',
+        url: 'https://www.netflix.com',
+        domain: 'netflix.com',
+        iconHost: 'www.netflix.com',
+        desc: '글로벌 시리즈·영화 스트리밍',
+        accent: '#e50914',
+        monogram: 'NF',
+        meta: { country: '미국', signup: '빠른 가입', price: '유료 구독' }
+      },
+      {
+        name: 'TVING',
+        koName: '티빙',
+        url: 'https://www.tving.com',
+        domain: 'tving.com',
+        iconHost: 'www.tving.com',
+        desc: '국내 드라마·예능·스포츠 OTT',
+        accent: '#ff153c',
+        monogram: 'TV',
+        meta: { country: '한국', signup: 'SNS 간편', price: '유료 구독' }
       }
     ]
   },
@@ -163,6 +275,7 @@ const GOSITE_CATEGORIES = [
     enTitle: 'GAMING',
     badge: 'GAME',
     featured: false,
+    defaultOpen: false, // 처음에는 접힘 -> 클릭 시 펼침
     items: [
       {
         name: 'Warframe',
@@ -192,6 +305,7 @@ const GOSITE_CATEGORIES = [
     enTitle: 'UTILITIES & ETC',
     badge: 'ETC',
     featured: false,
+    defaultOpen: false, // 처음에는 접힘 -> 클릭 시 펼침
     items: [
       {
         name: '드론원스탑',

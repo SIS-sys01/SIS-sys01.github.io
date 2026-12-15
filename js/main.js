@@ -1,8 +1,12 @@
 /* ==========================================================================
-   KSIS 메인 스크립트 — 카드 렌더링, 대표 아이콘, 새 탭 보장, 스크롤 액티비티
+   KSIS 메인 스크립트 — 상위 3개+더보기, 허브 하위앱 5개, 메타 뱃지, 접기/펼치기
    ========================================================================== */
 (function () {
+  const MADE_PREVIEW_LIMIT = 3;
+
   const madeGrid = document.getElementById('made-grid');
+  const madeHeadControls = document.getElementById('made-head-controls');
+  const madeFooterControls = document.getElementById('made-footer-controls');
   const filterTabs = document.getElementById('filter-tabs');
   const gositeContainer = document.getElementById('gosite-container');
   const searchInput = document.getElementById('site-search');
@@ -13,8 +17,15 @@
   const progressBar = document.getElementById('scroll-progress');
   const satStage = document.getElementById('satellite-stage');
 
+  let madeExpanded = false;
   let activeCategory = 'all';
   let searchQuery = '';
+
+  // 카테고리별 열림/접힘 상태 (초기값: 주요 포털·AI만 true, 업무·영상·게임·기타는 false)
+  const openState = {};
+  GOSITE_CATEGORIES.forEach((cat) => {
+    openState[cat.id] = Boolean(cat.defaultOpen);
+  });
 
   /* 1. 실시간 한국 표준시(KST) 관제 시계 */
   function updateClock() {
@@ -40,39 +51,103 @@
   if (statProjects) statProjects.textContent = `${MADE_BY_SIS.length} APP`;
   if (statSites) statSites.textContent = `${totalSites} NODES`;
 
-  /* 3. Made by SIS 컴팩트 카드 렌더링 */
+  /* 3. Made by SIS (항상 상위 3개 고정 + 4개 이상 시 '··· 더보기' / 접기 버튼) */
   function renderMadeBySis() {
     if (!madeGrid) return;
 
-    madeGrid.innerHTML = MADE_BY_SIS.map((app) => {
-      const tagsHtml = app.tags.map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`).join('');
-      return `
-        <article class="glass-card project-card">
-          <div class="project-top">
-            <span class="project-code">${escapeHtml(app.code)} · ${escapeHtml(app.platform)}</span>
-            <span class="project-status">${escapeHtml(app.status)}</span>
-          </div>
-          <div class="project-header">
-            <div class="project-emblem" aria-hidden="true">
-              <svg viewBox="0 0 28 28" fill="none">
-                <circle cx="14" cy="15.5" r="8.5" stroke="currentColor" stroke-width="1.8" />
-                <path d="M14 15.5V10.5M14 15.5L17.5 17.5" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" />
-                <path d="M11 4.5h6M14 4.5V7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-              </svg>
+    const hasMore = MADE_BY_SIS.length > MADE_PREVIEW_LIMIT;
+    const hiddenCount = Math.max(0, MADE_BY_SIS.length - MADE_PREVIEW_LIMIT);
+    const visibleApps = madeExpanded ? MADE_BY_SIS : MADE_BY_SIS.slice(0, MADE_PREVIEW_LIMIT);
+
+    madeGrid.innerHTML = visibleApps
+      .map((app) => {
+        const tagsHtml = app.tags.map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`).join('');
+        return `
+          <article class="glass-card project-card">
+            <div class="project-top">
+              <span class="project-code">${escapeHtml(app.code)} · ${escapeHtml(app.platform)}</span>
+              <span class="project-status">${escapeHtml(app.status)}</span>
             </div>
-            <div>
-              <h3 class="project-title">${escapeHtml(app.name)}</h3>
-              <p class="project-subtitle">${escapeHtml(app.subtitle)}</p>
+            <div class="project-header">
+              <div class="project-emblem" aria-hidden="true">
+                <svg viewBox="0 0 28 28" fill="none">
+                  <circle cx="14" cy="15.5" r="8.5" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M14 15.5V10.5M14 15.5L17.5 17.5" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" />
+                  <path d="M11 4.5h6M14 4.5V7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="project-title">${escapeHtml(app.name)}</h3>
+                <p class="project-subtitle">${escapeHtml(app.subtitle)}</p>
+              </div>
             </div>
-          </div>
-          <p class="project-desc">${escapeHtml(app.description)}</p>
-          <div class="tag-row">${tagsHtml}</div>
-        </article>
-      `;
-    }).join('');
+            <p class="project-desc">${escapeHtml(app.description)}</p>
+            <div class="tag-row">${tagsHtml}</div>
+          </article>
+        `;
+      })
+      .join('');
+
+    // 섹션 상단 우측 '··· 더보기 / 접기' 버튼
+    if (madeHeadControls) {
+      if (hasMore) {
+        madeHeadControls.innerHTML = madeExpanded
+          ? `<button type="button" class="made-toggle-btn is-expanded" id="made-top-toggle">
+               <span>접기 · 상위 ${MADE_PREVIEW_LIMIT}개만 보기</span>
+               <span class="toggle-chevron" aria-hidden="true">▲</span>
+             </button>`
+          : `<button type="button" class="made-toggle-btn" id="made-top-toggle">
+               <span class="dots-icon" aria-hidden="true">···</span>
+               <span>더보기 (+${hiddenCount})</span>
+             </button>`;
+      } else {
+        madeHeadControls.innerHTML = `
+          <span class="made-limit-pill mono" title="앱이 4개 이상 등록되면 '··· 더보기'로 자동 전환됩니다">
+            <span class="dots-icon" aria-hidden="true">···</span>
+            TOP ${MADE_PREVIEW_LIMIT} (${MADE_BY_SIS.length}/${MADE_PREVIEW_LIMIT})
+          </span>
+        `;
+      }
+    }
+
+    // 펼쳐졌을 때 하단에도 편하게 바로 접을 수 있는 버튼 제공
+    if (madeFooterControls) {
+      if (hasMore && madeExpanded) {
+        madeFooterControls.innerHTML = `
+          <button type="button" class="made-collapse-bar" id="made-bottom-toggle">
+            <span>나머지 앱 접기 (대표 상위 ${MADE_PREVIEW_LIMIT}개만 유지)</span>
+            <span aria-hidden="true">▲</span>
+          </button>
+        `;
+      } else if (hasMore && !madeExpanded) {
+        madeFooterControls.innerHTML = `
+          <button type="button" class="made-expand-bar" id="made-bottom-toggle">
+            <span class="dots-icon" aria-hidden="true">···</span>
+            <span>만든 앱 전체 펼쳐보기 (+${hiddenCount}개 더 있음)</span>
+          </button>
+        `;
+      } else {
+        madeFooterControls.innerHTML = '';
+      }
+    }
+
+    const toggleMade = () => {
+      const wasExpanded = madeExpanded;
+      madeExpanded = !madeExpanded;
+      renderMadeBySis();
+      if (wasExpanded) {
+        const madeSec = document.getElementById('made');
+        if (madeSec) madeSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    const topBtn = document.getElementById('made-top-toggle');
+    const bottomBtn = document.getElementById('made-bottom-toggle');
+    if (topBtn) topBtn.addEventListener('click', toggleMade);
+    if (bottomBtn) bottomBtn.addEventListener('click', toggleMade);
   }
 
-  /* 4. Go to Site 카테고리 필터 탭 */
+  /* 4. Go to Site 카테고리 필터 탭 (순서: 주요 포털 -> AI -> 업무 -> 영상 -> 게임 -> 기타) */
   function renderFilterTabs() {
     if (!filterTabs) return;
 
@@ -100,19 +175,32 @@
 
     filterTabs.querySelectorAll('.filter-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        activeCategory = btn.dataset.cat || 'all';
+        const chosen = btn.dataset.cat || 'all';
+        activeCategory = chosen;
+        // 특정 분류 탭(업무, 영상, 게임, 기타 등)을 직접 누르면 바로 펼쳐서 보여줌
+        if (chosen !== 'all') {
+          openState[chosen] = true;
+        }
         renderFilterTabs();
         renderGoSites();
       });
     });
   }
 
-  /* 5. Go to Site 카드 렌더링 (사이트 실제 대표 파비콘 + 새 탭 오픈 보장) */
-  function buildFaviconUrl(site) {
-    const host = site.iconHost || site.domain.split('/')[0];
-    return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=128`;
+  /* 5. 파비콘 생성 및 외부 링크 새 탭 오픈 도우미 */
+  function buildFaviconUrl(host, size = 128) {
+    return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=${size}`;
   }
 
+  function openInNewTab(url, event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    const popup = window.open(url, '_blank', 'noopener,noreferrer');
+    if (popup) {
+      event.preventDefault();
+    }
+  }
+
+  /* 6. Go to Site 카드 렌더링 (허브 하위앱 5개 + AI/영상 메타 뱃지 + 기본 접기/펼치기) */
   function renderGoSites() {
     if (!gositeContainer) return;
 
@@ -122,64 +210,132 @@
       .map((cat) => {
         const filteredItems = cat.items.filter((item) => {
           if (!query) return true;
-          const haystack = `${item.name} ${item.koName} ${item.desc} ${item.domain} ${cat.title}`.toLowerCase();
+          const subText = item.subApps ? item.subApps.map((s) => s.name).join(' ') : '';
+          const metaText = item.meta ? `${item.meta.country} ${item.meta.signup} ${item.meta.price}` : '';
+          const haystack = `${item.name} ${item.koName} ${item.desc} ${item.domain} ${cat.title} ${subText} ${metaText}`.toLowerCase();
           return haystack.includes(query);
         });
 
         if (filteredItems.length === 0) return '';
 
+        // 검색 중이거나 특정 탭을 선택한 경우에는 자동 펼침, 전체 보기에서는 openState 따름
+        const isOpen = query.length > 0 || activeCategory !== 'all' ? true : Boolean(openState[cat.id]);
+
         const cardsHtml = filteredItems
           .map((site) => {
+            const host = site.iconHost || site.domain.split('/')[0];
             const iconHtml = site.customSvg
               ? site.customSvg
               : `<img
-                    class="site-favicon"
-                    src="${escapeHtml(buildFaviconUrl(site))}"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    referrerpolicy="no-referrer"
-                  />
-                  <span class="site-monogram">${escapeHtml(site.monogram)}</span>`;
+                   class="site-favicon"
+                   src="${escapeHtml(buildFaviconUrl(host, 128))}"
+                   alt=""
+                   loading="lazy"
+                   decoding="async"
+                   referrerpolicy="no-referrer"
+                 />
+                 <span class="site-monogram">${escapeHtml(site.monogram)}</span>`;
+
+            // 구글·네이버 허브 하위 서비스 5개 미니 아이콘 바
+            const subAppsHtml =
+              site.subApps && site.subApps.length > 0
+                ? `<div class="sub-apps-bar" aria-label="${escapeHtml(site.name)} 주요 하위 서비스">
+                    ${site.subApps
+                      .map((sub) => {
+                        const subIconHtml = sub.customSvg
+                          ? sub.customSvg
+                          : `<img
+                            class="sub-app-icon"
+                            src="${escapeHtml(buildFaviconUrl(sub.iconHost, 64))}"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            referrerpolicy="no-referrer"
+                          />`;
+                        return `
+                        <a
+                          href="${escapeHtml(sub.url)}"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="sub-app-chip"
+                          data-external-url="${escapeHtml(sub.url)}"
+                          title="${escapeHtml(site.koName)} ${escapeHtml(sub.name)} 새 탭 열기"
+                        >
+                          ${subIconHtml}
+                          <span>${escapeHtml(sub.name)}</span>
+                        </a>
+                      `;
+                      })
+                      .join('')}
+                  </div>`
+                : '';
+
+            // AI·영상 카드 하단 요약 메타 뱃지 (국가 · 가입 · 가격)
+            const metaHtml = site.meta
+              ? `<div class="site-meta-row" aria-label="서비스 요약 정보">
+                   <span class="meta-pill meta-country">${escapeHtml(site.meta.country)}</span>
+                   <span class="meta-pill meta-signup">${escapeHtml(site.meta.signup)}</span>
+                   <span class="meta-pill meta-price">${escapeHtml(site.meta.price)}</span>
+                 </div>`
+              : '';
+
+            const isComplex = Boolean(subAppsHtml || metaHtml);
+
             return `
-              <a
-                href="${escapeHtml(site.url)}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="site-card ${cat.featured ? 'is-featured' : ''}"
+              <div
+                class="site-card ${cat.featured ? 'is-featured' : ''} ${isComplex ? 'has-footer' : ''}"
                 style="--card-accent: ${escapeHtml(site.accent)}"
-                data-external-url="${escapeHtml(site.url)}"
               >
-                <div class="site-icon" aria-hidden="true">
-                  ${iconHtml}
-                </div>
-                <div class="site-info">
-                  <div class="site-name-row">
-                    <span class="site-name">${escapeHtml(site.name)}</span>
-                    ${site.koName && site.koName !== site.name ? `<span class="site-ko">${escapeHtml(site.koName)}</span>` : ''}
+                <a
+                  href="${escapeHtml(site.url)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="site-card-main"
+                  data-external-url="${escapeHtml(site.url)}"
+                >
+                  <div class="site-icon" aria-hidden="true">${iconHtml}</div>
+                  <div class="site-info">
+                    <div class="site-name-row">
+                      <span class="site-name">${escapeHtml(site.name)}</span>
+                      ${site.koName && site.koName !== site.name ? `<span class="site-ko">${escapeHtml(site.koName)}</span>` : ''}
+                    </div>
+                    <p class="site-desc">${escapeHtml(site.desc)}</p>
+                    <span class="site-domain">${escapeHtml(site.domain)}</span>
                   </div>
-                  <p class="site-desc">${escapeHtml(site.desc)}</p>
-                  <span class="site-domain">${escapeHtml(site.domain)}</span>
-                </div>
-                <span class="site-ext" aria-hidden="true" title="새 탭에서 열기">
-                  <svg viewBox="0 0 20 20" fill="none">
-                    <path d="M7 13 14 6m0 0H8.5M14 6v5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </span>
-              </a>
+                  <span class="site-ext" aria-hidden="true" title="새 탭에서 열기">
+                    <svg viewBox="0 0 20 20" fill="none">
+                      <path d="M7 13 14 6m0 0H8.5M14 6v5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </span>
+                </a>
+                ${subAppsHtml}
+                ${metaHtml}
+              </div>
             `;
           })
           .join('');
 
         return `
-          <div class="category-block">
-            <div class="category-header">
+          <div class="category-block ${isOpen ? 'is-open' : 'is-collapsed'}" data-category="${cat.id}">
+            <button
+              type="button"
+              class="category-header-btn"
+              data-toggle-cat="${cat.id}"
+              aria-expanded="${isOpen}"
+            >
               <span class="category-badge">${escapeHtml(cat.badge)}</span>
-              <h3 class="category-title">${escapeHtml(cat.title)}</h3>
+              <span class="category-title">${escapeHtml(cat.title)}</span>
+              <span class="category-count mono">${filteredItems.length}</span>
               <span class="category-en">${escapeHtml(cat.enTitle)}</span>
-            </div>
-            <div class="site-grid ${cat.featured ? 'featured-grid' : ''}">
-              ${cardsHtml}
+              <span class="category-toggle-label">
+                <span>${isOpen ? '접기' : '펼치기'}</span>
+                <span class="chevron" aria-hidden="true">${isOpen ? '▲' : '▼'}</span>
+              </span>
+            </button>
+            <div class="category-body" ${isOpen ? '' : 'hidden'}>
+              <div class="site-grid ${cat.featured ? 'featured-grid' : ''}">
+                ${cardsHtml}
+              </div>
             </div>
           </div>
         `;
@@ -191,7 +347,25 @@
       blocks ||
       `<div class="empty-state">검색어 "<strong>${escapeHtml(searchQuery)}</strong>"에 해당하는 사이트가 없습니다. 다른 키워드로 찾아보세요.</div>`;
 
-    // 대표 아이콘 로딩 실패 시 또는 기본 지구본 아이콘일 경우 모노그램 백업 활성화
+    // 카테고리 접기/펼치기 클릭 핸들러
+    gositeContainer.querySelectorAll('[data-toggle-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const catId = btn.getAttribute('data-toggle-cat');
+        if (!catId) return;
+        // 단일 탭 모드에서 접기/펼치기를 누르면 전체 모드로 자연스럽게 토글 반영
+        if (activeCategory !== 'all') {
+          activeCategory = 'all';
+          openState[catId] = false;
+          renderFilterTabs();
+          renderGoSites();
+          return;
+        }
+        openState[catId] = !openState[catId];
+        renderGoSites();
+      });
+    });
+
+    // 대표 아이콘 로딩 실패 또는 저해상도 기본 아이콘일 때 모노그램 백업
     gositeContainer.querySelectorAll('.site-favicon').forEach((img) => {
       img.addEventListener('error', () => {
         const box = img.closest('.site-icon');
@@ -205,17 +379,11 @@
       });
     });
 
-    // 새 탭 / 새 창 오픈 이중 보장 (현재 KSIS 화면이 절대 날아가지 않도록 보호)
-    gositeContainer.querySelectorAll('.site-card[data-external-url]').forEach((card) => {
-      card.addEventListener('click', (e) => {
-        // Ctrl/Shift/휠클릭 등 브라우저 기본 새 탭 동작은 그대로 존중
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-        const url = card.getAttribute('data-external-url');
-        if (!url) return;
-        const popup = window.open(url, '_blank', 'noopener,noreferrer');
-        if (popup) {
-          e.preventDefault();
-        }
+    // 모든 외부 링크(카드 메인 + 구글/네이버 하위앱) 새 탭 오픈 이중 보장
+    gositeContainer.querySelectorAll('a[data-external-url]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        const url = link.getAttribute('data-external-url');
+        if (url) openInNewTab(url, e);
       });
     });
   }
@@ -227,7 +395,7 @@
     });
   }
 
-  /* 6. 스크롤 진행도 바 + 히어로 위성 미세 패럴랙스 + 섹션 등장 액티비티 */
+  /* 7. 스크롤 진행도 바 + 히어로 위성 미세 패럴랙스 + 섹션 등장 액티비티 */
   function onScroll() {
     const scrollTop = window.scrollY || 0;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -257,14 +425,14 @@
           }
         });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.06, rootMargin: '0px 0px -30px 0px' }
     );
     revealEls.forEach((el) => revealObs.observe(el));
   } else {
     revealEls.forEach((el) => el.classList.add('is-visible'));
   }
 
-  /* 7. 모바일 메뉴 토글 & 현재 섹션 활성 표시 */
+  /* 8. 모바일 메뉴 토글 & 현재 섹션 활성 표시 */
   const navToggle = document.getElementById('nav-toggle');
   const siteNav = document.getElementById('site-nav');
   const navLinks = Array.from(document.querySelectorAll('.nav-link'));
