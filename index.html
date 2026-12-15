@@ -15,7 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
-  <link rel="stylesheet" href="css/style.css?v=20261215e" />
+  <link rel="stylesheet" href="css/style.css?v=20261215f" />
 </head>
 <body>
   <!-- 우주 별빛 + 별자리 연결선 + 스크롤 반응형 궤도 캔버스 -->
@@ -375,20 +375,41 @@
     </div>
   </footer>
 
-  <!-- 우하단 스크롤 추종 퀵 메뉴 팝업 (...) -->
+  <!-- 우하단 스크롤 추종 원형 퀵 메뉴 (...) -->
   <div class="fab-nav" id="fab-nav">
     <div class="fab-menu" id="fab-menu" role="menu" aria-label="빠른 섹션 이동" hidden>
-      <a href="#about" class="fab-menu-item" role="menuitem" data-section="about">
-        <span class="fab-code mono">01</span>
-        <span>About KSIS</span>
+      <a href="#about" class="fab-menu-item fab-orb" role="menuitem" data-section="about" aria-label="About KSIS">
+        <span class="fab-tooltip" aria-hidden="true">About KSIS</span>
+        <span class="fab-orb-circle">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-28 12 12)" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="12" cy="12" r="2.6" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="18.6" cy="8.2" r="1.4" fill="currentColor" />
+          </svg>
+          <span class="fab-orb-label mono">KSIS</span>
+        </span>
       </a>
-      <a href="#made" class="fab-menu-item" role="menuitem" data-section="made">
-        <span class="fab-code mono">02</span>
-        <span>Made by SIS</span>
+      <a href="#made" class="fab-menu-item fab-orb" role="menuitem" data-section="made" aria-label="Made by SIS">
+        <span class="fab-tooltip" aria-hidden="true">Made by SIS</span>
+        <span class="fab-orb-circle">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="4.5" y="4.5" width="6" height="6" rx="1.6" stroke="currentColor" stroke-width="1.5" />
+            <rect x="13.5" y="4.5" width="6" height="6" rx="1.6" stroke="currentColor" stroke-width="1.5" />
+            <rect x="4.5" y="13.5" width="6" height="6" rx="1.6" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="16.5" cy="16.5" r="3" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+          <span class="fab-orb-label mono">SIS</span>
+        </span>
       </a>
-      <a href="#gosite" class="fab-menu-item" role="menuitem" data-section="gosite">
-        <span class="fab-code mono">03</span>
-        <span>Go to Site</span>
+      <a href="#gosite" class="fab-menu-item fab-orb" role="menuitem" data-section="gosite" aria-label="Go to Site">
+        <span class="fab-tooltip" aria-hidden="true">Go to Site</span>
+        <span class="fab-orb-circle">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.5" />
+            <path d="M9.6 14.4 10.9 10.9 14.4 9.6 13.1 13.1 9.6 14.4Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+          </svg>
+          <span class="fab-orb-label mono">SITE</span>
+        </span>
       </a>
     </div>
     <button
@@ -409,8 +430,8 @@
     </button>
   </div>
 
-  <script src="js/data.js?v=20261215e"></script>
-  <script src="js/orbital-bg.js?v=20261215e"></script>
-  <script src="js/main.js?v=20261215e"></script>
+  <script src="js/data.js?v=20261215f"></script>
+  <script src="js/orbital-bg.js?v=20261215f"></script>
+  <script src="js/main.js?v=20261215f"></script>
 </body>
 </html>
