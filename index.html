@@ -31,7 +31,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
-  <link rel="stylesheet" href="css/style.css?v=20261215m" />
+  <link rel="stylesheet" href="css/style.css?v=20261215n" />
 </head>
 <body>
   <!-- 우주 별빛 + 별자리 연결선 + 스크롤 반응형 궤도 캔버스 -->
@@ -76,6 +76,15 @@
         <a href="#gosite" class="nav-link" data-section="gosite">
           <span class="nav-code">03</span> Go to Site
         </a>
+        <button type="button" class="nav-share-btn" id="header-share-btn" aria-label="홈페이지 공유 및 기기 전송 열기">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="14.5" cy="4.5" r="2.2" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="5.5" cy="10" r="2.2" stroke="currentColor" stroke-width="1.6" />
+            <circle cx="14.5" cy="15.5" r="2.2" stroke="currentColor" stroke-width="1.6" />
+            <path d="m7.5 8.9 5-3.2M7.5 11.1l5 3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <span>공유</span>
+        </button>
       </nav>
     </div>
   </header>
@@ -385,6 +394,8 @@
         <span class="footer-desc">Korea Strategic Intelligence Satellite</span>
       </div>
       <div class="footer-meta mono">
+        <button type="button" class="footer-share-link" id="footer-share-btn">QR · 공유/전송</button>
+        <span aria-hidden="true">·</span>
         <span>ORBIT: GITHUB PAGES</span>
         <span aria-hidden="true">·</span>
         <span>&copy; <span id="current-year">2026</span> KSIS</span>
@@ -415,6 +426,105 @@
         <button type="button" class="app-modal-close" id="app-modal-close" aria-label="상세 창 닫기">✕</button>
       </div>
       <div class="app-modal-body" id="app-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 홈페이지 공유 및 PC <-> 스마트폰 전송 팝업 (모달) -->
+  <div class="app-modal-backdrop" id="share-modal" role="dialog" aria-modal="true" aria-labelledby="share-modal-title" hidden>
+    <div class="app-modal-panel share-modal-panel glass-card">
+      <div class="card-corner tl"></div>
+      <div class="card-corner br"></div>
+
+      <div class="app-modal-head">
+        <div>
+          <span class="project-code">KSIS · SHARE &amp; TRANSFER</span>
+          <h3 class="app-modal-title" id="share-modal-title">공유 · 기기 전송</h3>
+          <p class="project-subtitle">PC ↔ 스마트폰 전달, 이메일·카톡·문자 공유를 한 번에</p>
+        </div>
+        <button type="button" class="app-modal-close" id="share-modal-close" aria-label="공유 창 닫기">✕</button>
+      </div>
+
+      <div class="share-modal-body">
+        <!-- PC -> 스마트폰 QR 스캔 카드 -->
+        <div class="share-qr-block">
+          <div class="share-qr-frame">
+            <img src="qr-ksis.svg" alt="KSIS 홈페이지 QR 코드 (https://sis-sys01.github.io/)" width="152" height="152" />
+          </div>
+          <div class="share-qr-info">
+            <span class="share-tag mono">PC → 스마트폰</span>
+            <h4>카메라로 스캔하면 바로 열립니다</h4>
+            <p>스마트폰 기본 카메라로 왼쪽 QR 코드를 비추면 주소를 입력하지 않아도 KSIS 홈페이지가 바로 열립니다.</p>
+          </div>
+        </div>
+
+        <!-- 원클릭 주소 복사 -->
+        <div class="share-copy-row">
+          <input type="text" class="share-url-input mono" id="share-url-input" value="https://sis-sys01.github.io/" readonly aria-label="KSIS 홈페이지 주소" />
+          <button type="button" class="btn btn-primary share-copy-btn" id="share-copy-btn">주소 복사</button>
+        </div>
+
+        <!-- 이메일 / 기기 공유 / 문자 전송 버튼 그리드 -->
+        <div class="share-actions-grid">
+          <button type="button" class="share-action-card" id="share-native-btn">
+            <span class="share-act-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="17" cy="5.5" r="2.5" stroke="currentColor" stroke-width="1.7" />
+                <circle cx="7" cy="12" r="2.5" stroke="currentColor" stroke-width="1.7" />
+                <circle cx="17" cy="18.5" r="2.5" stroke="currentColor" stroke-width="1.7" />
+                <path d="m9.3 10.6 5.4-3.7M9.3 13.4l5.4 3.7" stroke="currentColor" stroke-width="1.7" />
+              </svg>
+            </span>
+            <span class="share-act-text">
+              <strong>기기 공유 (카톡·문자)</strong>
+              <small>폰→PC · 카톡 나와의 채팅 전송</small>
+            </span>
+          </button>
+
+          <a href="#" target="_blank" rel="noopener noreferrer" class="share-action-card" id="share-gmail-btn">
+            <span class="share-act-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" stroke="currentColor" stroke-width="1.7" />
+                <path d="m4.5 7 7.5 5.6L19.5 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span class="share-act-text">
+              <strong>Gmail로 보내기</strong>
+              <small>웹에서 바로 메일 작성·전송</small>
+            </span>
+          </a>
+
+          <a href="#" class="share-action-card" id="share-mailto-btn">
+            <span class="share-act-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M4 6.5h16v11H4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+                <path d="m4 7 8 6 8-6" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span class="share-act-text">
+              <strong>기본 메일 앱</strong>
+              <small>PC·폰 기본 메일 프로그램 열기</small>
+            </span>
+          </a>
+
+          <a href="#" class="share-action-card" id="share-sms-btn">
+            <span class="share-act-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M5 6.5h14a1.5 1.5 0 0 1 1.5 1.5v7.5A1.5 1.5 0 0 1 19 17H9l-4 3v-3H5a1.5 1.5 0 0 1-1.5-1.5V8A1.5 1.5 0 0 1 5 6.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span class="share-act-text">
+              <strong>문자(SMS) 전송</strong>
+              <small>스마트폰 문자 메시지로 전달</small>
+            </span>
+          </a>
+        </div>
+
+        <p class="share-tip">
+          💡 스마트폰에서 연 뒤 브라우저 메뉴 → <strong>'홈 화면에 추가'</strong>를 누르면 앱 아이콘처럼 바로 실행할 수 있습니다.
+        </p>
+
+        <div class="share-toast" id="share-toast" role="status" aria-live="polite" hidden></div>
+      </div>
     </div>
   </div>
 
@@ -482,8 +592,8 @@
     </button>
   </div>
 
-  <script src="js/data.js?v=20261215m"></script>
-  <script src="js/orbital-bg.js?v=20261215m"></script>
-  <script src="js/main.js?v=20261215m"></script>
+  <script src="js/data.js?v=20261215n"></script>
+  <script src="js/orbital-bg.js?v=20261215n"></script>
+  <script src="js/main.js?v=20261215n"></script>
 </body>
 </html>

@@ -22,6 +22,21 @@
   const modalAppTitle = document.getElementById('modal-app-title');
   const modalAppSubtitle = document.getElementById('modal-app-subtitle');
   const modalAppBody = document.getElementById('app-modal-body');
+  const shareModal = document.getElementById('share-modal');
+  const shareModalClose = document.getElementById('share-modal-close');
+  const headerShareBtn = document.getElementById('header-share-btn');
+  const footerShareBtn = document.getElementById('footer-share-btn');
+  const shareUrlInput = document.getElementById('share-url-input');
+  const shareCopyBtn = document.getElementById('share-copy-btn');
+  const shareNativeBtn = document.getElementById('share-native-btn');
+  const shareGmailBtn = document.getElementById('share-gmail-btn');
+  const shareMailtoBtn = document.getElementById('share-mailto-btn');
+  const shareSmsBtn = document.getElementById('share-sms-btn');
+  const shareToast = document.getElementById('share-toast');
+
+  const SITE_CANONICAL_URL = 'https://sis-sys01.github.io/';
+  const SHARE_TITLE = 'KSIS · Korea Strategic Intelligence Satellite';
+  const SHARE_TEXT = '대한민국 전략 위성(KSIS) 개인 디지털 관제 허브 — Made by SIS & Go to Site';
 
   let madeExpanded = false;
   let activeCategory = 'all';
@@ -241,6 +256,105 @@
     appModalClose.addEventListener('click', closeAppModal);
     appModal.addEventListener('click', (e) => {
       if (e.target === appModal) closeAppModal();
+    });
+  }
+
+  /* 3-2. 홈페이지 공유 & PC <-> 스마트폰 전송 팝업 */
+  let toastTimer = null;
+  function showShareToast(msg) {
+    if (!shareToast) return;
+    shareToast.textContent = msg;
+    shareToast.hidden = false;
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      shareToast.hidden = true;
+    }, 3200);
+  }
+
+  async function copySiteUrl() {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(SITE_CANONICAL_URL);
+      } else if (shareUrlInput) {
+        shareUrlInput.select();
+        document.execCommand('copy');
+      }
+      if (shareCopyBtn) {
+        shareCopyBtn.textContent = '✓ 복사됨';
+        shareCopyBtn.classList.add('is-copied');
+        window.setTimeout(() => {
+          shareCopyBtn.textContent = '주소 복사';
+          shareCopyBtn.classList.remove('is-copied');
+        }, 2000);
+      }
+      showShareToast('✓ 주소가 복사되었습니다! 카톡·메일·메모장에 바로 붙여넣기 하세요.');
+    } catch {
+      if (shareUrlInput) {
+        shareUrlInput.focus();
+        shareUrlInput.select();
+      }
+      showShareToast('위 주소창을 길게 눌러 복사해 주세요.');
+    }
+  }
+
+  function openShareModal() {
+    if (!shareModal) return;
+    const subject = encodeURIComponent(`[KSIS] ${SHARE_TITLE}`);
+    const body = encodeURIComponent(`${SHARE_TEXT}\n\n접속 주소: ${SITE_CANONICAL_URL}`);
+    const smsBody = encodeURIComponent(`[KSIS 홈페이지] ${SITE_CANONICAL_URL}`);
+
+    if (shareUrlInput) shareUrlInput.value = SITE_CANONICAL_URL;
+    if (shareGmailBtn) {
+      shareGmailBtn.href = `https://mail.google.com/mail/?view=cm&fs=1&su=${subject}&body=${body}`;
+    }
+    if (shareMailtoBtn) {
+      shareMailtoBtn.href = `mailto:?subject=${subject}&body=${body}`;
+    }
+    if (shareSmsBtn) {
+      shareSmsBtn.href = `sms:?body=${smsBody}`;
+    }
+
+    if (siteNav) siteNav.classList.remove('open');
+    if (navToggle) navToggle.setAttribute('aria-expanded', 'false');
+    shareModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (shareModalClose) shareModalClose.focus();
+  }
+
+  function closeShareModal() {
+    if (!shareModal || shareModal.hidden) return;
+    shareModal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  if (headerShareBtn) headerShareBtn.addEventListener('click', openShareModal);
+  if (footerShareBtn) footerShareBtn.addEventListener('click', openShareModal);
+  if (shareModal && shareModalClose) {
+    shareModalClose.addEventListener('click', closeShareModal);
+    shareModal.addEventListener('click', (e) => {
+      if (e.target === shareModal) closeShareModal();
+    });
+  }
+  if (shareCopyBtn) shareCopyBtn.addEventListener('click', copySiteUrl);
+  if (shareUrlInput) {
+    shareUrlInput.addEventListener('click', () => shareUrlInput.select());
+  }
+  if (shareNativeBtn) {
+    shareNativeBtn.addEventListener('click', async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: SHARE_TITLE,
+            text: SHARE_TEXT,
+            url: SITE_CANONICAL_URL
+          });
+          showShareToast('✓ 공유 창을 열었습니다.');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      await copySiteUrl();
     });
   }
 
@@ -644,6 +758,7 @@
       if (e.key === 'Escape') {
         setFabOpen(false);
         closeAppModal();
+        closeShareModal();
         if (document.activeElement === searchInput && searchInput) {
           searchInput.blur();
         }

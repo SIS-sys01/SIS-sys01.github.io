@@ -232,6 +232,35 @@ input {
   border-color: rgba(56, 189, 248, 0.28);
 }
 
+.nav-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  margin-left: 0.25rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--cyan-bright);
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.nav-share-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.nav-share-btn:hover {
+  color: #ffffff;
+  background: rgba(56, 189, 248, 0.24);
+  border-color: var(--cyan-bright);
+  transform: translateY(-1px);
+}
+
 .nav-toggle {
   display: none;
   flex-direction: column;
@@ -1559,9 +1588,205 @@ svg.sub-app-icon {
 .footer-meta {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.6rem;
   font-size: 0.75rem;
   color: var(--text-muted);
+}
+
+.footer-share-link {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--cyan-bright);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-share-link:hover {
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   공유 & PC <-> 스마트폰 전송 팝업 (모달)
+   -------------------------------------------------------------------------- */
+.share-modal-panel {
+  width: min(100%, 560px);
+}
+
+.share-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+  padding-top: 1.1rem;
+}
+
+.share-qr-block {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  padding: 1rem;
+  border-radius: 16px;
+  background: rgba(4, 9, 20, 0.7);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+.share-qr-frame {
+  flex-shrink: 0;
+  padding: 10px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.55);
+}
+
+.share-qr-frame img {
+  display: block;
+  width: 144px;
+  height: 144px;
+}
+
+.share-qr-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.share-tag {
+  align-self: flex-start;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--cyan-bright);
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.share-qr-info h4 {
+  font-size: 1rem;
+  color: #f8fafc;
+}
+
+.share-qr-info p {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.share-copy-row {
+  display: flex;
+  gap: 0.55rem;
+}
+
+.share-url-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(4, 9, 20, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: #e0f2fe;
+  font-size: 0.84rem;
+  outline: none;
+}
+
+.share-copy-btn {
+  padding: 0.7rem 1.15rem;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.share-copy-btn.is-copied {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border-color: rgba(110, 231, 183, 0.6);
+}
+
+.share-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.share-action-card {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  padding: 0.82rem 0.9rem;
+  border-radius: 13px;
+  background: rgba(13, 22, 40, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  color: #f1f5f9;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.share-action-card:hover {
+  transform: translateY(-2px);
+  background: rgba(19, 32, 58, 0.95);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.share-act-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--cyan-bright);
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.26);
+}
+
+.share-act-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.share-act-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.share-act-text strong {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.share-act-text small {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.share-tip {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  padding: 0.68rem 0.85rem;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+.share-tip strong {
+  color: #e0f2fe;
+}
+
+.share-toast {
+  padding: 0.6rem 0.9rem;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+  color: #a7f3d0;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.36);
 }
 
 /* --------------------------------------------------------------------------
@@ -2048,6 +2273,26 @@ svg.sub-app-icon {
 
   .app-modal-panel {
     padding: 1.3rem;
+  }
+
+  .nav-share-btn {
+    margin-left: 0;
+    margin-top: 0.25rem;
+    padding: 0.72rem 1rem;
+    border-radius: 12px;
+  }
+
+  .share-qr-block {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .share-tag {
+    align-self: center;
+  }
+
+  .share-actions-grid {
+    grid-template-columns: 1fr;
   }
 }
 
