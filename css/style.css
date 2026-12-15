@@ -1754,6 +1754,20 @@ svg.sub-app-icon {
   border-color: rgba(56, 189, 248, 0.45);
 }
 
+.share-action-full {
+  grid-column: 1 / -1;
+}
+
+.share-action-card[hidden] {
+  display: none !important;
+}
+
+.share-act-naver {
+  color: #4ade80;
+  background: rgba(3, 199, 90, 0.12);
+  border-color: rgba(3, 199, 90, 0.32);
+}
+
 .share-act-icon {
   flex-shrink: 0;
   width: 36px;

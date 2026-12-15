@@ -30,8 +30,7 @@
   const shareCopyBtn = document.getElementById('share-copy-btn');
   const shareNativeBtn = document.getElementById('share-native-btn');
   const shareGmailBtn = document.getElementById('share-gmail-btn');
-  const shareMailtoBtn = document.getElementById('share-mailto-btn');
-  const shareSmsBtn = document.getElementById('share-sms-btn');
+  const shareNaverMailBtn = document.getElementById('share-naver-mail-btn');
   const shareToast = document.getElementById('share-toast');
 
   const SITE_CANONICAL_URL = 'https://sis-sys01.github.io/';
@@ -301,17 +300,17 @@
     if (!shareModal) return;
     const subject = encodeURIComponent(`[KSIS] ${SHARE_TITLE}`);
     const body = encodeURIComponent(`${SHARE_TEXT}\n\n접속 주소: ${SITE_CANONICAL_URL}`);
-    const smsBody = encodeURIComponent(`[KSIS 홈페이지] ${SITE_CANONICAL_URL}`);
 
     if (shareUrlInput) shareUrlInput.value = SITE_CANONICAL_URL;
     if (shareGmailBtn) {
       shareGmailBtn.href = `https://mail.google.com/mail/?view=cm&fs=1&su=${subject}&body=${body}`;
     }
-    if (shareMailtoBtn) {
-      shareMailtoBtn.href = `mailto:?subject=${subject}&body=${body}`;
-    }
-    if (shareSmsBtn) {
-      shareSmsBtn.href = `sms:?body=${smsBody}`;
+
+    // 스마트폰/태블릿 등 모바일 환경에서 기본 공유 시트(navigator.share)를 지원할 때만 표시
+    if (shareNativeBtn) {
+      const isTouchMobile =
+        window.matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      shareNativeBtn.hidden = !(Boolean(navigator.share) && isTouchMobile);
     }
 
     if (siteNav) siteNav.classList.remove('open');
@@ -336,6 +335,14 @@
     });
   }
   if (shareCopyBtn) shareCopyBtn.addEventListener('click', copySiteUrl);
+  if (shareNaverMailBtn) {
+    shareNaverMailBtn.addEventListener('click', () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(SITE_CANONICAL_URL).catch(() => {});
+      }
+      showShareToast('✓ 주소가 자동 복사되었습니다 — 네이버 메일 본문에 붙여넣기(Ctrl+V) 하세요!');
+    });
+  }
   if (shareUrlInput) {
     shareUrlInput.addEventListener('click', () => shareUrlInput.select());
   }
