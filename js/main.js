@@ -156,10 +156,11 @@
     const visibleApps = madeExpanded ? MADE_BY_SIS : MADE_BY_SIS.slice(0, MADE_PREVIEW_LIMIT);
 
     madeGrid.innerHTML = visibleApps
-      .map((app) => {
+      .map((app, appIdx) => {
         const tagsHtml = app.tags.map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`).join('');
         return `
-          <article class="glass-card project-card" role="button" tabindex="0" data-app-id="${escapeHtml(app.id)}" aria-label="${escapeHtml(app.name)} 상세 안내 열기">
+          <article class="glass-card project-card wf-host" style="--wf-delay: ${260 + appIdx * 320}ms;" role="button" tabindex="0" data-app-id="${escapeHtml(app.id)}" aria-label="${escapeHtml(app.name)} 상세 안내 열기">
+            <svg class="wf-frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="0.5" y="0.5" width="99" height="99" rx="3" ry="3" pathLength="100" /></svg>
             <div class="project-top">
               <span class="project-code">${escapeHtml(app.code)} · ${escapeHtml(app.platform)}</span>
               <span class="project-status">${escapeHtml(app.status)}</span>
@@ -768,11 +769,14 @@
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add('is-visible');
+            if (typeof runPageSectionFX === 'function') {
+              runPageSectionFX(entry.target);
+            }
             revealObs.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.06, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
     );
     revealEls.forEach((el) => revealObs.observe(el));
   } else {
@@ -963,7 +967,7 @@
       })
       .join('');
 
-    heroTicker.innerHTML = weatherChip + marketChips;
+    heroTicker.innerHTML = wireframeSvgHtml('#38bdf8') + weatherChip + marketChips;
   }
 
   function populateRegionSelects(weatherList) {
@@ -1008,14 +1012,18 @@
     }
   }
 
-  function scheduleFxTimeout(fn, ms) {
+  function scheduleFxTimeout(fn, ms, poolSet = activeFxTimers) {
     const id = window.setTimeout(() => {
-      activeFxTimers.delete(id);
+      poolSet.delete(id);
       fn();
     }, ms);
-    activeFxTimers.add(id);
+    poolSet.add(id);
     return id;
   }
+
+  /* 메인 홈페이지 전용 FX 풀 (브리핑 모달을 닫아도 홈페이지 모션이 끊기지 않도록 분리) */
+  const pageFxRafs = new Set();
+  const pageFxTimers = new Set();
 
   /* 암호 문자/숫자가 착착 맞춰지며 실제 데이터로 해독되는 모션 */
   function scrambleDecode(el, finalText, opts = {}) {
@@ -1025,13 +1033,14 @@
       el.textContent = text;
       return;
     }
+    const rafPool = opts.rafPool || activeFxRafs;
+    const timerPool = opts.timerPool || activeFxTimers;
     const duration = opts.duration || 1650;
     const delay = opts.delay || 0;
     const mode = opts.mode || 'cipher';
     const charset = mode === 'num' ? '0123456789' : '01X#%/<>_ABCDEFGHKMNPRSTVZ';
     const keepRegex = mode === 'num' ? /[^0-9]/ : /[\s·/.,:%°()\-+▲▼]/;
 
-    // 시작 전에도 잠시 암호 상태로 대기해 눈으로 변화 과정을 또렷하게 인식할 수 있게 함
     const makeScrambled = (lockedCount) => {
       let out = '';
       for (let i = 0; i < text.length; i++) {
@@ -1046,33 +1055,36 @@
     };
     el.textContent = makeScrambled(0);
 
-    scheduleFxTimeout(() => {
-      const startTime = performance.now();
-      let lastTick = 0;
-      el.classList.add('is-decoding');
+    scheduleFxTimeout(
+      () => {
+        const startTime = performance.now();
+        let lastTick = 0;
+        el.classList.add('is-decoding');
 
-      function frame(now) {
-        const progress = Math.min(1, (now - startTime) / duration);
-        // 75ms 간격으로 천천히 암호가 바뀌고, 처음 30%는 전체가 해독 탐색 후 나머지 70% 동안 왼쪽부터 하나씩 고정
-        if (progress >= 1 || now - lastTick >= 75) {
-          lastTick = now;
-          const lockPhase = progress <= 0.3 ? 0 : (progress - 0.3) / 0.7;
-          const lockedCount = Math.floor(lockPhase * text.length);
-          el.textContent = makeScrambled(lockedCount);
+        function frame(now) {
+          const progress = Math.min(1, (now - startTime) / duration);
+          if (progress >= 1 || now - lastTick >= 75) {
+            lastTick = now;
+            const lockPhase = progress <= 0.3 ? 0 : (progress - 0.3) / 0.7;
+            const lockedCount = Math.floor(lockPhase * text.length);
+            el.textContent = makeScrambled(lockedCount);
+          }
+
+          if (progress < 1) {
+            const rafId = window.requestAnimationFrame(frame);
+            rafPool.add(rafId);
+          } else {
+            el.textContent = text;
+            el.classList.remove('is-decoding');
+          }
         }
 
-        if (progress < 1) {
-          const rafId = window.requestAnimationFrame(frame);
-          activeFxRafs.add(rafId);
-        } else {
-          el.textContent = text;
-          el.classList.remove('is-decoding');
-        }
-      }
-
-      const rafId = window.requestAnimationFrame(frame);
-      activeFxRafs.add(rafId);
-    }, delay);
+        const rafId = window.requestAnimationFrame(frame);
+        rafPool.add(rafId);
+      },
+      delay,
+      timerPool
+    );
   }
 
   /* 통신 수신처럼 빠르게 타자 치듯 적히는 모션 */
@@ -1083,31 +1095,137 @@
       el.textContent = text;
       return;
     }
+    const rafPool = opts.rafPool || activeFxRafs;
+    const timerPool = opts.timerPool || activeFxTimers;
     const duration = opts.duration || 1850;
     const delay = opts.delay || 0;
     el.textContent = '';
 
-    scheduleFxTimeout(() => {
-      const startTime = performance.now();
-      el.classList.add('is-typing-cursor');
+    scheduleFxTimeout(
+      () => {
+        const startTime = performance.now();
+        el.classList.add('is-typing-cursor');
 
-      function frame(now) {
-        const progress = Math.min(1, (now - startTime) / duration);
-        const count = Math.max(1, Math.ceil(progress * text.length));
-        el.textContent = text.slice(0, count);
+        function frame(now) {
+          const progress = Math.min(1, (now - startTime) / duration);
+          const count = Math.max(1, Math.ceil(progress * text.length));
+          el.textContent = text.slice(0, count);
 
-        if (progress < 1) {
-          const rafId = window.requestAnimationFrame(frame);
-          activeFxRafs.add(rafId);
-        } else {
-          el.textContent = text;
-          el.classList.remove('is-typing-cursor');
+          if (progress < 1) {
+            const rafId = window.requestAnimationFrame(frame);
+            rafPool.add(rafId);
+          } else {
+            el.textContent = text;
+            el.classList.remove('is-typing-cursor');
+          }
         }
-      }
 
-      const rafId = window.requestAnimationFrame(frame);
-      activeFxRafs.add(rafId);
-    }, delay);
+        const rafId = window.requestAnimationFrame(frame);
+        rafPool.add(rafId);
+      },
+      delay,
+      timerPool
+    );
+  }
+
+  /* KSIS 메인 홈페이지 최초 접속 위->아래 순차 시네마틱 부팅 */
+  function runHomepageBootFX() {
+    if (prefersReducedMotion) return;
+    const pageOpts = { rafPool: pageFxRafs, timerPool: pageFxTimers };
+    document.body.classList.add('page-sequenced', 'page-booting');
+
+    const callsignEl = document.getElementById('hero-callsign-text');
+    const titleRow = document.querySelector('.hero-title-row');
+    const titleGlow = document.getElementById('hero-title-glow');
+    const titleSub = document.getElementById('hero-title-sub');
+    const heroDesc = document.querySelector('.hero-desc');
+    const heroActions = document.querySelector('.hero-actions');
+    const telemetryItems = Array.from(document.querySelectorAll('#hero-telemetry-bar .telemetry-item'));
+
+    // 1단계 (0.05초): 상단 상태바 암호 해독
+    if (callsignEl) {
+      scrambleDecode(callsignEl, callsignEl.textContent, { ...pageOpts, duration: 1500, delay: 80, mode: 'cipher' });
+    }
+
+    // 2단계 (0.45초): 실시간 날씨·증시 전광판 등장 + 테두리 와이어프레임
+    scheduleFxTimeout(
+      () => {
+        if (heroTicker) heroTicker.classList.add('is-hero-live');
+      },
+      450,
+      pageFxTimers
+    );
+
+    // 3단계 (0.95초): KSIS 대형 타이틀 암호 해독 + 영문 부제 타자 출력
+    scheduleFxTimeout(
+      () => {
+        if (titleRow) titleRow.classList.add('is-hero-live');
+        if (titleGlow) {
+          scrambleDecode(titleGlow, 'KSIS', { ...pageOpts, duration: 1450, delay: 60, mode: 'cipher' });
+        }
+      },
+      950,
+      pageFxTimers
+    );
+
+    scheduleFxTimeout(
+      () => {
+        if (titleSub) {
+          titleSub.classList.add('is-hero-live');
+          typewriterStream(titleSub, 'Korea Strategic Intelligence Satellite', {
+            ...pageOpts,
+            duration: 1850,
+            delay: 60
+          });
+        }
+      },
+      1550,
+      pageFxTimers
+    );
+
+    // 4단계 (2.25초): 히어로 설명문 + 메인 버튼
+    scheduleFxTimeout(
+      () => {
+        if (heroDesc) heroDesc.classList.add('is-hero-live');
+      },
+      2250,
+      pageFxTimers
+    );
+
+    scheduleFxTimeout(
+      () => {
+        if (heroActions) heroActions.classList.add('is-hero-live');
+      },
+      2700,
+      pageFxTimers
+    );
+
+    // 5단계 (3.15초): 하단 4칸 텔레메트리 바 순차 레이저 선 드로잉 + 수치 해독
+    telemetryItems.forEach((item, idx) => {
+      scheduleFxTimeout(
+        () => {
+          item.classList.add('is-hero-live');
+          const valEl = item.querySelector('[data-hero-cipher]');
+          if (valEl) {
+            scrambleDecode(valEl, valEl.textContent, { ...pageOpts, duration: 1350, delay: 140, mode: 'cipher' });
+          }
+        },
+        3150 + idx * 320,
+        pageFxTimers
+      );
+    });
+  }
+
+  /* 메인 홈페이지 하단 섹션(01 About -> 02 Tactical Hub -> 03 Made by SIS) 스크롤 진입 시 순차 해독 */
+  function runPageSectionFX(secEl) {
+    if (prefersReducedMotion || !secEl) return;
+    const pageOpts = { rafPool: pageFxRafs, timerPool: pageFxTimers };
+    secEl.querySelectorAll('[data-sec-cipher]').forEach((el, idx) => {
+      scrambleDecode(el, el.textContent, { ...pageOpts, duration: 1450, delay: 80 + idx * 360, mode: 'cipher' });
+    });
+    secEl.querySelectorAll('[data-sec-type]').forEach((el, idx) => {
+      typewriterStream(el, el.textContent, { ...pageOpts, duration: 1250, delay: 340 + idx * 240 });
+    });
   }
 
   /* 카드 테두리 레이저 선 드로잉 오버레이 SVG */
@@ -1942,5 +2060,6 @@
   renderMadeBySis();
   renderFilterTabs();
   renderGoSites();
+  runHomepageBootFX();
   loadBriefingData();
 })();

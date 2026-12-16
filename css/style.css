@@ -2311,6 +2311,124 @@ svg.sub-app-icon {
 }
 
 /* ==========================================================================
+   KSIS 메인 홈페이지 전체 홀로그램 부팅 모션 (스캔 빔 · 위성 선 드로잉 · 섹션 와이어프레임)
+   ========================================================================== */
+.page-scan-beam {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: -14vh;
+  height: 120px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(56, 189, 248, 0.05) 55%,
+    rgba(125, 211, 252, 0.28) 96%,
+    rgba(224, 242, 254, 0.78) 100%
+  );
+  box-shadow: 0 4px 26px rgba(56, 189, 248, 0.42);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 95;
+}
+
+body.page-booting .page-scan-beam {
+  animation: pageBeamSweep 3.2s cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+}
+
+@keyframes pageBeamSweep {
+  0% {
+    top: -14vh;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 0.85;
+  }
+  100% {
+    top: 108vh;
+    opacity: 0;
+  }
+}
+
+/* 위성·지구 SVG 궤도선 & 지구 경위선 레이저 선 드로잉 부팅 (레이더 펄스·위성 부유 애니메이션 보존) */
+body.page-booting .satellite-svg > ellipse,
+body.page-booting .satellite-svg > path,
+body.page-booting .satellite-svg > circle:not(.pulse-ring) {
+  animation: satVectorDraw 2.6s cubic-bezier(0.22, 1, 0.36, 1) 520ms both;
+}
+
+@keyframes satVectorDraw {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 420;
+  }
+  35% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+body.page-booting .satellite-stage .orbital-ring {
+  animation: orbitalRingBoot 2.4s cubic-bezier(0.22, 1, 0.36, 1) 320ms both;
+}
+
+@keyframes orbitalRingBoot {
+  from {
+    opacity: 0;
+    transform: scale(0.78);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 히어로 위->아래 순차 스텝 등장 */
+body.page-sequenced .hero .live-ticker,
+body.page-sequenced .hero .hero-title-row,
+body.page-sequenced .hero .title-sub,
+body.page-sequenced .hero .hero-desc,
+body.page-sequenced .hero .hero-actions,
+body.page-sequenced .hero .telemetry-item {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.page-sequenced .hero .is-hero-live {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
+
+/* 메인 페이지 섹션(.reveal.is-visible) 및 히어로(.is-hero-live) 와이어프레임 레이저 선 활성화 */
+.section.is-visible .wf-host > .wf-frame rect,
+.is-hero-live.wf-host > .wf-frame rect {
+  animation: wireframeTrace 2.4s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) forwards;
+}
+
+/* 섹션 내부 카드 순차 등장 (About 카드 -> 필라 3개 / Made 앱 카드) */
+.section.reveal .about-main,
+.section.reveal .pillar-card,
+.section.reveal .project-card {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.9s ease var(--wf-delay, 0ms), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms);
+}
+
+.section.reveal.is-visible .about-main,
+.section.reveal.is-visible .pillar-card,
+.section.reveal.is-visible .project-card {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
    최첨단 보고서 부팅 모션: 스캔 빔 · 레이저 와이어프레임 · 추세선 그래프 · 홀로그램 스캔
    ========================================================================== */
 .dossier-scan-beam {
@@ -4186,8 +4304,22 @@ svg.sub-app-icon {
   }
 
   .wf-frame,
-  .dossier-scan-beam {
+  .dossier-scan-beam,
+  .page-scan-beam {
     display: none !important;
+  }
+
+  body.page-sequenced .hero .live-ticker,
+  body.page-sequenced .hero .hero-title-row,
+  body.page-sequenced .hero .title-sub,
+  body.page-sequenced .hero .hero-desc,
+  body.page-sequenced .hero .hero-actions,
+  body.page-sequenced .hero .telemetry-item,
+  .section.reveal .about-main,
+  .section.reveal .pillar-card,
+  .section.reveal .project-card {
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   .spark-line {
