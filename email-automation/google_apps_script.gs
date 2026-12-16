@@ -1,10 +1,20 @@
 /**
  * ============================================================================
- * KSIS Day (07:30) / Night (18:00) 맞춤 지역 브리핑 자동 메일 발송 스크립트
+ * KSIS Day (07:30) / Night (18:00) 맞춤 지역 브리핑 자동 메일 발송 & 열람 추적 스크립트 v2
  * ----------------------------------------------------------------------------
  * 사용 위치: 본인 비공개 Google 스프레드시트 -> 확장 프로그램 -> Apps Script
- * - 시트 이름: "Subscribers" (없으면 자동 생성)
- * - 컬럼: [등록일시, 이름, 이메일, 지역코드, 지역명, 수신시간대(day/night/both), 상태(ACTIVE/UNSUB)]
+ * - 시트 이름: "Subscribers" (첫 시트 헤더가 '등록일시'면 자동 재사용)
+ * - 11개 컬럼 자동 관리:
+ *   [1]등록일시 [2]이름 [3]이메일 [4]지역코드 [5]지역명 [6]수신시간대
+ *   [7]상태(ACTIVE / UNSUB / AUTO_UNSUB)
+ *   [8]최근발송일시 [9]최근열람일시 [10]연속미열람 [11]누적열람
+ *
+ * [3중 열람 확인 & 장기 미열람 자동 구독 해지 시스템]
+ *  1) 메일 열람 자동 감지 (1x1 투명 추적 픽셀)
+ *  2) 메일 안 기사·관제실·계속보기 버튼 클릭 감지 (가장 확실한 확인)
+ *  3) 연속 미열람이 MAX_UNOPENED_STREAK 회에 도달하면 자동 해지(AUTO_UNSUB)
+ *     - 해지 WARN_BEFORE_UNSUB 회 전부터 메일 상단에 사전 안내 & [계속 받아보기] 버튼 표시
+ *     - 자동 해지 시 정중한 마지막 안내 메일 1통 + [원클릭 다시 구독하기] 버튼 발송
  * ============================================================================
  */
 
@@ -12,21 +22,89 @@ const BRIEFING_JSON_URL = 'https://sis-sys01.github.io/data/briefing.json';
 const SITE_HOME_URL = 'https://sis-sys01.github.io/';
 const SHEET_NAME = 'Subscribers';
 
+// ★ 자동 구독 해지 기준 설정 (숫자만 바꾸면 언제든 조절 가능)
+// - 하루 2회(Day+Night) 기준 14회 = 약 7일 연속 미열람 시 자동 해지
+// - 하루 1회 구독자 기준 14회 = 약 14일 연속 미열람 시 자동 해지
+const MAX_UNOPENED_STREAK = 14;
+const WARN_BEFORE_UNSUB = 2; // 해지 2회 전부터 사전 알림 배너 표시
+
+const SHEET_HEADERS = [
+  '등록일시',
+  '이름',
+  '이메일',
+  '지역코드',
+  '지역명',
+  '수신시간대',
+  '상태',
+  '최근발송일시',
+  '최근열람일시',
+  '연속미열람',
+  '누적열람'
+];
+
+function nowKstString() {
+  return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss');
+}
+
 function getSubscriberSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) {
-    // 첫 번째 시트에 이미 헤더('등록일시')가 있으면 그 시트를 그대로 'Subscribers'로 이름 변경해 사용
     const first = ss.getSheets()[0];
     if (first && String(first.getRange('A1').getValue()).trim() === '등록일시') {
       first.setName(SHEET_NAME);
       sheet = first;
     } else {
       sheet = ss.insertSheet(SHEET_NAME);
-      sheet.appendRow(['등록일시', '이름', '이메일', '지역코드', '지역명', '수신시간대', '상태']);
+      sheet.appendRow(SHEET_HEADERS);
     }
   }
+  // 기존 7컬럼 시트라면 8~11번째 열람 추적 컬럼 헤더를 자동으로 이어 붙임
+  const headerRange = sheet.getRange(1, 1, 1, SHEET_HEADERS.length);
+  const currentHeaders = headerRange.getValues()[0];
+  let needsHeaderUpdate = false;
+  for (let c = 0; c < SHEET_HEADERS.length; c++) {
+    if (String(currentHeaders[c] || '').trim() !== SHEET_HEADERS[c]) {
+      currentHeaders[c] = SHEET_HEADERS[c];
+      needsHeaderUpdate = true;
+    }
+  }
+  if (needsHeaderUpdate) {
+    headerRange.setValues([currentHeaders]);
+  }
   return sheet;
+}
+
+/**
+ * 이메일로 구독자 행 번호(1-based) 찾기 (없으면 -1)
+ */
+function findSubscriberRowIndex(sheet, email) {
+  const target = String(email || '').trim().toLowerCase();
+  if (!target) return -1;
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return -1;
+  const emails = sheet.getRange(2, 3, lastRow - 1, 1).getValues();
+  for (let i = 0; i < emails.length; i++) {
+    if (String(emails[i][0] || '').trim().toLowerCase() === target) {
+      return i + 2;
+    }
+  }
+  return -1;
+}
+
+/**
+ * 열람 또는 클릭 확인 기록 -> 연속미열람 0으로 리셋 + 최근열람일시 갱신 + 누적열람 +1
+ */
+function recordEngagement(email) {
+  const sheet = getSubscriberSheet();
+  const rowIdx = findSubscriberRowIndex(sheet, email);
+  if (rowIdx === -1) return false;
+
+  const nowStr = nowKstString();
+  const curTotal = Number(sheet.getRange(rowIdx, 11).getValue() || 0);
+  // [9]최근열람일시, [10]연속미열람=0, [11]누적열람+1
+  sheet.getRange(rowIdx, 9, 1, 3).setValues([[nowStr, 0, curTotal + 1]]);
+  return true;
 }
 
 /**
@@ -34,7 +112,7 @@ function getSubscriberSheet() {
  */
 function doPost(e) {
   try {
-    const payload = JSON.parse(e.postData.contents || '{}');
+    const payload = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const name = String(payload.name || '').trim().slice(0, 30);
     const email = String(payload.email || '').trim().toLowerCase();
     const regionId = String(payload.regionId || 'seoul').trim();
@@ -47,19 +125,20 @@ function doPost(e) {
     }
 
     const sheet = getSubscriberSheet();
-    const rows = sheet.getDataRange().getValues();
-    const nowStr = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss');
+    const nowStr = nowKstString();
+    const existingRow = findSubscriberRowIndex(sheet, email);
 
-    // 기존 동일 이메일이 있으면 정보 갱신 + 재활성화
-    for (let i = 1; i < rows.length; i++) {
-      if (String(rows[i][2]).trim().toLowerCase() === email) {
-        sheet.getRange(i + 1, 1, 1, 7).setValues([[nowStr, name, email, regionId, regionName, schedule, 'ACTIVE']]);
-        return ContentService.createTextOutput(JSON.stringify({ ok: true, updated: true }))
-          .setMimeType(ContentService.MimeType.JSON);
-      }
+    if (existingRow !== -1) {
+      // 기존 구독자 재신청 시 정보 갱신 + ACTIVE 복구 + 연속미열람 0 리셋
+      const prevTotal = Number(sheet.getRange(existingRow, 11).getValue() || 0);
+      sheet
+        .getRange(existingRow, 1, 1, 11)
+        .setValues([[nowStr, name, email, regionId, regionName, schedule, 'ACTIVE', '', nowStr, 0, prevTotal]]);
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, updated: true }))
+        .setMimeType(ContentService.MimeType.JSON);
     }
 
-    sheet.appendRow([nowStr, name, email, regionId, regionName, schedule, 'ACTIVE']);
+    sheet.appendRow([nowStr, name, email, regionId, regionName, schedule, 'ACTIVE', '', '', 0, 0]);
     return ContentService.createTextOutput(JSON.stringify({ ok: true, created: true }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
@@ -69,25 +148,113 @@ function doPost(e) {
 }
 
 /**
- * 2) 이메일 하단 '구독 취소' 링크 클릭(GET ?unsubscribe=email) 처리
+ * 2) GET 요청 통합 처리:
+ *    - ?open=이메일          : 메일 열람 자동 감지 (1x1 투명 픽셀)
+ *    - ?keep=이메일          : '계속 받아보기' 확인 버튼 클릭
+ *    - ?click=이메일&to=URL  : 기사/관제실 링크 클릭 감지 후 원문 즉시 이동
+ *    - ?unsubscribe=이메일   : 구독 취소 처리
+ *    - ?resubscribe=이메일   : 자동 해지 후 원클릭 재구독 처리
  */
 function doGet(e) {
-  const unsub = (e && e.parameter && e.parameter.unsubscribe || '').trim().toLowerCase();
-  if (unsub) {
-    const sheet = getSubscriberSheet();
-    const rows = sheet.getDataRange().getValues();
-    for (let i = 1; i < rows.length; i++) {
-      if (String(rows[i][2]).trim().toLowerCase() === unsub) {
-        sheet.getRange(i + 1, 7).setValue('UNSUB');
-      }
+  const params = (e && e.parameter) || {};
+
+  // A. 메일 열람 자동 감지 (1x1 투명 픽셀)
+  if (params.open) {
+    try {
+      recordEngagement(params.open);
+    } catch (err) {
+      Logger.log('Open track error: ' + err);
     }
+    return ContentService.createTextOutput(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>'
+    ).setMimeType(ContentService.MimeType.XML);
+  }
+
+  // B. 메일 내 링크 클릭 감지 후 목적지 URL로 즉시 이동
+  if (params.click && params.to) {
+    try {
+      recordEngagement(params.click);
+    } catch (err) {
+      Logger.log('Click track error: ' + err);
+    }
+    const rawTo = String(params.to || '').trim();
+    const safeUrl = /^https?:\/\//i.test(rawTo) ? rawTo : SITE_HOME_URL;
     return HtmlService.createHtmlOutput(
-      '<div style="font-family:sans-serif;padding:40px;text-align:center;">' +
-      '<h2>KSIS 브리핑 메일 구독이 정상 해지되었습니다.</h2>' +
-      '<p>언제든 <a href="' + SITE_HOME_URL + '">KSIS 홈페이지</a>에서 다시 신청하실 수 있습니다.</p></div>'
+      '<!DOCTYPE html><html><head><meta charset="utf-8">' +
+      '<meta http-equiv="refresh" content="0;url=' + escapeHtmlAttr(safeUrl) + '">' +
+      '</head><body style="background:#050912;color:#f1f5f9;font-family:sans-serif;text-align:center;padding:48px;">' +
+      '<p>이동 중입니다... <a href="' + escapeHtmlAttr(safeUrl) + '" style="color:#38bdf8;">바로 열기</a></p>' +
+      '<script>window.location.replace(' + JSON.stringify(safeUrl) + ');</script></body></html>'
     );
   }
+
+  // C. '계속 받아보기 (구독 유지)' 확인 버튼 클릭
+  if (params.keep) {
+    const email = String(params.keep).trim().toLowerCase();
+    const sheet = getSubscriberSheet();
+    const rowIdx = findSubscriberRowIndex(sheet, email);
+    if (rowIdx !== -1) {
+      sheet.getRange(rowIdx, 7).setValue('ACTIVE');
+      recordEngagement(email);
+    }
+    return buildStatusPageHtml(
+      '✓ KSIS 브리핑 구독 유지가 확인되었습니다!',
+      '열람 기록이 정상 반영되어 앞으로도 매일 오전 07:30 · 저녁 18:00에 브리핑을 계속 받아보실 수 있습니다.'
+    );
+  }
+
+  // D. 원클릭 다시 구독하기 (자동 해지 복구)
+  if (params.resubscribe) {
+    const email = String(params.resubscribe).trim().toLowerCase();
+    const sheet = getSubscriberSheet();
+    const rowIdx = findSubscriberRowIndex(sheet, email);
+    if (rowIdx !== -1) {
+      sheet.getRange(rowIdx, 7).setValue('ACTIVE');
+      recordEngagement(email);
+    }
+    return buildStatusPageHtml(
+      '🎉 KSIS 브리핑 재구독이 완료되었습니다!',
+      '다음 브리핑 시간(07:30 / 18:00)부터 다시 정상 발송됩니다.'
+    );
+  }
+
+  // E. 구독 해지 처리
+  if (params.unsubscribe) {
+    const unsub = String(params.unsubscribe).trim().toLowerCase();
+    const sheet = getSubscriberSheet();
+    const rowIdx = findSubscriberRowIndex(sheet, unsub);
+    if (rowIdx !== -1) {
+      sheet.getRange(rowIdx, 7).setValue('UNSUB');
+    }
+    return buildStatusPageHtml(
+      'KSIS 브리핑 메일 구독이 해지되었습니다.',
+      '그동안 이용해 주셔서 감사합니다. 언제든 KSIS 홈페이지에서 다시 신청하실 수 있습니다.'
+    );
+  }
+
   return ContentService.createTextOutput('KSIS Briefing Mail Service Ready');
+}
+
+function buildStatusPageHtml(title, message) {
+  return HtmlService.createHtmlOutput(
+    '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>KSIS Briefing</title></head>' +
+    '<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#04070f;color:#f1f5f9;font-family:\'Malgun Gothic\',sans-serif;padding:24px;">' +
+    '<div style="max-width:460px;width:100%;background:#0a1326;border:1px solid #1e3a5f;border-radius:16px;padding:32px 26px;text-align:center;">' +
+    '<div style="font-size:11px;letter-spacing:2px;color:#38bdf8;margin-bottom:10px;">KSIS · ORBITAL BRIEFING</div>' +
+    '<h2 style="margin:0 0 12px;font-size:20px;color:#ffffff;">' + title + '</h2>' +
+    '<p style="margin:0 0 22px;font-size:14px;line-height:1.6;color:#94a3b8;">' + message + '</p>' +
+    '<a href="' + SITE_HOME_URL + '" style="display:inline-block;padding:11px 20px;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold;font-size:14px;">KSIS 홈페이지로 이동</a>' +
+    '</div></body></html>'
+  );
+}
+
+function escapeHtmlAttr(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 }
 
 /**
@@ -108,7 +275,6 @@ function sendNightBriefing() {
  * 5) 원클릭 자동 예약 설치 함수 (1회만 실행하면 매일 07:30 / 18:00 KST 자동 발송 등록!)
  */
 function installDailyTriggers() {
-  // 기존 중복 트리거 정리
   ScriptApp.getProjectTriggers().forEach((tr) => {
     const fn = tr.getHandlerFunction();
     if (fn === 'sendDayBriefing' || fn === 'sendNightBriefing') {
@@ -143,18 +309,48 @@ function sendBriefingEmails(slot) {
   if (!snap) return;
 
   const sheet = getSubscriberSheet();
-  const rows = sheet.getDataRange().getValues();
-  const webAppUrl = ScriptApp.getService().getUrl() || '';
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
 
-  for (let i = 1; i < rows.length; i++) {
-    const [, name, email, regionId, regionName, schedule, status] = rows[i];
+  const rows = sheet.getRange(2, 1, lastRow - 1, SHEET_HEADERS.length).getValues();
+  const webAppUrl = ScriptApp.getService().getUrl() || '';
+  const nowStr = nowKstString();
+
+  for (let i = 0; i < rows.length; i++) {
+    const rowIdx = i + 2;
+    const [, name, emailRaw, regionId, regionName, schedule, status, , , streakRaw] = rows[i];
+    const email = String(emailRaw || '').trim().toLowerCase();
     if (status !== 'ACTIVE' || !email) continue;
     if (schedule !== 'both' && schedule !== slot) continue;
+
+    const currentStreak = Number(streakRaw || 0);
+
+    // ★ 연속 미열람이 MAX_UNOPENED_STREAK 이상이면 자동 구독 해지(AUTO_UNSUB) + 마지막 안내 발송
+    if (currentStreak >= MAX_UNOPENED_STREAK) {
+      sheet.getRange(rowIdx, 7).setValue('AUTO_UNSUB');
+      sheet.getRange(rowIdx, 8).setValue(nowStr);
+      try {
+        MailApp.sendEmail({
+          to: email,
+          subject: `[KSIS 브리핑] ${name}님, 장기간 미확인으로 정기 메일 발송이 자동 중단되었습니다`,
+          htmlBody: buildAutoUnsubHtml(name, email, webAppUrl),
+          name: 'KSIS Strategic Briefing'
+        });
+      } catch (err) {
+        Logger.log('Auto-unsub notice failed for ' + email + ': ' + err);
+      }
+      continue;
+    }
+
+    // 발송 시 연속미열람 +1 증가 (상대방이 메일을 열거나 링크를 클릭하면 즉시 0으로 리셋됨!)
+    const nextStreak = currentStreak + 1;
+    const remainingBeforeAutoUnsub = MAX_UNOPENED_STREAK - currentStreak;
+    const showWarningBanner = remainingBeforeAutoUnsub <= WARN_BEFORE_UNSUB;
 
     const weather = (snap.weather || []).find((w) => w.id === regionId) || (snap.weather && snap.weather[0]);
     const subjectPrefix = slot === 'day' ? '☀ [KSIS Day 07:30]' : '🌙 [KSIS Night 18:00]';
     const subject = `${subjectPrefix} ${name}님의 ${weather ? weather.name : regionName} 맞춤 브리핑 (${snap.dateLabel})`;
-    const htmlBody = buildBriefingHtml(name, snap, weather, email, webAppUrl);
+    const htmlBody = buildBriefingHtml(name, snap, weather, email, webAppUrl, showWarningBanner, remainingBeforeAutoUnsub);
 
     try {
       MailApp.sendEmail({
@@ -163,13 +359,60 @@ function sendBriefingEmails(slot) {
         htmlBody: htmlBody,
         name: 'KSIS Strategic Briefing'
       });
+      // [8]최근발송일시 갱신, [10]연속미열람 +1
+      sheet.getRange(rowIdx, 8).setValue(nowStr);
+      sheet.getRange(rowIdx, 10).setValue(nextStreak);
     } catch (err) {
       Logger.log('Send failed for ' + email + ': ' + err);
     }
   }
 }
 
-function buildBriefingHtml(name, snap, w, email, webAppUrl) {
+function wrapTrackedLink(webAppUrl, email, targetUrl) {
+  if (!webAppUrl) return targetUrl;
+  return `${webAppUrl}?click=${encodeURIComponent(email)}&to=${encodeURIComponent(targetUrl)}`;
+}
+
+function buildAutoUnsubHtml(name, email, webAppUrl) {
+  const resubUrl = webAppUrl ? `${webAppUrl}?resubscribe=${encodeURIComponent(email)}` : SITE_HOME_URL;
+  return `
+    <div style="max-width:560px;margin:0 auto;background:#050912;color:#f1f5f9;font-family:'Malgun Gothic',sans-serif;padding:28px 24px;border-radius:16px;border:1px solid #1e293b;">
+      <div style="font-size:11px;color:#38bdf8;letter-spacing:2px;">KSIS · ORBITAL BRIEFING</div>
+      <h2 style="margin:8px 0 10px;color:#ffffff;font-size:19px;">정기 브리핑 발송이 자동 중단되었습니다</h2>
+      <p style="margin:0 0 14px;color:#cbd5e1;font-size:14px;line-height:1.65;">
+        ${name}님, 안녕하세요. 최근 <strong>${MAX_UNOPENED_STREAK}회 연속</strong>으로 KSIS 브리핑 메일 열람이 확인되지 않아,
+        불필요한 메일이 쌓이지 않도록 정기 발송을 자동으로 중단했습니다.
+      </p>
+      <p style="margin:0 0 20px;color:#94a3b8;font-size:13px;line-height:1.6;">
+        다시 받아보고 싶으실 때는 아래 버튼만 한 번 누르시면 즉시 재개됩니다.
+      </p>
+      <div style="text-align:center;margin:20px 0;">
+        <a href="${resubUrl}" style="display:inline-block;padding:12px 22px;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold;font-size:14px;">↻ KSIS 브리핑 다시 구독하기</a>
+      </div>
+      <div style="margin-top:18px;padding-top:12px;border-top:1px solid #1e293b;text-align:center;font-size:12px;color:#64748b;">
+        <a href="${SITE_HOME_URL}" style="color:#7dd3fc;text-decoration:none;">KSIS 홈페이지 방문하기</a>
+      </div>
+    </div>
+  `;
+}
+
+function buildBriefingHtml(name, snap, w, email, webAppUrl, showWarningBanner, remainingCount) {
+  const keepUrl = webAppUrl ? `${webAppUrl}?keep=${encodeURIComponent(email)}` : SITE_HOME_URL;
+  const unsubUrl = webAppUrl ? `${webAppUrl}?unsubscribe=${encodeURIComponent(email)}` : '';
+  const openPixel = webAppUrl
+    ? `<img src="${webAppUrl}?open=${encodeURIComponent(email)}&t=${Date.now()}" width="1" height="1" alt="" style="display:block;width:1px;height:1px;opacity:0;border:0;" />`
+    : '';
+
+  const warningHtml = showWarningBanner
+    ? `<div style="background:#1c1917;border:1px solid #f59e0b;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:13px;line-height:1.55;color:#fde68a;">
+         <strong>⏳ 구독 유지 안내:</strong> 최근 메일 확인 기록이 없어 <strong>${remainingCount}회 더 미확인 시</strong> 자동 구독 해지됩니다.
+         계속 받아보시려면 아래 버튼을 한 번 눌러주세요!
+         <div style="margin-top:8px;">
+           <a href="${keepUrl}" style="display:inline-block;padding:7px 14px;background:#f59e0b;color:#111827;text-decoration:none;border-radius:8px;font-weight:bold;font-size:12px;">✓ 계속 받아보기 (구독 유지)</a>
+         </div>
+       </div>`
+    : '';
+
   const marketRows = (snap.markets || [])
     .map((m) => {
       const color = m.direction === 'up' ? '#e11d48' : m.direction === 'down' ? '#2563eb' : '#64748b';
@@ -194,9 +437,10 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl) {
   const issueHtml = (snap.marketIssues || [])
     .map((it) => {
       const summary = (it.summaryPoints && it.summaryPoints[0]) || it.summary || '';
+      const tracked = wrapTrackedLink(webAppUrl, email, it.url);
       return `<div style="padding:10px 12px;margin:6px 0;background:#0b1222;border:1px solid #1e3a5f;border-radius:10px;">
         <div style="font-size:11px;color:#38bdf8;font-weight:bold;">${it.asset || '시장 브리핑'} · ${it.source}</div>
-        <div style="margin-top:3px;"><a href="${it.url}" style="color:#f8fafc;font-weight:bold;text-decoration:none;font-size:13px;">${it.title}</a></div>
+        <div style="margin-top:3px;"><a href="${tracked}" style="color:#f8fafc;font-weight:bold;text-decoration:none;font-size:13px;">${it.title}</a></div>
         ${summary ? `<div style="margin-top:4px;color:#94a3b8;font-size:12px;line-height:1.5;">${summary}</div>` : ''}
       </div>`;
     })
@@ -208,7 +452,10 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl) {
       const articles = raw.filter((x) => x.type !== 'video').slice(0, 6);
       if (articles.length === 0) return '';
       const li = articles
-        .map((n) => `<li style="margin:6px 0;"><a href="${n.url}" style="color:#7dd3fc;text-decoration:none;">${n.title}</a> <span style="color:#64748b;font-size:12px;">(${n.source})</span></li>`)
+        .map((n) => {
+          const tracked = wrapTrackedLink(webAppUrl, email, n.url);
+          return `<li style="margin:6px 0;"><a href="${tracked}" style="color:#7dd3fc;text-decoration:none;">${n.title}</a> <span style="color:#64748b;font-size:12px;">(${n.source})</span></li>`;
+        })
         .join('');
       return `<h3 style="color:#38bdf8;font-size:14px;margin:18px 0 6px;">▸ ${label}</h3><ul style="padding-left:18px;margin:0;color:#cbd5e1;font-size:13px;line-height:1.6;">${li}</ul>`;
     })
@@ -222,15 +469,14 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl) {
        </div>`
     : '';
 
-  const unsubLink = webAppUrl
-    ? `<a href="${webAppUrl}?unsubscribe=${encodeURIComponent(email)}" style="color:#64748b;">구독 해지하기</a>`
-    : '';
+  const homeTrackedUrl = wrapTrackedLink(webAppUrl, email, SITE_HOME_URL);
 
   return `
     <div style="max-width:620px;margin:0 auto;background:#050912;color:#f1f5f9;font-family:'Malgun Gothic',sans-serif;padding:24px;border-radius:16px;border:1px solid #1e293b;">
       <div style="font-size:11px;color:#38bdf8;letter-spacing:2px;">KSIS · ORBITAL SITUATION ROOM BRIEFING</div>
       <h2 style="margin:6px 0 4px;color:#ffffff;">${snap.title}</h2>
       <p style="margin:0 0 12px;color:#94a3b8;font-size:13px;">${name}님, 안녕하세요! ${snap.updatedAt} 기준 브리핑 보고서입니다.</p>
+      ${warningHtml}
       ${weatherHtml}
       <h3 style="color:#38bdf8;font-size:14px;margin:18px 0 8px;">02 // 금융 지표 · 전일 대비</h3>
       <table style="width:100%;border-collapse:collapse;background:#0b1222;border-radius:10px;overflow:hidden;font-size:13px;">
@@ -239,10 +485,12 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl) {
       ${issueHtml ? `<h3 style="color:#38bdf8;font-size:14px;margin:18px 0 8px;">▸ 증시 · 환율 · 국제 금 · S&P500 브리핑</h3>${issueHtml}` : ''}
       <h3 style="color:#38bdf8;font-size:14px;margin:20px 0 4px;">03 // 분야별 언론사 브리핑</h3>
       ${newsHtml}
-      <div style="margin-top:24px;padding-top:14px;border-top:1px solid #1e293b;text-align:center;font-size:12px;color:#64748b;">
-        <a href="${SITE_HOME_URL}" style="display:inline-block;padding:10px 18px;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;margin-bottom:10px;">KSIS 관제실 바로 열기</a><br/>
-        ${unsubLink}
+      <div style="margin-top:24px;padding-top:16px;border-top:1px solid #1e293b;text-align:center;font-size:12px;color:#64748b;">
+        <a href="${homeTrackedUrl}" style="display:inline-block;padding:10px 18px;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;margin:0 4px 10px;">KSIS 관제실 바로 열기</a>
+        <a href="${keepUrl}" style="display:inline-block;padding:10px 14px;background:#0f172a;color:#7dd3fc;border:1px solid #1e3a5f;text-decoration:none;border-radius:8px;font-weight:bold;margin:0 4px 10px;">✓ 잘 보고 있습니다</a><br/>
+        ${unsubUrl ? `<a href="${unsubUrl}" style="color:#64748b;">구독 해지하기</a>` : ''}
       </div>
+      ${openPixel}
     </div>
   `;
 }
