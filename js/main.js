@@ -23,6 +23,10 @@
   const modalAppSubtitle = document.getElementById('modal-app-subtitle');
   const modalAppBody = document.getElementById('app-modal-body');
   const shareModal = document.getElementById('share-modal');
+  const shareModalPanel = document.getElementById('share-modal-panel');
+  const shareModalCode = document.getElementById('share-modal-code');
+  const shareModalTitle = document.getElementById('share-modal-title');
+  const shareModalSubtitle = document.getElementById('share-modal-subtitle');
   const shareModalClose = document.getElementById('share-modal-close');
   const headerShareBtn = document.getElementById('header-share-btn');
   const footerShareBtn = document.getElementById('footer-share-btn');
@@ -398,11 +402,13 @@
     if (navToggle) navToggle.setAttribute('aria-expanded', 'false');
     shareModal.hidden = false;
     document.body.style.overflow = 'hidden';
+    if (typeof runShareModalFX === 'function') runShareModalFX();
     if (shareModalClose) shareModalClose.focus();
   }
 
   function closeShareModal() {
     if (!shareModal || shareModal.hidden) return;
+    if (typeof stopShareModalFX === 'function') stopShareModalFX();
     shareModal.hidden = true;
     document.body.style.overflow = '';
   }
@@ -1939,11 +1945,44 @@
     document.body.style.overflow = '';
   }
 
-  /* Tactical Hub 하위 카테고리 / 메일 브리핑 전용 FX 풀 */
+  /* Tactical Hub 하위 카테고리 / 메일 브리핑 / 공유 팝업 전용 FX 풀 */
   const hubFxRafs = new Set();
   const hubFxTimers = new Set();
   const subFxRafs = new Set();
   const subFxTimers = new Set();
+  const shareFxRafs = new Set();
+  const shareFxTimers = new Set();
+
+  function stopShareModalFX() {
+    stopPoolFX(shareFxRafs, shareFxTimers, shareModal);
+    if (shareModalPanel) shareModalPanel.classList.remove('is-booting', 'is-drawing');
+  }
+
+  function runShareModalFX() {
+    stopShareModalFX();
+    if (prefersReducedMotion || !shareModalPanel) return;
+    const shOpts = { rafPool: shareFxRafs, timerPool: shareFxTimers };
+
+    shareModalPanel.classList.remove('is-booting', 'is-drawing');
+    void shareModalPanel.offsetWidth;
+    shareModalPanel.classList.add('is-booting', 'is-drawing');
+
+    if (shareModalCode) {
+      const txt = shareModalCode.dataset.finalText || shareModalCode.textContent;
+      shareModalCode.dataset.finalText = txt;
+      scrambleDecode(shareModalCode, txt, { ...shOpts, duration: 1050, delay: 40, mode: 'cipher' });
+    }
+    if (shareModalTitle) {
+      const txt = shareModalTitle.dataset.finalText || shareModalTitle.textContent;
+      shareModalTitle.dataset.finalText = txt;
+      scrambleDecode(shareModalTitle, txt, { ...shOpts, duration: 1100, delay: 280, mode: 'cipher' });
+    }
+    if (shareModalSubtitle) {
+      const txt = shareModalSubtitle.dataset.finalText || shareModalSubtitle.textContent;
+      shareModalSubtitle.dataset.finalText = txt;
+      typewriterStream(shareModalSubtitle, txt, { ...shOpts, duration: 1450, delay: 600 });
+    }
+  }
 
   function stopPoolFX(rafPool, timerPool, rootEl) {
     rafPool.forEach((id) => window.cancelAnimationFrame(id));

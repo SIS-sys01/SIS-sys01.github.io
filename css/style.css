@@ -2451,18 +2451,45 @@ body.page-sequenced .hero .is-hero-live {
 }
 
 .dossier-shell.is-booting .dossier-scan-beam,
-.subscribe-modal-panel.is-booting .dossier-scan-beam {
+.subscribe-modal-panel.is-booting .dossier-scan-beam,
+.share-modal-panel.is-booting .dossier-scan-beam {
   animation: dossierBeamSweep 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.subscribe-modal-panel {
+.subscribe-modal-panel,
+.share-modal-panel {
   position: relative;
   overflow: hidden;
 }
 
-.subscribe-modal-panel.is-booting .sub-field-fx {
+.subscribe-modal-panel.is-booting .sub-field-fx,
+.share-modal-panel.is-booting .sub-field-fx {
   opacity: 0;
   animation: dossierRowIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 0ms) forwards;
+}
+
+/* 공유 팝업 QR 코드 홀로그램 레이저 스캔 현상 효과 */
+.share-qr-frame.is-holo-qr {
+  position: relative;
+  overflow: hidden;
+}
+
+.share-modal-panel.is-booting .share-qr-frame.is-holo-qr::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10%;
+  height: 3px;
+  background: #38bdf8;
+  box-shadow: 0 0 14px 4px rgba(56, 189, 248, 0.9);
+  pointer-events: none;
+  z-index: 3;
+  animation: holoThumbScan 1.85s cubic-bezier(0.22, 1, 0.36, 1) 820ms forwards;
+}
+
+.share-modal-panel.is-booting .share-qr-frame.is-holo-qr img {
+  animation: holoThumbReveal 1.85s cubic-bezier(0.22, 1, 0.36, 1) 820ms both;
 }
 
 /* Tactical Hub 하위 카테고리 펼침 시 외곽/카드 레이저 와이어프레임 스캔 */
@@ -4318,10 +4345,16 @@ body.page-sequenced .hero .is-hero-live {
   .reveal,
   .dossier-row-fx,
   .subscribe-modal-panel.is-booting .sub-field-fx,
+  .share-modal-panel.is-booting .sub-field-fx,
   .dossier-shell.is-sequenced .dossier-section,
   .dossier-shell.is-sequenced .dossier-substage {
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  .share-modal-panel.is-booting .share-qr-frame.is-holo-qr img {
+    clip-path: none !important;
+    filter: none !important;
   }
 
   .wf-frame,
