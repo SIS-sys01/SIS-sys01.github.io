@@ -433,6 +433,11 @@ input {
   background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(10, 18, 36, 0.86));
 }
 
+.briefing-pill.is-mail {
+  border-color: rgba(56, 189, 248, 0.44);
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(10, 18, 36, 0.86));
+}
+
 .briefing-pill:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 24px rgba(2, 6, 23, 0.55);
@@ -446,6 +451,11 @@ input {
 .briefing-pill.is-night:hover {
   border-color: rgba(165, 180, 252, 0.85);
   box-shadow: 0 8px 22px rgba(99, 102, 241, 0.26);
+}
+
+.briefing-pill.is-mail:hover {
+  border-color: rgba(125, 211, 252, 0.85);
+  box-shadow: 0 8px 22px rgba(56, 189, 248, 0.26);
 }
 
 .briefing-icon {
@@ -2309,24 +2319,13 @@ svg.sub-app-icon {
   font-weight: 600;
 }
 
-/* 정기 브리핑 이메일 구독 폼 */
-.briefing-subscribe-box {
-  padding: 1.15rem 1.25rem;
-  border-radius: 16px;
-  background: linear-gradient(145deg, rgba(11, 22, 44, 0.84), rgba(6, 11, 23, 0.9));
-  border: 1px solid rgba(56, 189, 248, 0.3);
+/* 전용 메일 브리핑 신청 팝업 */
+.subscribe-modal-panel {
+  width: min(100%, 560px);
 }
 
-.sub-box-head h4 {
-  font-size: 1rem;
-  color: #f8fafc;
-  margin-bottom: 0.25rem;
-}
-
-.sub-box-head p {
-  font-size: 0.82rem;
-  color: var(--text-secondary);
-  margin-bottom: 0.9rem;
+.subscribe-modal-body {
+  padding-top: 1.15rem;
 }
 
 .sub-form-grid {

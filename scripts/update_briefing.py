@@ -54,30 +54,38 @@ MARKET_SYMBOLS = [
     {"id": "sp500", "name": "S&P 500", "symbol": "^GSPC", "unit": "", "decimals": 2, "ticker": False},
 ]
 
+# 뉴스 5대 섹터 순서: Tactical Hub -> AI · IT -> 고용 · 취업 · 교육 -> 금융 -> 주요 뉴스(실용)
 NEWS_FEEDS = {
-    "headline": {
-        "label": "주요 뉴스",
-        "url": "https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko",
+    "hub": {
+        "label": "Tactical Hub",
+        "url": "https://news.google.com/rss/search?q="
+        + urllib.parse.quote(
+            "구글 OR 네이버 OR 에이닷 OR 이음큐브 OR 톡톡박사 OR 모두의AI OR 유튜브 OR 넷플릭스 OR 티빙 OR 웨이브 OR 사람인 OR 잡코리아"
+        )
+        + "&hl=ko&gl=KR&ceid=KR:ko",
     },
     "ai": {
         "label": "AI · IT",
         "url": "https://news.google.com/rss/search?q="
-        + urllib.parse.quote("인공지능 OR 제미나이 OR ChatGPT OR 클로드 OR AI 서비스")
+        + urllib.parse.quote("인공지능 OR 제미나이 OR ChatGPT OR 클로드 OR 그록 OR IT 신기술")
         + "&hl=ko&gl=KR&ceid=KR:ko",
     },
     "work": {
-        "label": "고용 · 취업",
+        "label": "고용 · 취업 · 교육",
         "url": "https://news.google.com/rss/search?q="
-        + urllib.parse.quote("고용24 OR 취업 OR 국가기술자격 OR 큐넷 OR 중소벤처기업진흥공단")
+        + urllib.parse.quote("고용24 OR 취업 OR 국가기술자격 OR 큐넷 OR 직업훈련 OR NCS OR 평생교육 OR 중소벤처기업진흥공단")
         + "&hl=ko&gl=KR&ceid=KR:ko",
     },
-    # Tactical Hub 등록 서비스 소식 (게임·기타 제외: AI, 포털, 업무, 주식, 영상 OTT 중심)
-    "hub": {
-        "label": "Tactical Hub 소식",
+    "finance": {
+        "label": "금융",
         "url": "https://news.google.com/rss/search?q="
-        + urllib.parse.quote(
-            "구글 OR 네이버 OR 에이닷 OR 이음큐브 OR 톡톡박사 OR 모두의AI OR 유튜브 OR 넷플릭스 OR 티빙 OR 웨이브 OR 사람인 OR 잡코리아 OR 코스피"
-        )
+        + urllib.parse.quote("코스피 OR 코스닥 OR 원달러 환율 OR 금값 OR 미국증시 OR 금리 OR ETF")
+        + "&hl=ko&gl=KR&ceid=KR:ko",
+    },
+    "headline": {
+        "label": "주요 뉴스",
+        "url": "https://news.google.com/rss/search?q="
+        + urllib.parse.quote("생활경제 OR 물가 OR 지원금 OR 복지정책 OR 세금 OR 교통 OR 건강정보")
         + "&hl=ko&gl=KR&ceid=KR:ko",
     },
 }
@@ -243,9 +251,11 @@ def format_pub_time(pub_date: str) -> str:
 def fetch_news_all(limit: int = 5):
     news_out = {}
     fallback_urls = {
-        "ai": "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=ko&gl=KR&ceid=KR:ko",
+        "hub": "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=ko&gl=KR&ceid=KR:ko",
+        "ai": "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=ko&gl=KR&ceid=KR:ko",
         "work": "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ko&gl=KR&ceid=KR:ko",
-        "hub": "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=ko&gl=KR&ceid=KR:ko",
+        "finance": "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ko&gl=KR&ceid=KR:ko",
+        "headline": "https://news.google.com/rss/headlines/section/topic/HEALTH?hl=ko&gl=KR&ceid=KR:ko",
     }
     for idx, (key, cfg) in enumerate(NEWS_FEEDS.items()):
         if idx > 0:
@@ -311,7 +321,7 @@ def main():
 
     now_kst = dt.datetime.now(KST)
     if args.slot == "auto":
-        target_slot = "day" if now_kst.hour < 14 else "night"
+        target_slot = "day" if 7 <= now_kst.hour < 18 else "night"
     else:
         target_slot = args.slot
 
@@ -333,7 +343,7 @@ def main():
             "summary": "하루를 마무리하며 한국 증시·환율·금값 마감 흐름, 내일 날씨, 오후 주요·AI·고용·Tactical Hub 소식을 정리했습니다.",
         }
         data = {
-            "latestSlot": "day" if now_kst.hour < 14 else "night",
+            "latestSlot": "day" if 7 <= now_kst.hour < 18 else "night",
             "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M KST"),
             "day": snap_day,
             "night": snap_night,

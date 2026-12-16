@@ -149,10 +149,11 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl) {
     .join('');
 
   const sectionLabels = [
-    ['headline', '주요 뉴스'],
-    ['ai', 'AI · IT 소식'],
-    ['work', '고용 · 취업'],
-    ['hub', 'Tactical Hub 소식']
+    ['hub', 'Tactical Hub'],
+    ['ai', 'AI · IT'],
+    ['work', '고용 · 취업 · 교육'],
+    ['finance', '금융'],
+    ['headline', '주요 뉴스']
   ];
 
   const newsHtml = sectionLabels

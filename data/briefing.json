@@ -1,12 +1,12 @@
 {
   "latestSlot": "night",
-  "updatedAt": "2026-12-16 23:01 KST",
+  "updatedAt": "2026-12-16 23:21 KST",
   "day": {
     "slot": "day",
     "label": "Day Briefing · 07:00",
     "title": "오전 07:00 전략 브리핑",
     "summary": "오늘 하루를 시작하기 전 한국 날씨, 글로벌·국내 핵심 금융 지표, 주요·AI·고용·Tactical Hub 소식을 정리했습니다.",
-    "updatedAt": "2026-12-16 23:01 KST",
+    "updatedAt": "2026-12-16 23:21 KST",
     "dateLabel": "2026년 12월 16일",
     "weather": [
       {
@@ -63,13 +63,13 @@
       {
         "id": "daejeon",
         "name": "대전",
-        "temp": 4.5,
+        "temp": 4.4,
         "min": 3.7,
         "max": 6.3,
         "rain": 100,
         "humidity": 95,
-        "condition": "이슬비",
-        "icon": "🌦",
+        "condition": "비",
+        "icon": "🌧",
         "tomorrow": {
           "min": 2.4,
           "max": 7.0,
@@ -80,7 +80,7 @@
       {
         "id": "sejong",
         "name": "세종",
-        "temp": 3.7,
+        "temp": 3.6,
         "min": 3.5,
         "max": 6.5,
         "rain": 100,
@@ -102,8 +102,8 @@
         "max": 7.7,
         "rain": 100,
         "humidity": 98,
-        "condition": "구름 조금",
-        "icon": "⛅",
+        "condition": "흐림",
+        "icon": "☁",
         "tomorrow": {
           "min": 4.2,
           "max": 7.9,
@@ -114,7 +114,7 @@
       {
         "id": "busan",
         "name": "부산",
-        "temp": 10.3,
+        "temp": 10.4,
         "min": 7.0,
         "max": 11.3,
         "rain": 100,
@@ -131,7 +131,7 @@
       {
         "id": "ulsan",
         "name": "울산",
-        "temp": 9.3,
+        "temp": 9.4,
         "min": 5.8,
         "max": 10.3,
         "rain": 100,
@@ -153,8 +153,8 @@
         "max": 7.3,
         "rain": 100,
         "humidity": 97,
-        "condition": "이슬비",
-        "icon": "🌦",
+        "condition": "흐림",
+        "icon": "☁",
         "tomorrow": {
           "min": 2.3,
           "max": 8.4,
@@ -216,7 +216,7 @@
       {
         "id": "gyeongnam",
         "name": "경상(창원)",
-        "temp": 7.6,
+        "temp": 7.5,
         "min": 4.6,
         "max": 9.4,
         "rain": 100,
@@ -233,7 +233,7 @@
       {
         "id": "jeju",
         "name": "제주",
-        "temp": 10.1,
+        "temp": 10.0,
         "min": 9.9,
         "max": 13.4,
         "rain": 100,
@@ -277,9 +277,9 @@
         "id": "usdkrw",
         "name": "원/달러",
         "symbol": "KRW=X",
-        "price": 1352.8,
-        "diff": 29.5,
-        "pct": 2.23,
+        "price": 1353.3,
+        "diff": 30.1,
+        "pct": 2.27,
         "direction": "up",
         "unit": "원",
         "decimals": 1,
@@ -289,9 +289,9 @@
         "id": "gold",
         "name": "국제 금",
         "symbol": "GC=F",
-        "price": 3663.7,
-        "diff": -74.4,
-        "pct": -1.99,
+        "price": 3657.4,
+        "diff": -80.7,
+        "pct": -2.16,
         "direction": "down",
         "unit": "$",
         "decimals": 1,
@@ -323,68 +323,68 @@
       }
     ],
     "news": {
-      "headline": [
+      "hub": [
         {
-          "title": "‘바닥이 안 보인다’, 이재명 정부 레임덕 위기···“대통령 스타일·국정기조 전환해야”",
-          "source": "경향신문",
-          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE14WDRCeU5GM3lmNl9aeF9JQ0RUT2YxdnlyemlKWk4tNTg3UjM1RHZWX1dKNnVQejlhQzEzUk9HVDZzVWVhbTd0cEs5NlRoWkE2UzhybXhQWlFuUdIBX0FVX3lxTE1IZzNYQmQzVlBueVNFVWJtVjhMcHJLTE00RFpudTZVTDNNd2pMWnhzTVNZUXRCTkluaFVkT2hCVW5rRVdfRlRBUm9pUlhQMnFPdm5CU01KXzlYc09lVzF3?oc=5",
-          "time": "12/16 17:55"
+          "title": "네이버, AI 일상 에이전트 '버드(Bird)' 출시 l NAVER Corp.",
+          "source": "Navercorp",
+          "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE8xUTF5NnVaakd0OFVTMjJBZVZBUXRnZEljM3BCSUhjUVFCeHAxS3R6YlJZQW9XemxaU1l3cUMtY2JCRUpsUWRIVFQ1bDUweWRJR3ExT0swQUo3QTE4eWFDZzVzQkpMTFlkM3VkdQ?oc=5",
+          "time": "12/16 11:50"
         },
         {
-          "title": "‘시국선언문 복붙 발언’ 하루 만에 “사과”…탄핵 역풍에 몸낮춘 민주",
-          "source": "한겨레",
-          "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1YZ1dtNmJSTG9ucXMwSkdUNF9VSGlObEJZZW5jNnBKQTlnQU5vdDl2SlF1THNRbjRuRUpzYzBMekdRXzVmaHp5N0RGR3l3Z0I5TEt1NlJiNmRjWW1ib3VUV2s2a3YwRUt4aEliUVZFVXh6bHRk?oc=5",
-          "time": "12/16 22:21"
-        },
-        {
-          "title": "\"美 러트닉, 작년 정상회담 직전 李대통령에 삼성 지분 15% 요구\"",
+          "title": "네이버, AI 에이전트 ‘버드’ 출시... 피클·뮤즈에 도전장",
           "source": "조선일보",
-          "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxOTWxxRmtuV3JuLXdPV1VUY0pJRGNUQ285NDVwcGJjQ0tDNjk3aVlEMVp1SHY2bnA4UlRQemUzdnlMTU1jczFWQkpUZU5tbmNmTXJCOFU1Yl90UjNrVDFxMHpFaTg5cjBzSy0ycWlMaUU5MUFEeWlMTlMzOWVDbzYwUmQ5NG1yT244aUZVTGRhRkIzLWsxamFISkc5RnlZUQ?oc=5",
-          "time": "12/16 18:45"
+          "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPbFg5N1VXSndTRERPYVlFSnVUM2VPeEEtTnhzUmZhNVJxRVlPcU5DMXBRUFl0MjF0RFhXaWZRa1BQVnhRSEhDS1RPTkJwanc2eHNIN3M2LUhRWVA4ako2eFFYM2ZVbHZENnBwMGZMdk9VaDlabS1nU0ZJOU9CSmtONkRjOA?oc=5",
+          "time": "12/16 09:32"
         },
         {
-          "title": "합참 “북한, 서해상으로 근거리 탄도미사일 포함 여러 발 발사”",
-          "source": "한겨레",
-          "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBjQkZ5bW9HTElzQmlXTDNBXy1GOEJGT1RxMjc5UHZ3UE9ISlhrOGZIMUxfdmljVGg1Vk56SUl4eEFGRmFuc2JHYjRFeFJ6SjkwN1NmUTJzY0t3Yl9ZaU81QVYycWFwY2h2?oc=5",
-          "time": "12/16 16:57"
+          "title": "모두의 AI, 이제 시작합니다. - 전체 | 카드/한컷 | 멀티미디어",
+          "source": "정책브리핑",
+          "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOVkxETzJBWU9nN2w2LVNxMTlqaTc1VE0yQzhmdkF0eTNSRFN2b29JVWVyelI2STlOQjRRTHZfSlJMQU40d0RsckxmYVVFOXJOaWQ2amYwODlnM2tLdzdfVzR1aDdqN3dXTVBsZEc5aDRoXzh4QnY5U0ZYekV4RjdrQ2psQWVhQXN6VmhR?oc=5",
+          "time": "12/16 13:41"
         },
         {
-          "title": "“시진핑, 트럼프에 ’日 신형 군국주의’ 우려 전달한 듯“",
-          "source": "연합뉴스TV",
-          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9iVklOMkZGaGJuRW1rSkZlVkpHZHk5aWU0UmNFT3pLckpGemc2WXA2Tm1PV2Zscnk4dzN3cjBwOGYyLWdHd1E1Y3NxWVY2VUlTcy16eVdnR3lBYVZudUxTYjc1Yk1kaUk?oc=5",
-          "time": "12/16 16:22"
+          "title": "네이버, AI 에이전트 '버드' 앱 출시…강점은 '네이버 생태계'",
+          "source": "머니투데이",
+          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1HSWNEa1ZmSDg3SWszemNfaWJwLVRna1lKUDRyMnV5MXhMekdiQnhOVThDd2hjeWdqUXhoTXk5bU5PZWZIdUxyRFFLaXctbXYzLTVGSkZwVWJvM2liNlVFWXUwbkdvSXfSAWxBVV95cUxQTEczRXdDVll6V2xyaXRvTEhOMGp3SHBVcDBTOUpIU0VLSXRSSEVlbnh5RE9YVVFUY0syNE9fRTFPSUZwTDhfMkRDdHR4WXJvMlFqc0VnQlRVYUJoUlBsYzVuOHBKUkdIbmM2WjM?oc=5",
+          "time": "12/16 09:11"
+        },
+        {
+          "title": "배경훈 부총리 \"모두의 AI, 피클과 연동 고민…미팅 요청 중\"",
+          "source": "AI타임스",
+          "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1jbkRrWGtFWmRyN0VtTVFGaXFXZzBpWGhxeVZLeWhXM1Q4eHcxbm9NTF9JUnRlNjc1TDFScmpHU2s0aF95dnpSNGJXcU5IM19tbE1mT1NMNDhELVREakdNUnp1U0FzV1VPc0E?oc=5",
+          "time": "12/16 17:06"
         }
       ],
       "ai": [
         {
-          "title": "구독료 없는 전국민의 AI '모두의 AI' 출시 - 전체 | 카드/한컷 | 멀티미디어",
-          "source": "정책브리핑",
-          "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5qOXZGMnlnUWRBZ3UzU0VFM25MNGdvcjJlMFVBYmF3LWctdXBha21YR3JiNXUyQ2J6d3NHeFh4bi1zdE1Xa1hOQTVKM0hDNmR5R2VSeGh4SHJZdU10QTduTEJLS2FUQm5Fc0dHdkxn?oc=5",
-          "time": "12/16 12:51"
+          "title": "美, G20 '도럴선언' 공개…\"AI등 신기술 정책에 각국 주권 유지\"",
+          "source": "연합뉴스",
+          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBsVmFLV01pblZmMW1uOTVvVnB2Rm5FYmJ6eklJeXh0TlpQa3JMbFZQSnFBV2VhMktiaGRrNWJweEpBajNPeW85Wlc3ZlpUQ0x3cU4zQnFqWTNLN1HSAWBBVV95cUxOY2FHbVJteEUxMEdRd2xud0MzUDZ6UENiQWlPVXRoMnhGb0FEQ3A0RC1zQUE0YzZjUFJFR1ExZjJ1ZG1ROUhkQ2liYUZvRndRZnpHcm9MQXZpZ0NnS3lQNTA?oc=5",
+          "time": "12/16 06:08"
         },
         {
-          "title": "수산아이앤티 ‘이세이프 AI’, 인공지능 제품·서비스 확인서 획득",
-          "source": "보안뉴스",
-          "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBHWjNVbTJyMkx5RlA5bG1OVW1kYWZJM2hpSGNmT1Vub0luR2dmVjNBbl9HMnJYSElmbVdqVUd0N1dnTmhSbDVkbk00TTA3a0NHbldMbHBYM3M5RndPcmEwR0w4TkRabFItbkxB?oc=5",
-          "time": "12/16 15:52"
+          "title": "美 G20 공동선언 채택...신기술 주권·자발적 국제협력 강조",
+          "source": "SPN 서울평양뉴스",
+          "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBvdUMtQzd5THV1RXRIUDN1T1Vnb0FOMHFzQWZwOWNoN00wZmE5UHY4WmM1blZReW90TzhMZmM2UjlEeTRWMWtOMG1xT0tNa1psOC1DSzV4bVBLOHJpVU1YQm4wWnliWDBzMEVJ?oc=5",
+          "time": "12/16 07:26"
         },
         {
-          "title": "신한카드, 디지털 멤버십·AI 서비스 구독 시 캐시백 제공",
-          "source": "위키리크스한국",
-          "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBXZTA1anFXY3czZUdBZVJWZVBsMEFucEYzNTgtVWlpbGZEV1RkZXhvdzlxLWNBQnM5bDhWaDRXX0FybmdPVXBMSG81bDVMSXZVRE5FdjFiZWNWUVVBaXNyVVhLZGFURW9mVTBiZmlUSFE?oc=5",
-          "time": "12/16 18:05"
+          "title": "디토닉 AI 빅데이터 신기술 인증…연산 속도 최대 10배",
+          "source": "뉴스톱",
+          "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5JSk1BcEhRT2xFVkstMlVJMkN4NDU0RHRicjFRZGhSVmFXZFdGZGl0dFFJSGt2WUp2cFZ3ckFhLWUxbzlRQ0RNcE02MkE2ZTlHNkxySVROSklOWFdhRWc?oc=5",
+          "time": "12/16 09:19"
         },
         {
-          "title": "혹평받는 ‘모두의 AI’... “수능 수학 22점” 글도 올라와",
-          "source": "조선일보",
-          "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNN0ZOSXRrSGwyRjR6ZDYtTGNtR2lqTWVPM3JzUWR6aUpfMG9jX0ZDM2pBYVBBcHVsWVN4OXN1a2JmWko5d1ZXRkRCYWxfVnMzT0tkZWlLOWt1TldYRW53MW84ZFd1blY3QmhfamlKaktKODlPaWhhTi1iVGtQaXZFUU83Yw?oc=5",
-          "time": "12/16 17:08"
+          "title": "[마이애미 G20]'도럴선언' 전문…AI 등 신기술 정책에 각국 주권 강조",
+          "source": "뉴시스",
+          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5LcDRYVTRZRnIydzdiOTY3eksyaXN0T3ZLMXpKd3RHUXF1X0t3aHcyMVRfNF9yTzhpd0FNUmZfRldseEdMdUUyWExRT0ptZGE4b0hocWd1b0o3dWJXYUVlZ9IBeEFVX3lxTE02NDJ2SFVHRWNwY1ozV1JIV0lRamhPdEJhUG5CNldRdzNkOUo2TDN4eWNKdV9EZ0RJSlhtTWgtajlUMGFxMTNRVmNyTk5ZMG0xTUY3RmpFbm03Uk9XdmVSTDNSMGU2M3d4YUdsMkVRRHEwUy1fb3FTVA?oc=5",
+          "time": "12/16 07:36"
         },
         {
-          "title": "서울시, 지자체 첫 '청년 AI' 지원 시동…내년 2월 서비스 목표",
-          "source": "전자신문",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBrdlZDLU42Qmk1dE1nWlNhdXB4S21ZSlZ6bldqOGJUTkNvWVRmeWw3ampSU0lKeU9JOTZvUVZULUpiNUtGX1V2SkxncWxtQQ?oc=5",
-          "time": "12/16 17:00"
+          "title": "김해시 AI 기반 상수도 재해예방 신기술 개발 나서",
+          "source": "경남도민신문",
+          "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5FLVFURUNNQ05XOHRlOGZjcDZIMm0yRXFWS3VsT1FzSzZxQTc3aTY3dHY1dVVpU1JJNllVdGhobl9odjZkOTdIM2hoNGpkQVVXbkZOeC1hQ3pNcXJEWlJoSWd1M3lZV1g3?oc=5",
+          "time": "12/15 18:08"
         }
       ],
       "work": [
@@ -407,48 +407,80 @@
           "time": "12/16 16:30"
         },
         {
-          "title": "영남이공대, 청년 취업지원 공모전 컨설턴트 부문 대상",
-          "source": "경북신문",
-          "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFA1ZGtvNVBCODRsOU1hME1lNm91QjF4eTJLUEZFZTF5eGVOcm1KbmpGaFhGblJrTTJYMXFkU29ueXh6aWlvMF91NVpybHdJUnI4VHlaTEVoXzM?oc=5",
-          "time": "12/16 15:36"
+          "title": "[한국의 평생교육] (42) 평생교육 관련 용어(Ⅷ): 학습사회(Learning Society)",
+          "source": "교육플러스",
+          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBRMXJGSXYyS2lZS1dGRHN0MkFELUsxdWJfR0NpMUl2bVg2bjNXSVB6dl8zWmhONDRLRWFOWE44NXd0Y0NPQ3UzcVdtdzVOem5ZV2tEdUdrYkY0cms4RDFlbXphb3pFa1E?oc=5",
+          "time": "12/16 15:01"
         },
         {
-          "title": "원주교도소, 수형자 취업지원협의회 개최",
-          "source": "강원도민일보",
-          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE16WDF4X0k4VTJwTDQtbjl5U3BVVWEzNG9zcl85bmZHQVJXOUZRRnd6U0R5MGVhQTNhdUstUnRBa2ptcExtcEk3b3BkbU80T2xHRzZNQVZVNUd0MEJOVkUzVkYyd0Nhb1k?oc=5",
-          "time": "12/16 15:59"
+          "title": "대전 직업계고 학생 70명, 지역기업 취업…'희망인재'로 첫발",
+          "source": "국제뉴스",
+          "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1pdV9pSFVUcmRwMXVUcDdGSk9kZF93a1pqejhBOXUyYVlKY1VfUWU2QjVSUHh0QnpEY19YWDJTSXVtN0liUW9HUmlLWDlRZTdDMVZQYlRrWU00QVFLclhQdHY3YTVjWWxDNlB3RWNn?oc=5",
+          "time": "12/16 16:56"
         }
       ],
-      "hub": [
+      "finance": [
         {
-          "title": "네이버, AI 일상 에이전트 '버드(Bird)' 출시 l NAVER Corp.",
-          "source": "Navercorp",
-          "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE8xUTF5NnVaakd0OFVTMjJBZVZBUXRnZEljM3BCSUhjUVFCeHAxS3R6YlJZQW9XemxaU1l3cUMtY2JCRUpsUWRIVFQ1bDUweWRJR3ExT0swQUo3QTE4eWFDZzVzQkpMTFlkM3VkdQ?oc=5",
-          "time": "12/16 11:50"
+          "title": "원/달러 환율 이틀새 30원 가까이 상승…1,350원선 올라",
+          "source": "연합뉴스",
+          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBXU1FnLXRESmNveUFWRFE5ZktVbVZhNVk2b0MwRkNRbjlERDlLYTNlSU10bDRaUVRNRTNkRm02amxoLXZXZlF0U3NKbXBsQ2xibU1pUE1ldG5QVWZFcjBVR9IBYEFVX3lxTFBXU1FnLXRESmNveUFWRFE5ZktVbVZhNVk2b0MwRkNRbjlERDlLYTNlSU10bDRaUVRNRTNkRm02amxoLXZXZlF0U3NKbXBsQ2xibU1pUE1ldG5QVWZFcjBVRw?oc=5",
+          "time": "12/16 15:44"
         },
         {
-          "title": "네이버, AI 에이전트 ‘버드’ 출시... 피클·뮤즈에 도전장",
-          "source": "조선일보",
-          "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPbFg5N1VXSndTRERPYVlFSnVUM2VPeEEtTnhzUmZhNVJxRVlPcU5DMXBRUFl0MjF0RFhXaWZRa1BQVnhRSEhDS1RPTkJwanc2eHNIN3M2LUhRWVA4ako2eFFYM2ZVbHZENnBwMGZMdk9VaDlabS1nU0ZJOU9CSmtONkRjOA?oc=5",
-          "time": "12/16 09:32"
+          "title": "원·달러 환율, 5.6원 오른 1350원… 한 달 만에 최고",
+          "source": "Chosunbiz",
+          "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPVVl2QzI1SXhQMUVOazZrZkFwVklJajBHS2J5akF3N094Z1VEWlJtamRyZ0NKMGVNa1hLMy1fMjNiUDhqUVFsQkhNaHRia2p3TzNDR0VfUEkyc1QyV01FemdBdHFkb1YzZDYxM1hkWFFFMF8tTlU4bWM2b3hNV0hSYzNacGN0QdIBmgFBVV95cUxORTBvbnR1dG1CTDhTXy0tTWlaV28yVUw3bURNS2NlRlJUQ2lWWjhvenJWemhpS3lRNEgtN3lKdm1mVW5fTFdqUjBmVWdXNHBWM3ZmbU0wTklGdGM3dDh5YTdSQkp2NXFvVGF0WjYwQWxXVk9VeHRHeWlqblM2R0RvZVlOenRnaTY0WVFkYWxpd3dwTHZYeUdxbkJR?oc=5",
+          "time": "12/16 16:05"
         },
         {
-          "title": "모두의 AI, 이제 시작합니다. - 전체 | 카드/한컷 | 멀티미디어",
-          "source": "정책브리핑",
-          "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOVkxETzJBWU9nN2w2LVNxMTlqaTc1VE0yQzhmdkF0eTNSRFN2b29JVWVyelI2STlOQjRRTHZfSlJMQU40d0RsckxmYVVFOXJOaWQ2amYwODlnM2tLdzdfVzR1aDdqN3dXTVBsZEc5aDRoXzh4QnY5U0ZYekV4RjdrQ2psQWVhQXN6VmhR?oc=5",
-          "time": "12/16 13:41"
+          "title": "원/달러 환율, 소폭 하락해 1,310원 초반대서 횡보",
+          "source": "매일경제 마켓",
+          "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE93dnFzOXJwN1BoRlFycmkwcXhJQ2F5U2NudUlraUVxMGlEeGloa01LaEEtaW1QMEc1SUVlUmNwZjhkZk10b25VWjhVNEw3VG5Q?oc=5",
+          "time": "12/16 11:46"
         },
         {
-          "title": "배경훈 부총리 \"모두의 AI, 피클과 연동 고민…미팅 요청 중\"",
-          "source": "AI타임스",
-          "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1jbkRrWGtFWmRyN0VtTVFGaXFXZzBpWGhxeVZLeWhXM1Q4eHcxbm9NTF9JUnRlNjc1TDFScmpHU2s0aF95dnpSNGJXcU5IM19tbE1mT1NMNDhELVREakdNUnp1U0FzV1VPc0E?oc=5",
-          "time": "12/16 17:06"
+          "title": "원·달러 환율 1350원…한 달여 만에 최고치",
+          "source": "강원도민일보",
+          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE00QUxHM0lGZm9XeVhLWGd3QjZvOENFRG14VndOZi1Lc1V3SXBxRkpiZHZWc0Z1SDU1YUZLVkUyNXlxV3RrbU1BeUphOVZRYzN6anFiOGQ3NU1VMUUwWEYxV2ozV0lHVW8?oc=5",
+          "time": "12/16 16:18"
         },
         {
-          "title": "고객 지키려니 활용도가 숙제…‘AI 비서 출시’ 네이버의 고민",
+          "title": "원·달러 환율 1,350원 돌파…달러 강세에 한 달여 만에 최고",
+          "source": "산경투데이",
+          "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBzREpGQnpXSndPaDZzWkRMbUVmc0pWZGg0SFdLOGJSSFBPZXBOQ0tQdm5zSGJTMTRzbFBrcUFDLUt1QWtjLUlvNVFKUkJ5Y2NwVTBHQWp4bGwxY0VpMGlhbjFzRDloakVxRU1IV2lEZkvSAXRBVV95cUxOZTd6RGV2ZHFydGJDVExuT0kzY3ltZnJ1LUVvekVJODgtN0d4ZFM1VlA3bS1LTndkRmhHNG1fTUFReWpJSlQ4TnZUZkJTM2c3MVRyZG9Gd2hWbGtNSDYtUlJJbTRxUE5SSFZWWXBlREJ3MnhZbA?oc=5",
+          "time": "12/16 16:08"
+        }
+      ],
+      "headline": [
+        {
+          "title": "5년 새 대중교통 끊긴 농어촌 258곳 늘었다",
           "source": "경향신문",
-          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFA2UWc4anJhdW80ZmZjYVI5Qk1zQkt4anI4eXJVWWYxUkY1Z0RTLVJiUFFhejFPUWNoMUhaeUFFNDJIVlp6dXNLWEFfYjNUYWUtVTJ2UE1UaXZvZ9IBX0FVX3lxTE9BeHRMZjBmazZOS1lXcXlnOG12VUIxMXhnaklta0ttRzBEMkVnQkdic0JQZGptUDVrOUxyS0lpMnlIVUhMbHRXTjFUTmZIWWFOM2Q1bkM2aWdQLVF2MEdB?oc=5",
-          "time": "12/16 20:37"
+          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1DN3F5aHFlZ3hNcHNXTEtrODN0Z0pHVVI3elZRbTNsZjhmekxxU3hhclB1cUgxMEp3YVRiWF9mZ0xCVzlVRGtUMXo3WWNXME0wVUdRSWxqMzF2Z9IBX0FVX3lxTFBEQjNPdWQtYlZNZU1yWUVnbkhsRlN3NXNSWUZ3elFiVkg3WmRCbkZQaktGbEhkMmpZNDM3bURwckJlVWVLNFpoMkFfODBraTVBNVQwTWZUTHJiRGhiV09J?oc=5",
+          "time": "12/16 20:40"
+        },
+        {
+          "title": "세금 폭탄에 이자 폭탄까지... 내 지갑 털어가는 ‘나쁜 고금리’",
+          "source": "조선일보",
+          "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQa2daVUlfMVJSTXd4dkVJV2F2eHQ5YlJjcG42WUhQOVYwa3hmSlRqS0RPYWdkbkRSeWtBX3ljam1HcGVnWERvT2RqODdHU2RwWlpVMlQ3Y29NeXBTZXk4ZmxCMWVpcjhDSTJMU2s0ekRsYmVfeFhaR2VCZ3Vfc1VkRlJvYnFIM1VYeDFjanVR?oc=5",
+          "time": "12/16 17:09"
+        },
+        {
+          "title": "서울 20억 집 세금, 해외 평균 절반 못 미쳐‥\"미국 시카고는 3.7배\"",
+          "source": "MBC 뉴스",
+          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBFTWpla2Fqd0VtUGdRWWcxSnNhMjI5V3JLZDktTTQ5RWJDbzhLMFh4NE5jbTFoMExGaEtMd0M3aDZ3M2FYUEpUN0dPejNrc0xZRENrNlFzVUNtTmFWdVpTTV91LVZsaVM4WG91ckc2ZDZDUXc5cnfSAXZBVV95cUxNX2NXbTZrRFJMOTZKRlNBcTZyTHd4Y2o5UzV1RkkxR3loc0piNWowd2l5MUNpVXotSVFmZzE2bkJtbmV3aWY2NDN5a2JNUlNJMWRlSm04V0dTRzlCbThBXy1Kd3dQa2RzUEFGSllpNTlUUmg5YXFn?oc=5",
+          "time": "12/16 14:39"
+        },
+        {
+          "title": "출퇴근길 자전거, 교통정책에선 여전히 소외",
+          "source": "환경일보",
+          "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE4xMU40bHcwOXNZR1I5a05jNDNtUVA5S0t5VTQtY09VUzFUZHVoNjVHZkR4b2RURVFvdTFBSldnblBta0xRYTVYUHM4Z09pem1JQjhzMVZfcWk0U0JrZ3BXREdaT05UN0RI?oc=5",
+          "time": "12/16 16:07"
+        },
+        {
+          "title": "비음산터널·대심도 반영..교통 숨통",
+          "source": "부산경남대표방송 KNN 뉴스",
+          "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE03bjZiQmtQYkVhSkhVTHV2YVVqSnZHaC16V1p6Ujg4c2JzbER5elRIWVpUeXhuMWlBckZhdnJabUFiTmlOelR2eTR2LURNclRDdWlVUA?oc=5",
+          "time": "12/16 19:44"
         }
       ]
     }
@@ -458,7 +490,7 @@
     "label": "Night Briefing · 18:00",
     "title": "저녁 18:00 마감 브리핑",
     "summary": "하루를 마무리하며 한국 증시·환율·금값 마감 흐름, 내일 날씨, 오후 주요·AI·고용·Tactical Hub 소식을 정리했습니다.",
-    "updatedAt": "2026-12-16 23:01 KST",
+    "updatedAt": "2026-12-16 23:21 KST",
     "dateLabel": "2026년 12월 16일",
     "weather": [
       {
@@ -515,13 +547,13 @@
       {
         "id": "daejeon",
         "name": "대전",
-        "temp": 4.5,
+        "temp": 4.4,
         "min": 3.7,
         "max": 6.3,
         "rain": 100,
         "humidity": 95,
-        "condition": "이슬비",
-        "icon": "🌦",
+        "condition": "비",
+        "icon": "🌧",
         "tomorrow": {
           "min": 2.4,
           "max": 7.0,
@@ -532,7 +564,7 @@
       {
         "id": "sejong",
         "name": "세종",
-        "temp": 3.7,
+        "temp": 3.6,
         "min": 3.5,
         "max": 6.5,
         "rain": 100,
@@ -554,8 +586,8 @@
         "max": 7.7,
         "rain": 100,
         "humidity": 98,
-        "condition": "구름 조금",
-        "icon": "⛅",
+        "condition": "흐림",
+        "icon": "☁",
         "tomorrow": {
           "min": 4.2,
           "max": 7.9,
@@ -566,7 +598,7 @@
       {
         "id": "busan",
         "name": "부산",
-        "temp": 10.3,
+        "temp": 10.4,
         "min": 7.0,
         "max": 11.3,
         "rain": 100,
@@ -583,7 +615,7 @@
       {
         "id": "ulsan",
         "name": "울산",
-        "temp": 9.3,
+        "temp": 9.4,
         "min": 5.8,
         "max": 10.3,
         "rain": 100,
@@ -605,8 +637,8 @@
         "max": 7.3,
         "rain": 100,
         "humidity": 97,
-        "condition": "이슬비",
-        "icon": "🌦",
+        "condition": "흐림",
+        "icon": "☁",
         "tomorrow": {
           "min": 2.3,
           "max": 8.4,
@@ -668,7 +700,7 @@
       {
         "id": "gyeongnam",
         "name": "경상(창원)",
-        "temp": 7.6,
+        "temp": 7.5,
         "min": 4.6,
         "max": 9.4,
         "rain": 100,
@@ -685,7 +717,7 @@
       {
         "id": "jeju",
         "name": "제주",
-        "temp": 10.1,
+        "temp": 10.0,
         "min": 9.9,
         "max": 13.4,
         "rain": 100,
@@ -729,9 +761,9 @@
         "id": "usdkrw",
         "name": "원/달러",
         "symbol": "KRW=X",
-        "price": 1352.8,
-        "diff": 29.5,
-        "pct": 2.23,
+        "price": 1353.3,
+        "diff": 30.1,
+        "pct": 2.27,
         "direction": "up",
         "unit": "원",
         "decimals": 1,
@@ -741,9 +773,9 @@
         "id": "gold",
         "name": "국제 금",
         "symbol": "GC=F",
-        "price": 3663.7,
-        "diff": -74.4,
-        "pct": -1.99,
+        "price": 3657.4,
+        "diff": -80.7,
+        "pct": -2.16,
         "direction": "down",
         "unit": "$",
         "decimals": 1,
@@ -775,68 +807,68 @@
       }
     ],
     "news": {
-      "headline": [
+      "hub": [
         {
-          "title": "‘바닥이 안 보인다’, 이재명 정부 레임덕 위기···“대통령 스타일·국정기조 전환해야”",
-          "source": "경향신문",
-          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE14WDRCeU5GM3lmNl9aeF9JQ0RUT2YxdnlyemlKWk4tNTg3UjM1RHZWX1dKNnVQejlhQzEzUk9HVDZzVWVhbTd0cEs5NlRoWkE2UzhybXhQWlFuUdIBX0FVX3lxTE1IZzNYQmQzVlBueVNFVWJtVjhMcHJLTE00RFpudTZVTDNNd2pMWnhzTVNZUXRCTkluaFVkT2hCVW5rRVdfRlRBUm9pUlhQMnFPdm5CU01KXzlYc09lVzF3?oc=5",
-          "time": "12/16 17:55"
+          "title": "네이버, AI 일상 에이전트 '버드(Bird)' 출시 l NAVER Corp.",
+          "source": "Navercorp",
+          "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE8xUTF5NnVaakd0OFVTMjJBZVZBUXRnZEljM3BCSUhjUVFCeHAxS3R6YlJZQW9XemxaU1l3cUMtY2JCRUpsUWRIVFQ1bDUweWRJR3ExT0swQUo3QTE4eWFDZzVzQkpMTFlkM3VkdQ?oc=5",
+          "time": "12/16 11:50"
         },
         {
-          "title": "‘시국선언문 복붙 발언’ 하루 만에 “사과”…탄핵 역풍에 몸낮춘 민주",
-          "source": "한겨레",
-          "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1YZ1dtNmJSTG9ucXMwSkdUNF9VSGlObEJZZW5jNnBKQTlnQU5vdDl2SlF1THNRbjRuRUpzYzBMekdRXzVmaHp5N0RGR3l3Z0I5TEt1NlJiNmRjWW1ib3VUV2s2a3YwRUt4aEliUVZFVXh6bHRk?oc=5",
-          "time": "12/16 22:21"
-        },
-        {
-          "title": "\"美 러트닉, 작년 정상회담 직전 李대통령에 삼성 지분 15% 요구\"",
+          "title": "네이버, AI 에이전트 ‘버드’ 출시... 피클·뮤즈에 도전장",
           "source": "조선일보",
-          "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxOTWxxRmtuV3JuLXdPV1VUY0pJRGNUQ285NDVwcGJjQ0tDNjk3aVlEMVp1SHY2bnA4UlRQemUzdnlMTU1jczFWQkpUZU5tbmNmTXJCOFU1Yl90UjNrVDFxMHpFaTg5cjBzSy0ycWlMaUU5MUFEeWlMTlMzOWVDbzYwUmQ5NG1yT244aUZVTGRhRkIzLWsxamFISkc5RnlZUQ?oc=5",
-          "time": "12/16 18:45"
+          "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPbFg5N1VXSndTRERPYVlFSnVUM2VPeEEtTnhzUmZhNVJxRVlPcU5DMXBRUFl0MjF0RFhXaWZRa1BQVnhRSEhDS1RPTkJwanc2eHNIN3M2LUhRWVA4ako2eFFYM2ZVbHZENnBwMGZMdk9VaDlabS1nU0ZJOU9CSmtONkRjOA?oc=5",
+          "time": "12/16 09:32"
         },
         {
-          "title": "합참 “북한, 서해상으로 근거리 탄도미사일 포함 여러 발 발사”",
-          "source": "한겨레",
-          "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBjQkZ5bW9HTElzQmlXTDNBXy1GOEJGT1RxMjc5UHZ3UE9ISlhrOGZIMUxfdmljVGg1Vk56SUl4eEFGRmFuc2JHYjRFeFJ6SjkwN1NmUTJzY0t3Yl9ZaU81QVYycWFwY2h2?oc=5",
-          "time": "12/16 16:57"
+          "title": "모두의 AI, 이제 시작합니다. - 전체 | 카드/한컷 | 멀티미디어",
+          "source": "정책브리핑",
+          "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOVkxETzJBWU9nN2w2LVNxMTlqaTc1VE0yQzhmdkF0eTNSRFN2b29JVWVyelI2STlOQjRRTHZfSlJMQU40d0RsckxmYVVFOXJOaWQ2amYwODlnM2tLdzdfVzR1aDdqN3dXTVBsZEc5aDRoXzh4QnY5U0ZYekV4RjdrQ2psQWVhQXN6VmhR?oc=5",
+          "time": "12/16 13:41"
         },
         {
-          "title": "“시진핑, 트럼프에 ’日 신형 군국주의’ 우려 전달한 듯“",
-          "source": "연합뉴스TV",
-          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9iVklOMkZGaGJuRW1rSkZlVkpHZHk5aWU0UmNFT3pLckpGemc2WXA2Tm1PV2Zscnk4dzN3cjBwOGYyLWdHd1E1Y3NxWVY2VUlTcy16eVdnR3lBYVZudUxTYjc1Yk1kaUk?oc=5",
-          "time": "12/16 16:22"
+          "title": "네이버, AI 에이전트 '버드' 앱 출시…강점은 '네이버 생태계'",
+          "source": "머니투데이",
+          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1HSWNEa1ZmSDg3SWszemNfaWJwLVRna1lKUDRyMnV5MXhMekdiQnhOVThDd2hjeWdqUXhoTXk5bU5PZWZIdUxyRFFLaXctbXYzLTVGSkZwVWJvM2liNlVFWXUwbkdvSXfSAWxBVV95cUxQTEczRXdDVll6V2xyaXRvTEhOMGp3SHBVcDBTOUpIU0VLSXRSSEVlbnh5RE9YVVFUY0syNE9fRTFPSUZwTDhfMkRDdHR4WXJvMlFqc0VnQlRVYUJoUlBsYzVuOHBKUkdIbmM2WjM?oc=5",
+          "time": "12/16 09:11"
+        },
+        {
+          "title": "배경훈 부총리 \"모두의 AI, 피클과 연동 고민…미팅 요청 중\"",
+          "source": "AI타임스",
+          "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1jbkRrWGtFWmRyN0VtTVFGaXFXZzBpWGhxeVZLeWhXM1Q4eHcxbm9NTF9JUnRlNjc1TDFScmpHU2s0aF95dnpSNGJXcU5IM19tbE1mT1NMNDhELVREakdNUnp1U0FzV1VPc0E?oc=5",
+          "time": "12/16 17:06"
         }
       ],
       "ai": [
         {
-          "title": "구독료 없는 전국민의 AI '모두의 AI' 출시 - 전체 | 카드/한컷 | 멀티미디어",
-          "source": "정책브리핑",
-          "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5qOXZGMnlnUWRBZ3UzU0VFM25MNGdvcjJlMFVBYmF3LWctdXBha21YR3JiNXUyQ2J6d3NHeFh4bi1zdE1Xa1hOQTVKM0hDNmR5R2VSeGh4SHJZdU10QTduTEJLS2FUQm5Fc0dHdkxn?oc=5",
-          "time": "12/16 12:51"
+          "title": "美, G20 '도럴선언' 공개…\"AI등 신기술 정책에 각국 주권 유지\"",
+          "source": "연합뉴스",
+          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBsVmFLV01pblZmMW1uOTVvVnB2Rm5FYmJ6eklJeXh0TlpQa3JMbFZQSnFBV2VhMktiaGRrNWJweEpBajNPeW85Wlc3ZlpUQ0x3cU4zQnFqWTNLN1HSAWBBVV95cUxOY2FHbVJteEUxMEdRd2xud0MzUDZ6UENiQWlPVXRoMnhGb0FEQ3A0RC1zQUE0YzZjUFJFR1ExZjJ1ZG1ROUhkQ2liYUZvRndRZnpHcm9MQXZpZ0NnS3lQNTA?oc=5",
+          "time": "12/16 06:08"
         },
         {
-          "title": "수산아이앤티 ‘이세이프 AI’, 인공지능 제품·서비스 확인서 획득",
-          "source": "보안뉴스",
-          "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBHWjNVbTJyMkx5RlA5bG1OVW1kYWZJM2hpSGNmT1Vub0luR2dmVjNBbl9HMnJYSElmbVdqVUd0N1dnTmhSbDVkbk00TTA3a0NHbldMbHBYM3M5RndPcmEwR0w4TkRabFItbkxB?oc=5",
-          "time": "12/16 15:52"
+          "title": "美 G20 공동선언 채택...신기술 주권·자발적 국제협력 강조",
+          "source": "SPN 서울평양뉴스",
+          "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBvdUMtQzd5THV1RXRIUDN1T1Vnb0FOMHFzQWZwOWNoN00wZmE5UHY4WmM1blZReW90TzhMZmM2UjlEeTRWMWtOMG1xT0tNa1psOC1DSzV4bVBLOHJpVU1YQm4wWnliWDBzMEVJ?oc=5",
+          "time": "12/16 07:26"
         },
         {
-          "title": "신한카드, 디지털 멤버십·AI 서비스 구독 시 캐시백 제공",
-          "source": "위키리크스한국",
-          "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBXZTA1anFXY3czZUdBZVJWZVBsMEFucEYzNTgtVWlpbGZEV1RkZXhvdzlxLWNBQnM5bDhWaDRXX0FybmdPVXBMSG81bDVMSXZVRE5FdjFiZWNWUVVBaXNyVVhLZGFURW9mVTBiZmlUSFE?oc=5",
-          "time": "12/16 18:05"
+          "title": "디토닉 AI 빅데이터 신기술 인증…연산 속도 최대 10배",
+          "source": "뉴스톱",
+          "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5JSk1BcEhRT2xFVkstMlVJMkN4NDU0RHRicjFRZGhSVmFXZFdGZGl0dFFJSGt2WUp2cFZ3ckFhLWUxbzlRQ0RNcE02MkE2ZTlHNkxySVROSklOWFdhRWc?oc=5",
+          "time": "12/16 09:19"
         },
         {
-          "title": "혹평받는 ‘모두의 AI’... “수능 수학 22점” 글도 올라와",
-          "source": "조선일보",
-          "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNN0ZOSXRrSGwyRjR6ZDYtTGNtR2lqTWVPM3JzUWR6aUpfMG9jX0ZDM2pBYVBBcHVsWVN4OXN1a2JmWko5d1ZXRkRCYWxfVnMzT0tkZWlLOWt1TldYRW53MW84ZFd1blY3QmhfamlKaktKODlPaWhhTi1iVGtQaXZFUU83Yw?oc=5",
-          "time": "12/16 17:08"
+          "title": "[마이애미 G20]'도럴선언' 전문…AI 등 신기술 정책에 각국 주권 강조",
+          "source": "뉴시스",
+          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5LcDRYVTRZRnIydzdiOTY3eksyaXN0T3ZLMXpKd3RHUXF1X0t3aHcyMVRfNF9yTzhpd0FNUmZfRldseEdMdUUyWExRT0ptZGE4b0hocWd1b0o3dWJXYUVlZ9IBeEFVX3lxTE02NDJ2SFVHRWNwY1ozV1JIV0lRamhPdEJhUG5CNldRdzNkOUo2TDN4eWNKdV9EZ0RJSlhtTWgtajlUMGFxMTNRVmNyTk5ZMG0xTUY3RmpFbm03Uk9XdmVSTDNSMGU2M3d4YUdsMkVRRHEwUy1fb3FTVA?oc=5",
+          "time": "12/16 07:36"
         },
         {
-          "title": "서울시, 지자체 첫 '청년 AI' 지원 시동…내년 2월 서비스 목표",
-          "source": "전자신문",
-          "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBrdlZDLU42Qmk1dE1nWlNhdXB4S21ZSlZ6bldqOGJUTkNvWVRmeWw3ampSU0lKeU9JOTZvUVZULUpiNUtGX1V2SkxncWxtQQ?oc=5",
-          "time": "12/16 17:00"
+          "title": "김해시 AI 기반 상수도 재해예방 신기술 개발 나서",
+          "source": "경남도민신문",
+          "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5FLVFURUNNQ05XOHRlOGZjcDZIMm0yRXFWS3VsT1FzSzZxQTc3aTY3dHY1dVVpU1JJNllVdGhobl9odjZkOTdIM2hoNGpkQVVXbkZOeC1hQ3pNcXJEWlJoSWd1M3lZV1g3?oc=5",
+          "time": "12/15 18:08"
         }
       ],
       "work": [
@@ -859,48 +891,80 @@
           "time": "12/16 16:30"
         },
         {
-          "title": "영남이공대, 청년 취업지원 공모전 컨설턴트 부문 대상",
-          "source": "경북신문",
-          "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFA1ZGtvNVBCODRsOU1hME1lNm91QjF4eTJLUEZFZTF5eGVOcm1KbmpGaFhGblJrTTJYMXFkU29ueXh6aWlvMF91NVpybHdJUnI4VHlaTEVoXzM?oc=5",
-          "time": "12/16 15:36"
+          "title": "[한국의 평생교육] (42) 평생교육 관련 용어(Ⅷ): 학습사회(Learning Society)",
+          "source": "교육플러스",
+          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBRMXJGSXYyS2lZS1dGRHN0MkFELUsxdWJfR0NpMUl2bVg2bjNXSVB6dl8zWmhONDRLRWFOWE44NXd0Y0NPQ3UzcVdtdzVOem5ZV2tEdUdrYkY0cms4RDFlbXphb3pFa1E?oc=5",
+          "time": "12/16 15:01"
         },
         {
-          "title": "원주교도소, 수형자 취업지원협의회 개최",
-          "source": "강원도민일보",
-          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE16WDF4X0k4VTJwTDQtbjl5U3BVVWEzNG9zcl85bmZHQVJXOUZRRnd6U0R5MGVhQTNhdUstUnRBa2ptcExtcEk3b3BkbU80T2xHRzZNQVZVNUd0MEJOVkUzVkYyd0Nhb1k?oc=5",
-          "time": "12/16 15:59"
+          "title": "대전 직업계고 학생 70명, 지역기업 취업…'희망인재'로 첫발",
+          "source": "국제뉴스",
+          "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1pdV9pSFVUcmRwMXVUcDdGSk9kZF93a1pqejhBOXUyYVlKY1VfUWU2QjVSUHh0QnpEY19YWDJTSXVtN0liUW9HUmlLWDlRZTdDMVZQYlRrWU00QVFLclhQdHY3YTVjWWxDNlB3RWNn?oc=5",
+          "time": "12/16 16:56"
         }
       ],
-      "hub": [
+      "finance": [
         {
-          "title": "네이버, AI 일상 에이전트 '버드(Bird)' 출시 l NAVER Corp.",
-          "source": "Navercorp",
-          "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE8xUTF5NnVaakd0OFVTMjJBZVZBUXRnZEljM3BCSUhjUVFCeHAxS3R6YlJZQW9XemxaU1l3cUMtY2JCRUpsUWRIVFQ1bDUweWRJR3ExT0swQUo3QTE4eWFDZzVzQkpMTFlkM3VkdQ?oc=5",
-          "time": "12/16 11:50"
+          "title": "원/달러 환율 이틀새 30원 가까이 상승…1,350원선 올라",
+          "source": "연합뉴스",
+          "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBXU1FnLXRESmNveUFWRFE5ZktVbVZhNVk2b0MwRkNRbjlERDlLYTNlSU10bDRaUVRNRTNkRm02amxoLXZXZlF0U3NKbXBsQ2xibU1pUE1ldG5QVWZFcjBVR9IBYEFVX3lxTFBXU1FnLXRESmNveUFWRFE5ZktVbVZhNVk2b0MwRkNRbjlERDlLYTNlSU10bDRaUVRNRTNkRm02amxoLXZXZlF0U3NKbXBsQ2xibU1pUE1ldG5QVWZFcjBVRw?oc=5",
+          "time": "12/16 15:44"
         },
         {
-          "title": "네이버, AI 에이전트 ‘버드’ 출시... 피클·뮤즈에 도전장",
-          "source": "조선일보",
-          "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPbFg5N1VXSndTRERPYVlFSnVUM2VPeEEtTnhzUmZhNVJxRVlPcU5DMXBRUFl0MjF0RFhXaWZRa1BQVnhRSEhDS1RPTkJwanc2eHNIN3M2LUhRWVA4ako2eFFYM2ZVbHZENnBwMGZMdk9VaDlabS1nU0ZJOU9CSmtONkRjOA?oc=5",
-          "time": "12/16 09:32"
+          "title": "원·달러 환율, 5.6원 오른 1350원… 한 달 만에 최고",
+          "source": "Chosunbiz",
+          "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPVVl2QzI1SXhQMUVOazZrZkFwVklJajBHS2J5akF3N094Z1VEWlJtamRyZ0NKMGVNa1hLMy1fMjNiUDhqUVFsQkhNaHRia2p3TzNDR0VfUEkyc1QyV01FemdBdHFkb1YzZDYxM1hkWFFFMF8tTlU4bWM2b3hNV0hSYzNacGN0QdIBmgFBVV95cUxORTBvbnR1dG1CTDhTXy0tTWlaV28yVUw3bURNS2NlRlJUQ2lWWjhvenJWemhpS3lRNEgtN3lKdm1mVW5fTFdqUjBmVWdXNHBWM3ZmbU0wTklGdGM3dDh5YTdSQkp2NXFvVGF0WjYwQWxXVk9VeHRHeWlqblM2R0RvZVlOenRnaTY0WVFkYWxpd3dwTHZYeUdxbkJR?oc=5",
+          "time": "12/16 16:05"
         },
         {
-          "title": "모두의 AI, 이제 시작합니다. - 전체 | 카드/한컷 | 멀티미디어",
-          "source": "정책브리핑",
-          "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOVkxETzJBWU9nN2w2LVNxMTlqaTc1VE0yQzhmdkF0eTNSRFN2b29JVWVyelI2STlOQjRRTHZfSlJMQU40d0RsckxmYVVFOXJOaWQ2amYwODlnM2tLdzdfVzR1aDdqN3dXTVBsZEc5aDRoXzh4QnY5U0ZYekV4RjdrQ2psQWVhQXN6VmhR?oc=5",
-          "time": "12/16 13:41"
+          "title": "원/달러 환율, 소폭 하락해 1,310원 초반대서 횡보",
+          "source": "매일경제 마켓",
+          "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE93dnFzOXJwN1BoRlFycmkwcXhJQ2F5U2NudUlraUVxMGlEeGloa01LaEEtaW1QMEc1SUVlUmNwZjhkZk10b25VWjhVNEw3VG5Q?oc=5",
+          "time": "12/16 11:46"
         },
         {
-          "title": "배경훈 부총리 \"모두의 AI, 피클과 연동 고민…미팅 요청 중\"",
-          "source": "AI타임스",
-          "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1jbkRrWGtFWmRyN0VtTVFGaXFXZzBpWGhxeVZLeWhXM1Q4eHcxbm9NTF9JUnRlNjc1TDFScmpHU2s0aF95dnpSNGJXcU5IM19tbE1mT1NMNDhELVREakdNUnp1U0FzV1VPc0E?oc=5",
-          "time": "12/16 17:06"
+          "title": "원·달러 환율 1350원…한 달여 만에 최고치",
+          "source": "강원도민일보",
+          "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE00QUxHM0lGZm9XeVhLWGd3QjZvOENFRG14VndOZi1Lc1V3SXBxRkpiZHZWc0Z1SDU1YUZLVkUyNXlxV3RrbU1BeUphOVZRYzN6anFiOGQ3NU1VMUUwWEYxV2ozV0lHVW8?oc=5",
+          "time": "12/16 16:18"
         },
         {
-          "title": "고객 지키려니 활용도가 숙제…‘AI 비서 출시’ 네이버의 고민",
+          "title": "원·달러 환율 1,350원 돌파…달러 강세에 한 달여 만에 최고",
+          "source": "산경투데이",
+          "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBzREpGQnpXSndPaDZzWkRMbUVmc0pWZGg0SFdLOGJSSFBPZXBOQ0tQdm5zSGJTMTRzbFBrcUFDLUt1QWtjLUlvNVFKUkJ5Y2NwVTBHQWp4bGwxY0VpMGlhbjFzRDloakVxRU1IV2lEZkvSAXRBVV95cUxOZTd6RGV2ZHFydGJDVExuT0kzY3ltZnJ1LUVvekVJODgtN0d4ZFM1VlA3bS1LTndkRmhHNG1fTUFReWpJSlQ4TnZUZkJTM2c3MVRyZG9Gd2hWbGtNSDYtUlJJbTRxUE5SSFZWWXBlREJ3MnhZbA?oc=5",
+          "time": "12/16 16:08"
+        }
+      ],
+      "headline": [
+        {
+          "title": "5년 새 대중교통 끊긴 농어촌 258곳 늘었다",
           "source": "경향신문",
-          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFA2UWc4anJhdW80ZmZjYVI5Qk1zQkt4anI4eXJVWWYxUkY1Z0RTLVJiUFFhejFPUWNoMUhaeUFFNDJIVlp6dXNLWEFfYjNUYWUtVTJ2UE1UaXZvZ9IBX0FVX3lxTE9BeHRMZjBmazZOS1lXcXlnOG12VUIxMXhnaklta0ttRzBEMkVnQkdic0JQZGptUDVrOUxyS0lpMnlIVUhMbHRXTjFUTmZIWWFOM2Q1bkM2aWdQLVF2MEdB?oc=5",
-          "time": "12/16 20:37"
+          "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1DN3F5aHFlZ3hNcHNXTEtrODN0Z0pHVVI3elZRbTNsZjhmekxxU3hhclB1cUgxMEp3YVRiWF9mZ0xCVzlVRGtUMXo3WWNXME0wVUdRSWxqMzF2Z9IBX0FVX3lxTFBEQjNPdWQtYlZNZU1yWUVnbkhsRlN3NXNSWUZ3elFiVkg3WmRCbkZQaktGbEhkMmpZNDM3bURwckJlVWVLNFpoMkFfODBraTVBNVQwTWZUTHJiRGhiV09J?oc=5",
+          "time": "12/16 20:40"
+        },
+        {
+          "title": "세금 폭탄에 이자 폭탄까지... 내 지갑 털어가는 ‘나쁜 고금리’",
+          "source": "조선일보",
+          "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQa2daVUlfMVJSTXd4dkVJV2F2eHQ5YlJjcG42WUhQOVYwa3hmSlRqS0RPYWdkbkRSeWtBX3ljam1HcGVnWERvT2RqODdHU2RwWlpVMlQ3Y29NeXBTZXk4ZmxCMWVpcjhDSTJMU2s0ekRsYmVfeFhaR2VCZ3Vfc1VkRlJvYnFIM1VYeDFjanVR?oc=5",
+          "time": "12/16 17:09"
+        },
+        {
+          "title": "서울 20억 집 세금, 해외 평균 절반 못 미쳐‥\"미국 시카고는 3.7배\"",
+          "source": "MBC 뉴스",
+          "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBFTWpla2Fqd0VtUGdRWWcxSnNhMjI5V3JLZDktTTQ5RWJDbzhLMFh4NE5jbTFoMExGaEtMd0M3aDZ3M2FYUEpUN0dPejNrc0xZRENrNlFzVUNtTmFWdVpTTV91LVZsaVM4WG91ckc2ZDZDUXc5cnfSAXZBVV95cUxNX2NXbTZrRFJMOTZKRlNBcTZyTHd4Y2o5UzV1RkkxR3loc0piNWowd2l5MUNpVXotSVFmZzE2bkJtbmV3aWY2NDN5a2JNUlNJMWRlSm04V0dTRzlCbThBXy1Kd3dQa2RzUEFGSllpNTlUUmg5YXFn?oc=5",
+          "time": "12/16 14:39"
+        },
+        {
+          "title": "출퇴근길 자전거, 교통정책에선 여전히 소외",
+          "source": "환경일보",
+          "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE4xMU40bHcwOXNZR1I5a05jNDNtUVA5S0t5VTQtY09VUzFUZHVoNjVHZkR4b2RURVFvdTFBSldnblBta0xRYTVYUHM4Z09pem1JQjhzMVZfcWk0U0JrZ3BXREdaT05UN0RI?oc=5",
+          "time": "12/16 16:07"
+        },
+        {
+          "title": "비음산터널·대심도 반영..교통 숨통",
+          "source": "부산경남대표방송 KNN 뉴스",
+          "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE03bjZiQmtQYkVhSkhVTHV2YVVqSnZHaC16V1p6Ujg4c2JzbER5elRIWVpUeXhuMWlBckZhdnJabUFiTmlOelR2eTR2LURNclRDdWlVUA?oc=5",
+          "time": "12/16 19:44"
         }
       ]
     }

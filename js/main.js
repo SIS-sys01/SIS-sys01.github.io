@@ -37,10 +37,13 @@
   const SHARE_TITLE = 'KSIS · Korea Strategic Intelligence Satellite';
   const SHARE_TEXT = '대한민국 전략 위성(KSIS) 개인 디지털 관제 허브 — Tactical Hub & Made by SIS';
 
-  /* Day/Night 브리핑 요소 */
+  /* Day/Night 브리핑 & 전용 메일 구독 요소 */
   const heroTicker = document.getElementById('hero-ticker');
-  const openDayBriefBtn = document.getElementById('open-day-briefing');
-  const openNightBriefBtn = document.getElementById('open-night-briefing');
+  const openActiveBriefBtn = document.getElementById('open-active-briefing');
+  const activeBriefIcon = document.getElementById('active-briefing-icon');
+  const activeBriefTitle = document.getElementById('active-briefing-title');
+  const activeBriefSub = document.getElementById('active-briefing-sub');
+  const openSubscribeBtn = document.getElementById('open-subscribe-modal');
   const briefingModal = document.getElementById('briefing-modal');
   const briefingModalClose = document.getElementById('briefing-modal-close');
   const briefingUpdatedAt = document.getElementById('briefing-updated-at');
@@ -53,18 +56,45 @@
   const briefingMarketGrid = document.getElementById('briefing-market-grid');
   const briefingNewsTabs = document.getElementById('briefing-news-tabs');
   const briefingNewsList = document.getElementById('briefing-news-list');
+  const subscribeModal = document.getElementById('subscribe-modal');
+  const subscribeModalClose = document.getElementById('subscribe-modal-close');
   const subForm = document.getElementById('briefing-subscribe-form');
   const subRegionSelect = document.getElementById('sub-region');
   const subSubmitBtn = document.getElementById('sub-submit-btn');
   const subToast = document.getElementById('sub-toast');
 
   let briefingData = null;
-  let activeBriefingSlot = 'day';
-  let activeNewsTab = 'headline';
+  let activeBriefingSlot = getCurrentKstSlot();
+  let activeNewsTab = 'hub'; // 기본 첫 탭: Tactical Hub
   let selectedRegionId = 'seoul';
   try {
     selectedRegionId = window.localStorage.getItem('ksis_region') || 'seoul';
   } catch {}
+
+  /* 한국 시간(KST) 기준 07:00~17:59 -> day, 18:00~06:59 -> night */
+  function getCurrentKstSlot() {
+    const kstHourStr = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Seoul',
+      hour: '2-digit',
+      hour12: false
+    }).format(new Date());
+    const kstHour = parseInt(kstHourStr, 10);
+    return kstHour >= 7 && kstHour < 18 ? 'day' : 'night';
+  }
+
+  function syncActiveBriefingButton() {
+    if (!openActiveBriefBtn) return;
+    const slot = getCurrentKstSlot();
+    const isDay = slot === 'day';
+    openActiveBriefBtn.classList.toggle('is-day', isDay);
+    openActiveBriefBtn.classList.toggle('is-night', !isDay);
+    if (activeBriefIcon) activeBriefIcon.textContent = isDay ? '☀' : '🌙';
+    if (activeBriefTitle) activeBriefTitle.textContent = isDay ? 'Day Briefing' : 'Night Briefing';
+    if (activeBriefSub) activeBriefSub.textContent = isDay ? '07:00 KST' : '18:00 KST';
+    openActiveBriefBtn.title = isDay ? '오전 07:00 Day Briefing 상세 보기' : '저녁 18:00 Night Briefing 상세 보기';
+  }
+  syncActiveBriefingButton();
+  window.setInterval(syncActiveBriefingButton, 30000);
 
   let madeExpanded = false;
   let activeCategory = 'all';
@@ -800,6 +830,7 @@
         closeAppModal();
         closeShareModal();
         closeBriefingModal();
+        closeSubscribeModal();
         if (document.activeElement === searchInput && searchInput) {
           searchInput.blur();
         }
@@ -1032,8 +1063,8 @@
     if (!briefingModal) return;
     if (slot === 'day' || slot === 'night') {
       activeBriefingSlot = slot;
-    } else if (briefingData && briefingData.latestSlot) {
-      activeBriefingSlot = briefingData.latestSlot;
+    } else {
+      activeBriefingSlot = getCurrentKstSlot();
     }
     renderBriefingModal();
     briefingModal.hidden = false;
@@ -1047,14 +1078,37 @@
     document.body.style.overflow = '';
   }
 
-  if (openDayBriefBtn) openDayBriefBtn.addEventListener('click', () => openBriefingModal('day'));
-  if (openNightBriefBtn) openNightBriefBtn.addEventListener('click', () => openBriefingModal('night'));
+  function openSubscribeModal() {
+    if (!subscribeModal) return;
+    if (briefingData) {
+      populateRegionSelects((briefingData[getCurrentKstSlot()] || briefingData.day)?.weather || []);
+    }
+    if (subRegionSelect) subRegionSelect.value = selectedRegionId;
+    subscribeModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (subscribeModalClose) subscribeModalClose.focus();
+  }
+
+  function closeSubscribeModal() {
+    if (!subscribeModal || subscribeModal.hidden) return;
+    subscribeModal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  if (openActiveBriefBtn) openActiveBriefBtn.addEventListener('click', () => openBriefingModal(getCurrentKstSlot()));
+  if (openSubscribeBtn) openSubscribeBtn.addEventListener('click', openSubscribeModal);
+  if (subscribeModal && subscribeModalClose) {
+    subscribeModalClose.addEventListener('click', closeSubscribeModal);
+    subscribeModal.addEventListener('click', (e) => {
+      if (e.target === subscribeModal) closeSubscribeModal();
+    });
+  }
   if (heroTicker) {
-    heroTicker.addEventListener('click', () => openBriefingModal());
+    heroTicker.addEventListener('click', () => openBriefingModal(getCurrentKstSlot()));
     heroTicker.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        openBriefingModal();
+        openBriefingModal(getCurrentKstSlot());
       }
     });
   }
@@ -1148,7 +1202,7 @@
       } finally {
         if (subSubmitBtn) {
           subSubmitBtn.disabled = false;
-          subSubmitBtn.textContent = '정기 브리핑 구독 신청';
+          subSubmitBtn.textContent = '정기 브리핑 신청하기';
         }
       }
     });
@@ -1160,7 +1214,7 @@
       const resp = await fetch(`data/briefing.json?t=${bucket}`);
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       briefingData = await resp.json();
-      activeBriefingSlot = briefingData.latestSlot || 'day';
+      activeBriefingSlot = getCurrentKstSlot();
       renderHeroTicker();
       populateRegionSelects((briefingData[activeBriefingSlot] || briefingData.day)?.weather || []);
     } catch {
