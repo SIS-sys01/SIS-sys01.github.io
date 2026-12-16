@@ -763,25 +763,42 @@
   onScroll();
 
   const revealEls = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window && revealEls.length > 0) {
-    const revealObs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            if (typeof runPageSectionFX === 'function') {
-              runPageSectionFX(entry.target);
-            }
-            revealObs.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
-    );
-    revealEls.forEach((el) => revealObs.observe(el));
-  } else {
-    revealEls.forEach((el) => el.classList.add('is-visible'));
+  let revealStarted = false;
+  function startSectionRevealObserver() {
+    if (revealStarted) return;
+    revealStarted = true;
+    if ('IntersectionObserver' in window && revealEls.length > 0) {
+      const revealObs = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          visible.forEach((entry, idx) => {
+            const target = entry.target;
+            revealObs.unobserve(target);
+            window.setTimeout(() => {
+              target.classList.add('is-visible');
+              if (typeof runPageSectionFX === 'function') {
+                runPageSectionFX(target);
+              }
+            }, idx * 550);
+          });
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+      );
+      revealEls.forEach((el) => revealObs.observe(el));
+    } else {
+      revealEls.forEach((el) => el.classList.add('is-visible'));
+    }
   }
+  // 사용자가 직접 아래로 스크롤하면 즉시 하단 섹션 관찰 개시
+  window.addEventListener(
+    'scroll',
+    () => {
+      if ((window.scrollY || 0) > 120) startSectionRevealObserver();
+    },
+    { passive: true }
+  );
 
   /* 8. 모바일 메뉴 토글 & 현재 섹션 활성 표시 */
   const navToggle = document.getElementById('nav-toggle');
@@ -1128,9 +1145,12 @@
     );
   }
 
-  /* KSIS 메인 홈페이지 최초 접속 위->아래 순차 시네마틱 부팅 */
+  /* KSIS 메인 홈페이지 최초 접속 위->아래 엄격한 바통 터치 순차 부팅 */
   function runHomepageBootFX() {
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion) {
+      startSectionRevealObserver();
+      return;
+    }
     const pageOpts = { rafPool: pageFxRafs, timerPool: pageFxTimers };
     document.body.classList.add('page-sequenced', 'page-booting');
 
@@ -1142,53 +1162,54 @@
     const heroActions = document.querySelector('.hero-actions');
     const telemetryItems = Array.from(document.querySelectorAll('#hero-telemetry-bar .telemetry-item'));
 
-    // 1단계 (0.05초): 상단 상태바 암호 해독
+    // 1단계 (0.05초 -> 1.15초): 최상단 태극기 상태바 암호 해독 완료
     if (callsignEl) {
-      scrambleDecode(callsignEl, callsignEl.textContent, { ...pageOpts, duration: 1500, delay: 80, mode: 'cipher' });
+      scrambleDecode(callsignEl, callsignEl.textContent, { ...pageOpts, duration: 1100, delay: 50, mode: 'cipher' });
     }
 
-    // 2단계 (0.45초): 실시간 날씨·증시 전광판 등장 + 테두리 와이어프레임
+    // 2단계 (1.05초): 실시간 날씨·증시 전광판 등장 + 테두리 와이어프레임
     scheduleFxTimeout(
       () => {
         if (heroTicker) heroTicker.classList.add('is-hero-live');
       },
-      450,
+      1050,
       pageFxTimers
     );
 
-    // 3단계 (0.95초): KSIS 대형 타이틀 암호 해독 + 영문 부제 타자 출력
+    // 3단계 (1.55초 -> 2.55초): KSIS 대형 타이틀 암호 해독 + 우측 브리핑/메일 버튼
     scheduleFxTimeout(
       () => {
         if (titleRow) titleRow.classList.add('is-hero-live');
         if (titleGlow) {
-          scrambleDecode(titleGlow, 'KSIS', { ...pageOpts, duration: 1450, delay: 60, mode: 'cipher' });
-        }
-      },
-      950,
-      pageFxTimers
-    );
-
-    scheduleFxTimeout(
-      () => {
-        if (titleSub) {
-          titleSub.classList.add('is-hero-live');
-          typewriterStream(titleSub, 'Korea Strategic Intelligence Satellite', {
-            ...pageOpts,
-            duration: 1850,
-            delay: 60
-          });
+          scrambleDecode(titleGlow, 'KSIS', { ...pageOpts, duration: 1000, delay: 40, mode: 'cipher' });
         }
       },
       1550,
       pageFxTimers
     );
 
-    // 4단계 (2.25초): 히어로 설명문 + 메인 버튼
+    // 4단계 (2.55초 -> 3.85초): 영문 부제 타자 출력 (KSIS 해독이 끝난 직후 시작!)
+    scheduleFxTimeout(
+      () => {
+        if (titleSub) {
+          titleSub.classList.add('is-hero-live');
+          typewriterStream(titleSub, 'Korea Strategic Intelligence Satellite', {
+            ...pageOpts,
+            duration: 1300,
+            delay: 40
+          });
+        }
+      },
+      2550,
+      pageFxTimers
+    );
+
+    // 5단계 (3.85초 -> 4.35초): 설명문 -> 메인 버튼 (부제 타자가 끝난 뒤 시작!)
     scheduleFxTimeout(
       () => {
         if (heroDesc) heroDesc.classList.add('is-hero-live');
       },
-      2250,
+      3850,
       pageFxTimers
     );
 
@@ -1196,24 +1217,33 @@
       () => {
         if (heroActions) heroActions.classList.add('is-hero-live');
       },
-      2700,
+      4250,
       pageFxTimers
     );
 
-    // 5단계 (3.15초): 하단 4칸 텔레메트리 바 순차 레이저 선 드로잉 + 수치 해독
+    // 6단계 (4.65초~): 하단 4칸 텔레메트리 바 1->2->3->4 순차 선 드로잉 + 해독
     telemetryItems.forEach((item, idx) => {
       scheduleFxTimeout(
         () => {
           item.classList.add('is-hero-live');
           const valEl = item.querySelector('[data-hero-cipher]');
           if (valEl) {
-            scrambleDecode(valEl, valEl.textContent, { ...pageOpts, duration: 1350, delay: 140, mode: 'cipher' });
+            scrambleDecode(valEl, valEl.textContent, { ...pageOpts, duration: 1050, delay: 80, mode: 'cipher' });
           }
         },
-        3150 + idx * 320,
+        4650 + idx * 320,
         pageFxTimers
       );
     });
+
+    // 7단계 (5.6초): 히어로 전체가 위->아래로 마무리된 뒤에야 아래쪽 섹션(01 About 등) 관찰 시작!
+    scheduleFxTimeout(
+      () => {
+        startSectionRevealObserver();
+      },
+      5600,
+      pageFxTimers
+    );
   }
 
   /* 메인 홈페이지 하단 섹션(01 About -> 02 Tactical Hub -> 03 Made by SIS) 스크롤 진입 시 순차 해독 */
