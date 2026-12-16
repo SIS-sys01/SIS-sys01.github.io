@@ -2333,7 +2333,7 @@ svg.sub-app-icon {
 }
 
 .dossier-shell.is-booting .dossier-scan-beam {
-  animation: dossierBeamSweep 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: dossierBeamSweep 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes dossierBeamSweep {
@@ -2381,7 +2381,7 @@ svg.sub-app-icon {
 
 .dossier-shell.is-booting .wf-frame rect,
 .wf-host.is-drawing .wf-frame rect {
-  animation: wireframeTrace 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) forwards;
+  animation: wireframeTrace 1.45s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) forwards;
 }
 
 @keyframes wireframeTrace {
@@ -2401,7 +2401,7 @@ svg.sub-app-icon {
 
 /* 섹션 헤더 구분선 좌->우 레이저 확장 */
 .dossier-shell.is-booting .dossier-sec-line {
-  animation: secLineDraw 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 120ms) both;
+  animation: secLineDraw 1.25s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 220ms) both;
 }
 
 @keyframes secLineDraw {
@@ -2490,19 +2490,19 @@ svg.sub-app-icon {
 
 .dossier-shell.is-booting .spark-line {
   stroke-dashoffset: 100;
-  animation: sparkDraw 0.78s cubic-bezier(0.22, 1, 0.36, 1) var(--spark-delay, 180ms) forwards;
+  animation: sparkDraw 1.55s cubic-bezier(0.22, 1, 0.36, 1) var(--spark-delay, 320ms) forwards;
 }
 
 .dossier-shell.is-booting .spark-area {
   opacity: 0;
-  animation: sparkAreaIn 0.45s ease calc(var(--spark-delay, 180ms) + 320ms) forwards;
+  animation: sparkAreaIn 0.9s ease calc(var(--spark-delay, 320ms) + 640ms) forwards;
 }
 
 .dossier-shell.is-booting .spark-dot {
   opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
-  animation: sparkDotPop 0.32s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--spark-delay, 180ms) + 640ms) forwards;
+  animation: sparkDotPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--spark-delay, 320ms) + 1250ms) forwards;
 }
 
 @keyframes sparkDraw {
@@ -2537,7 +2537,7 @@ svg.sub-app-icon {
 /* 보고서 행·카드 순차 스캔 등장 */
 .dossier-row-fx {
   opacity: 0;
-  animation: dossierRowIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 0ms) forwards;
+  animation: dossierRowIn 0.68s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 0ms) forwards;
 }
 
 @keyframes dossierRowIn {
@@ -2565,11 +2565,11 @@ svg.sub-app-icon {
   box-shadow: 0 0 12px 3px rgba(56, 189, 248, 0.85);
   pointer-events: none;
   z-index: 3;
-  animation: holoThumbScan 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 80ms) forwards;
+  animation: holoThumbScan 1.25s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 140ms) forwards;
 }
 
 .bvideo-thumb-box.is-holo-scan .bvideo-thumb {
-  animation: holoThumbReveal 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 80ms) both;
+  animation: holoThumbReveal 1.25s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 140ms) both;
 }
 
 @keyframes holoThumbScan {

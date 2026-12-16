@@ -1020,7 +1020,7 @@
       el.textContent = text;
       return;
     }
-    const duration = opts.duration || 540;
+    const duration = opts.duration || 1080;
     const delay = opts.delay || 0;
     const mode = opts.mode || 'cipher';
     const charset = mode === 'num' ? '0123456789' : '01X#%/<>_ABCDEFGHKMNPRSTVZ';
@@ -1028,21 +1028,26 @@
 
     scheduleFxTimeout(() => {
       const startTime = performance.now();
+      let lastTick = 0;
       el.classList.add('is-decoding');
 
       function frame(now) {
         const progress = Math.min(1, (now - startTime) / duration);
-        const lockedCount = Math.floor(progress * text.length);
-        let out = '';
-        for (let i = 0; i < text.length; i++) {
-          const ch = text[i];
-          if (i < lockedCount || keepRegex.test(ch)) {
-            out += ch;
-          } else {
-            out += charset[Math.floor(Math.random() * charset.length)];
+        // 약 36ms 간격으로 암호 글자를 갱신해 눈으로 해독 과정이 또렷하게 보이도록 조절
+        if (progress >= 1 || now - lastTick >= 36) {
+          lastTick = now;
+          const lockedCount = Math.floor(progress * text.length);
+          let out = '';
+          for (let i = 0; i < text.length; i++) {
+            const ch = text[i];
+            if (i < lockedCount || keepRegex.test(ch)) {
+              out += ch;
+            } else {
+              out += charset[Math.floor(Math.random() * charset.length)];
+            }
           }
+          el.textContent = out;
         }
-        el.textContent = out;
 
         if (progress < 1) {
           const rafId = window.requestAnimationFrame(frame);
@@ -1066,7 +1071,7 @@
       el.textContent = text;
       return;
     }
-    const duration = opts.duration || 580;
+    const duration = opts.duration || 1160;
     const delay = opts.delay || 0;
     el.textContent = '';
 
@@ -1132,7 +1137,7 @@
     const strokeHex = m.direction === 'up' ? '#fb7185' : m.direction === 'down' ? '#60a5fa' : '#38bdf8';
 
     return `
-      <div class="market-spark-wrap" aria-hidden="true" style="--spark-delay: ${190 + idx * 55}ms;">
+      <div class="market-spark-wrap" aria-hidden="true" style="--spark-delay: ${340 + idx * 110}ms;">
         <svg class="market-spark-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
           <defs>
             <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
@@ -1158,35 +1163,35 @@
     void dossierShell.offsetWidth;
     dossierShell.classList.add('is-booting');
 
-    // 상단 마스트헤드 암호 해독 + 요약문 고속 타자
+    // 상단 마스트헤드 암호 해독 + 요약문 타자 (여유 있게 감상 가능한 0.5배속)
     if (briefingDocId) {
-      scrambleDecode(briefingDocId, briefingDocId.textContent, { duration: 480, delay: 20, mode: 'cipher' });
+      scrambleDecode(briefingDocId, briefingDocId.textContent, { duration: 960, delay: 40, mode: 'cipher' });
     }
     if (briefingUpdatedAt) {
-      scrambleDecode(briefingUpdatedAt, briefingUpdatedAt.textContent, { duration: 520, delay: 40, mode: 'cipher' });
+      scrambleDecode(briefingUpdatedAt, briefingUpdatedAt.textContent, { duration: 1040, delay: 80, mode: 'cipher' });
     }
     if (briefingModalTitle) {
-      scrambleDecode(briefingModalTitle, snap.title, { duration: 480, delay: 60, mode: 'cipher' });
+      scrambleDecode(briefingModalTitle, snap.title, { duration: 960, delay: 120, mode: 'cipher' });
     }
     if (briefingSummary) {
-      typewriterStream(briefingSummary, snap.summary, { duration: 640, delay: 110 });
+      typewriterStream(briefingSummary, snap.summary, { duration: 1280, delay: 220 });
     }
 
-    // 01 / 02 / 03 섹션 영문 암호 해독 + 한글 제목 고속 타자
+    // 01 / 02 / 03 섹션 영문 암호 해독 + 한글 제목 타자
     dossierShell.querySelectorAll('[data-fx-cipher]').forEach((el, i) => {
       const txt = el.dataset.finalText || el.textContent;
       el.dataset.finalText = txt;
-      scrambleDecode(el, txt, { duration: 440, delay: 110 + i * 95, mode: 'cipher' });
+      scrambleDecode(el, txt, { duration: 880, delay: 220 + i * 180, mode: 'cipher' });
     });
     dossierShell.querySelectorAll('[data-fx-type]').forEach((el, i) => {
       const txt = el.dataset.finalText || el.textContent;
       el.dataset.finalText = txt;
-      typewriterStream(el, txt, { duration: 420, delay: 150 + i * 95 });
+      typewriterStream(el, txt, { duration: 840, delay: 300 + i * 180 });
     });
 
     // 날씨 기온 + 6대 금융 지표 수치 숫자 암호 해독
-    runWeatherDecodeFX(150);
-    runMarketDecodeFX(190);
+    runWeatherDecodeFX(280);
+    runMarketDecodeFX(360);
   }
 
   function runWeatherDecodeFX(baseDelay = 0) {
@@ -1197,19 +1202,19 @@
     const tempEl = briefingWeatherBox.querySelector('[data-fx-num]');
     if (tempEl) {
       scrambleDecode(tempEl, tempEl.dataset.fxNum || tempEl.textContent, {
-        duration: 460,
+        duration: 920,
         delay: baseDelay,
         mode: 'num'
       });
     }
   }
 
-  function runMarketDecodeFX(baseDelay = 160) {
+  function runMarketDecodeFX(baseDelay = 320) {
     if (prefersReducedMotion || !briefingMarketGrid) return;
     briefingMarketGrid.querySelectorAll('[data-fx-num]').forEach((el, i) => {
       scrambleDecode(el, el.dataset.fxNum || el.textContent, {
-        duration: 500,
-        delay: baseDelay + i * 45,
+        duration: 1000,
+        delay: baseDelay + i * 90,
         mode: 'num'
       });
     });
@@ -1278,7 +1283,7 @@
           const priceStr = formatMarketPrice(m);
           const chgStr = formatMarketChange(m);
           return `
-            <div class="market-card wf-host ${cardCls}" style="--wf-delay: ${170 + idx * 45}ms;">
+            <div class="market-card wf-host ${cardCls}" style="--wf-delay: ${320 + idx * 90}ms;">
               ${wireframeSvgHtml(wfColor)}
               <div class="market-top">
                 <span class="market-name">${escapeHtml(m.name)}</span>
@@ -1309,7 +1314,7 @@
             const arrow = item.direction === 'up' ? '▲' : item.direction === 'down' ? '▼' : '-';
             const sign = item.pct > 0 ? '+' : '';
             return `
-              <div class="mover-row ${animateBoot ? 'dossier-row-fx' : ''}" style="--fx-delay: ${260 + rIdx * 45}ms;">
+              <div class="mover-row ${animateBoot ? 'dossier-row-fx' : ''}" style="--fx-delay: ${500 + rIdx * 90}ms;">
                 <div class="mover-left">
                   <span class="mover-name">${escapeHtml(item.name)}</span>
                   <span class="mover-sub mono">${escapeHtml(item.market || 'KRX')} · ${escapeHtml(formatNumber(item.price, 0))}원</span>
@@ -1322,7 +1327,7 @@
       };
 
       briefingMoversGrid.innerHTML = `
-        <div class="movers-card wf-host is-gainers" style="--wf-delay: 240ms;">
+        <div class="movers-card wf-host is-gainers" style="--wf-delay: 460ms;">
           ${wireframeSvgHtml('#fb7185')}
           <div class="movers-head">
             <span>▲ 대표 상승 주도 종목</span>
@@ -1330,7 +1335,7 @@
           </div>
           <div class="movers-list">${renderMoverRows(gainers, '상승 종목 집계 중')}</div>
         </div>
-        <div class="movers-card wf-host is-losers" style="--wf-delay: 280ms;">
+        <div class="movers-card wf-host is-losers" style="--wf-delay: 540ms;">
           ${wireframeSvgHtml('#60a5fa')}
           <div class="movers-head">
             <span>▼ 대표 하락 주요 종목</span>
@@ -1359,7 +1364,7 @@
           const snippet =
             (Array.isArray(item.summaryPoints) && item.summaryPoints[0]) || item.summary || '';
           return `
-            <button type="button" class="issue-item wf-host ${animateBoot ? 'dossier-row-fx' : ''}" data-issue-idx="${idx}" style="--wf-delay: ${310 + idx * 55}ms; --fx-delay: ${300 + idx * 55}ms;">
+            <button type="button" class="issue-item wf-host ${animateBoot ? 'dossier-row-fx' : ''}" data-issue-idx="${idx}" style="--wf-delay: ${600 + idx * 110}ms; --fx-delay: ${580 + idx * 110}ms;">
               ${wireframeSvgHtml('#38bdf8')}
               <div class="issue-top-row">
                 <span class="asset-pill asset-${escapeHtml(assetId)}">${escapeHtml(assetLabel)}</span>
@@ -1448,7 +1453,7 @@
                   const snippet =
                     (Array.isArray(item.summaryPoints) && item.summaryPoints[0]) || item.summary || '';
                   return `
-                    <button type="button" class="bnews-item ${animateFeed ? 'dossier-row-fx' : ''}" data-art-idx="${idx}" style="--fx-delay: ${idx * 38}ms;">
+                    <button type="button" class="bnews-item ${animateFeed ? 'dossier-row-fx' : ''}" data-art-idx="${idx}" style="--fx-delay: ${idx * 75}ms;">
                       <span class="bnews-idx mono" aria-hidden="true">${num}</span>
                       <span class="bnews-copy">
                         <span class="bnews-title">${escapeHtml(item.title)}</span>
@@ -1481,9 +1486,9 @@
                 .map((item, idx) => {
                   const thumb = item.thumbnail || `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`;
                   return `
-                    <button type="button" class="bvideo-card wf-host ${animateFeed ? 'dossier-row-fx is-drawing' : ''}" data-vid-idx="${idx}" style="--fx-delay: ${80 + idx * 60}ms; --wf-delay: ${80 + idx * 60}ms;">
+                    <button type="button" class="bvideo-card wf-host ${animateFeed ? 'dossier-row-fx is-drawing' : ''}" data-vid-idx="${idx}" style="--fx-delay: ${140 + idx * 115}ms; --wf-delay: ${140 + idx * 115}ms;">
                       ${wireframeSvgHtml('#fb7185')}
-                      <span class="bvideo-thumb-box ${animateFeed ? 'is-holo-scan' : ''}" style="--fx-delay: ${100 + idx * 60}ms;" aria-hidden="true">
+                      <span class="bvideo-thumb-box ${animateFeed ? 'is-holo-scan' : ''}" style="--fx-delay: ${180 + idx * 115}ms;" aria-hidden="true">
                         <img class="bvideo-thumb" src="${escapeHtml(thumb)}" alt="" loading="lazy" />
                         <span class="bvideo-play-btn">
                           <span class="bvideo-play-circle">▶</span>
