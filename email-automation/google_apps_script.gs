@@ -16,8 +16,15 @@ function getSubscriberSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
-    sheet.appendRow(['등록일시', '이름', '이메일', '지역코드', '지역명', '수신시간대', '상태']);
+    // 첫 번째 시트에 이미 헤더('등록일시')가 있으면 그 시트를 그대로 'Subscribers'로 이름 변경해 사용
+    const first = ss.getSheets()[0];
+    if (first && String(first.getRange('A1').getValue()).trim() === '등록일시') {
+      first.setName(SHEET_NAME);
+      sheet = first;
+    } else {
+      sheet = ss.insertSheet(SHEET_NAME);
+      sheet.appendRow(['등록일시', '이름', '이메일', '지역코드', '지역명', '수신시간대', '상태']);
+    }
   }
   return sheet;
 }
