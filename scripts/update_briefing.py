@@ -992,8 +992,8 @@ def build_snapshot(slot: str, now_kst: dt.datetime):
 
     return {
         "slot": slot,
-        "label": "Day Briefing · 07:00" if is_day else "Night Briefing · 18:00",
-        "title": "오전 07:00 브리핑" if is_day else "저녁 18:00 브리핑",
+        "label": "Day Briefing · 07:30" if is_day else "Night Briefing · 18:00",
+        "title": "오전 07:30 브리핑" if is_day else "저녁 18:00 브리핑",
         "summary": (
             "한국 날씨와 국내증시·환율·국제 금·S&P500 흐름, 언론사 뉴스와 영상을 한눈에 정리했습니다."
             if is_day
@@ -1015,8 +1015,9 @@ def main():
     args = parser.parse_args()
 
     now_kst = dt.datetime.now(KST)
+    kst_hm = (now_kst.hour, now_kst.minute)
     if args.slot == "auto":
-        target_slot = "day" if 7 <= now_kst.hour < 18 else "night"
+        target_slot = "day" if (7, 15) <= kst_hm < (17, 45) else "night"
     else:
         target_slot = args.slot
 
@@ -1038,7 +1039,7 @@ def main():
             "summary": "오늘 마감된 국내증시·환율·국제 금·S&P500 흐름과 내일 날씨, 언론사 뉴스와 영상을 정리했습니다.",
         }
         data = {
-            "latestSlot": "day" if 7 <= now_kst.hour < 18 else "night",
+            "latestSlot": "day" if (7, 30) <= kst_hm < (18, 0) else "night",
             "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M KST"),
             "day": snap_day,
             "night": snap_night,
@@ -1051,8 +1052,8 @@ def main():
             other_snap = {
                 **snap,
                 "slot": other,
-                "label": "Day Briefing · 07:00" if other == "day" else "Night Briefing · 18:00",
-                "title": "오전 07:00 전략 브리핑" if other == "day" else "저녁 18:00 마감 브리핑",
+                "label": "Day Briefing · 07:30" if other == "day" else "Night Briefing · 18:00",
+                "title": "오전 07:30 브리핑" if other == "day" else "저녁 18:00 브리핑",
             }
         data = {
             "latestSlot": target_slot,

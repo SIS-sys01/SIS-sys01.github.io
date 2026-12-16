@@ -84,15 +84,18 @@
     selectedRegionId = window.localStorage.getItem('ksis_region') || 'seoul';
   } catch {}
 
-  /* 한국 시간(KST) 기준 07:00~17:59 -> day, 18:00~06:59 -> night */
+  /* 한국 시간(KST) 기준 07:30~17:59 -> day, 18:00~07:29 -> night */
   function getCurrentKstSlot() {
-    const kstHourStr = new Intl.DateTimeFormat('en-US', {
+    const parts = new Intl.DateTimeFormat('en-US', {
       timeZone: 'Asia/Seoul',
       hour: '2-digit',
+      minute: '2-digit',
       hour12: false
-    }).format(new Date());
-    const kstHour = parseInt(kstHourStr, 10);
-    return kstHour >= 7 && kstHour < 18 ? 'day' : 'night';
+    }).formatToParts(new Date());
+    const h = parseInt((parts.find((p) => p.type === 'hour') || {}).value || '0', 10);
+    const m = parseInt((parts.find((p) => p.type === 'minute') || {}).value || '0', 10);
+    const mins = h * 60 + m;
+    return mins >= 7 * 60 + 30 && mins < 18 * 60 ? 'day' : 'night';
   }
 
   function syncActiveBriefingButton() {
@@ -103,8 +106,8 @@
     openActiveBriefBtn.classList.toggle('is-night', !isDay);
     if (activeBriefIcon) activeBriefIcon.textContent = isDay ? '☀' : '🌙';
     if (activeBriefTitle) activeBriefTitle.textContent = isDay ? 'Day Briefing' : 'Night Briefing';
-    if (activeBriefSub) activeBriefSub.textContent = isDay ? '07:00 KST' : '18:00 KST';
-    openActiveBriefBtn.title = isDay ? '오전 07:00 Day Briefing 상세 보기' : '저녁 18:00 Night Briefing 상세 보기';
+    if (activeBriefSub) activeBriefSub.textContent = isDay ? '07:30 KST' : '18:00 KST';
+    openActiveBriefBtn.title = isDay ? '오전 07:30 Day Briefing 상세 보기' : '저녁 18:00 Night Briefing 상세 보기';
   }
   syncActiveBriefingButton();
   window.setInterval(syncActiveBriefingButton, 30000);
@@ -1000,7 +1003,7 @@
       briefingSlotBadge.classList.toggle('is-day', isDaySlot);
       briefingSlotBadge.classList.toggle('is-night', !isDaySlot);
       briefingSlotBadge.innerHTML = isDaySlot
-        ? `<span class="slot-badge-icon" aria-hidden="true">☀</span><span class="slot-badge-text">Day Briefing · 07:00 KST</span>`
+        ? `<span class="slot-badge-icon" aria-hidden="true">☀</span><span class="slot-badge-text">Day Briefing · 07:30 KST</span>`
         : `<span class="slot-badge-icon" aria-hidden="true">🌙</span><span class="slot-badge-text">Night Briefing · 18:00 KST</span>`;
     }
 
@@ -1567,7 +1570,7 @@
       populateRegionSelects((briefingData[activeBriefingSlot] || briefingData.day)?.weather || []);
     } catch {
       if (heroTicker) {
-        heroTicker.innerHTML = `<span class="ticker-loading mono">BRIEFING STANDBY · 07:00 / 18:00 KST</span>`;
+        heroTicker.innerHTML = `<span class="ticker-loading mono">BRIEFING STANDBY · 07:30 / 18:00 KST</span>`;
       }
     }
   }

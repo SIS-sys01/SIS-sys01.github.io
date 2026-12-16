@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * KSIS Day (07:00) / Night (18:00) 맞춤 지역 브리핑 자동 메일 발송 스크립트
+ * KSIS Day (07:30) / Night (18:00) 맞춤 지역 브리핑 자동 메일 발송 스크립트
  * ----------------------------------------------------------------------------
  * 사용 위치: 본인 비공개 Google 스프레드시트 -> 확장 프로그램 -> Apps Script
  * - 시트 이름: "Subscribers" (없으면 자동 생성)
@@ -84,7 +84,7 @@ function doGet(e) {
 }
 
 /**
- * 3) 매일 오전 07:00 KST 트리거용 함수
+ * 3) 매일 오전 07:30 KST 트리거용 함수
  */
 function sendDayBriefing() {
   sendBriefingEmails('day');
@@ -95,6 +95,34 @@ function sendDayBriefing() {
  */
 function sendNightBriefing() {
   sendBriefingEmails('night');
+}
+
+/**
+ * 5) 원클릭 자동 예약 설치 함수 (1회만 실행하면 매일 07:30 / 18:00 KST 자동 발송 등록!)
+ */
+function installDailyTriggers() {
+  // 기존 중복 트리거 정리
+  ScriptApp.getProjectTriggers().forEach((tr) => {
+    const fn = tr.getHandlerFunction();
+    if (fn === 'sendDayBriefing' || fn === 'sendNightBriefing') {
+      ScriptApp.deleteTrigger(tr);
+    }
+  });
+  ScriptApp.newTrigger('sendDayBriefing')
+    .timeBased()
+    .everyDays(1)
+    .atHour(7)
+    .nearMinute(30)
+    .inTimezone('Asia/Seoul')
+    .create();
+  ScriptApp.newTrigger('sendNightBriefing')
+    .timeBased()
+    .everyDays(1)
+    .atHour(18)
+    .nearMinute(0)
+    .inTimezone('Asia/Seoul')
+    .create();
+  Logger.log('KSIS 매일 07:30(Day) & 18:00(Night) KST 자동 발송 트리거가 등록되었습니다.');
 }
 
 function sendBriefingEmails(slot) {
@@ -117,7 +145,7 @@ function sendBriefingEmails(slot) {
     if (schedule !== 'both' && schedule !== slot) continue;
 
     const weather = (snap.weather || []).find((w) => w.id === regionId) || (snap.weather && snap.weather[0]);
-    const subjectPrefix = slot === 'day' ? '☀ [KSIS Day 07:00]' : '🌙 [KSIS Night 18:00]';
+    const subjectPrefix = slot === 'day' ? '☀ [KSIS Day 07:30]' : '🌙 [KSIS Night 18:00]';
     const subject = `${subjectPrefix} ${name}님의 ${weather ? weather.name : regionName} 맞춤 브리핑 (${snap.dateLabel})`;
     const htmlBody = buildBriefingHtml(name, snap, weather, email, webAppUrl);
 
