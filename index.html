@@ -31,7 +31,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
-  <link rel="stylesheet" href="css/style.css?v=20261216l" />
+  <link rel="stylesheet" href="css/style.css?v=20261216m" />
 </head>
 <body>
   <!-- 우주 별빛 + 별자리 연결선 + 스크롤 반응형 궤도 캔버스 -->
@@ -431,63 +431,117 @@
     </div>
   </footer>
 
-  <!-- Day (07:00) / Night (18:00) 상세 브리핑 + 메일 구독 팝업 (모달) -->
+  <!-- Day (07:00) / Night (18:00) 최첨단 회의 보고서 팝업 (모달) -->
   <div class="app-modal-backdrop" id="briefing-modal" role="dialog" aria-modal="true" aria-labelledby="briefing-modal-title" hidden>
-    <div class="app-modal-panel briefing-modal-panel glass-card">
+    <div class="app-modal-panel briefing-modal-panel dossier-shell glass-card">
       <div class="card-corner tl"></div>
       <div class="card-corner br"></div>
 
-      <div class="app-modal-head briefing-head">
-        <div>
-          <span class="project-code" id="briefing-updated-at">KSIS · DAILY BRIEFING</span>
-          <h3 class="app-modal-title" id="briefing-modal-title">Day · Night Briefing</h3>
-          <p class="project-subtitle" id="briefing-summary">오전 07:00 &amp; 저녁 18:00(KST) 자동 갱신 관제 브리핑</p>
-        </div>
-        <button type="button" class="app-modal-close" id="briefing-modal-close" aria-label="브리핑 창 닫기">✕</button>
-      </div>
-
-      <!-- 현재 시간대 표기(단순 상태 배지) + 지역 날씨 선택 툴바 -->
-      <div class="briefing-toolbar">
-        <div class="briefing-slot-badge is-day" id="briefing-slot-badge" aria-live="polite">
-          <span class="slot-badge-icon" aria-hidden="true">☀</span>
-          <span class="slot-badge-text">Day Briefing · 07:00 KST</span>
-        </div>
-        <label class="region-select-wrap" aria-label="날씨 기준 지역 선택">
-          <span class="mono">REGION</span>
-          <select id="briefing-region-select" class="region-select"></select>
-        </label>
-      </div>
-
-      <div class="briefing-modal-body" id="briefing-modal-body">
-        <!-- 1. 선택 지역 한국 날씨 카드 -->
-        <div class="briefing-weather-card" id="briefing-weather-box"></div>
-
-        <!-- 2. 6대 금융·시장 지표 + 코스피·코스닥 대표 상승/하락 종목 + 핵심 이슈 -->
-        <div class="briefing-market-section">
-          <div class="modal-section-label">MARKET &amp; COMMODITIES · 전일 대비 (▲상승 / ▼하락)</div>
-          <div class="briefing-market-grid" id="briefing-market-grid"></div>
-          <div class="briefing-movers-grid" id="briefing-movers-grid"></div>
-          <div class="briefing-issues-wrap" id="briefing-issues-wrap">
-            <div class="modal-section-label">MARKET BRIEF · 국내증시 · 원/달러 환율 · 국제 금 · S&amp;P500</div>
-            <div class="briefing-issues-list" id="briefing-market-issues"></div>
+      <!-- 상단 고정 회의 보고서 마스트헤드 (스크롤해도 X 버튼 항상 고정) -->
+      <header class="dossier-header">
+        <div class="dossier-meta-strip">
+          <div class="dossier-meta-left mono">
+            <span class="dossier-live-dot" aria-hidden="true"></span>
+            <span>ORBITAL SITUATION ROOM</span>
+            <span class="dossier-sep" aria-hidden="true">//</span>
+            <span id="briefing-doc-id">DOC KSIS-BRF</span>
           </div>
+          <button type="button" class="dossier-close-x" id="briefing-modal-close" aria-label="브리핑 보고서 닫기" title="보고서 닫기 (ESC)">
+            <span aria-hidden="true">✕</span>
+            <span class="dossier-close-label">닫기</span>
+          </button>
         </div>
 
-        <!-- 3. 5대 실용 인텔리전스 피드 (기사 + 공식 언론사 유튜브 5~10건) -->
-        <div>
-          <div class="briefing-news-head">
-            <span class="modal-section-label" id="briefing-feed-label">INTELLIGENCE FEED</span>
-            <div class="briefing-news-tabs" id="briefing-news-tabs" role="tablist">
-              <button type="button" class="bnews-tab active" data-news="hub" role="tab">Tactical Hub</button>
-              <button type="button" class="bnews-tab" data-news="ai" role="tab">AI · IT</button>
-              <button type="button" class="bnews-tab" data-news="work" role="tab">고용 · 취업 · 교육</button>
-              <button type="button" class="bnews-tab" data-news="finance" role="tab">금융</button>
-              <button type="button" class="bnews-tab" data-news="headline" role="tab">주요 뉴스</button>
+        <div class="dossier-title-bar">
+          <div class="dossier-title-copy">
+            <span class="project-code" id="briefing-updated-at">KSIS · DAILY BRIEFING</span>
+            <h3 class="dossier-title" id="briefing-modal-title">Day · Night Briefing</h3>
+            <p class="dossier-subtitle" id="briefing-summary">오전 07:00 &amp; 저녁 18:00(KST) 자동 갱신 회의 브리핑</p>
+          </div>
+          <div class="dossier-controls">
+            <div class="briefing-slot-badge is-day" id="briefing-slot-badge" aria-live="polite">
+              <span class="slot-badge-icon" aria-hidden="true">☀</span>
+              <span class="slot-badge-text">Day Briefing · 07:00 KST</span>
             </div>
+            <label class="region-select-wrap" aria-label="날씨 기준 지역 선택">
+              <span class="mono">REGION</span>
+              <select id="briefing-region-select" class="region-select"></select>
+            </label>
           </div>
-          <div class="briefing-news-list" id="briefing-news-list"></div>
+        </div>
+      </header>
+
+      <!-- 스크롤 가능한 회의 보고서 본문 -->
+      <div class="dossier-scroll-body" id="briefing-scroll-body">
+        <div class="briefing-modal-body" id="briefing-modal-body">
+          <!-- SECTION 01: 기상 현황 -->
+          <section class="dossier-section" aria-label="기상 현황">
+            <div class="dossier-sec-head">
+              <span class="dossier-sec-num mono">01</span>
+              <div class="dossier-sec-titles">
+                <span class="dossier-sec-en mono">ATMOSPHERIC TELEMETRY</span>
+                <h4 class="dossier-sec-ko">대한민국 기상 현황</h4>
+              </div>
+              <span class="dossier-sec-line" aria-hidden="true"></span>
+            </div>
+            <div class="briefing-weather-card" id="briefing-weather-box"></div>
+          </section>
+
+          <!-- SECTION 02: 금융 시장 & 자산별 브리핑 -->
+          <section class="dossier-section" aria-label="금융 시장 현황">
+            <div class="dossier-sec-head">
+              <span class="dossier-sec-num mono">02</span>
+              <div class="dossier-sec-titles">
+                <span class="dossier-sec-en mono">MACRO &amp; EQUITY DASHBOARD</span>
+                <h4 class="dossier-sec-ko">금융 지표 · 대표 종목 · 자산별 브리핑</h4>
+              </div>
+              <span class="dossier-sec-line" aria-hidden="true"></span>
+            </div>
+
+            <div class="briefing-market-section">
+              <div class="modal-section-label">GLOBAL &amp; KR INDICES · 전일 대비 (▲상승 / ▼하락)</div>
+              <div class="briefing-market-grid" id="briefing-market-grid"></div>
+              <div class="briefing-movers-grid" id="briefing-movers-grid"></div>
+              <div class="briefing-issues-wrap" id="briefing-issues-wrap">
+                <div class="modal-section-label">MARKET BRIEF · 국내증시 · 원/달러 환율 · 국제 금 · S&amp;P500</div>
+                <div class="briefing-issues-list" id="briefing-market-issues"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- SECTION 03: 언론사 뉴스 & 브리핑 영상 -->
+          <section class="dossier-section" aria-label="언론사 뉴스 및 영상">
+            <div class="dossier-sec-head">
+              <span class="dossier-sec-num mono">03</span>
+              <div class="dossier-sec-titles">
+                <span class="dossier-sec-en mono" id="briefing-feed-label">PRESS INTELLIGENCE</span>
+                <h4 class="dossier-sec-ko">분야별 언론사 브리핑</h4>
+              </div>
+              <span class="dossier-sec-line" aria-hidden="true"></span>
+            </div>
+
+            <div class="briefing-news-head">
+              <div class="briefing-news-tabs" id="briefing-news-tabs" role="tablist">
+                <button type="button" class="bnews-tab active" data-news="hub" role="tab">Tactical Hub</button>
+                <button type="button" class="bnews-tab" data-news="ai" role="tab">AI · IT</button>
+                <button type="button" class="bnews-tab" data-news="work" role="tab">고용 · 취업 · 교육</button>
+                <button type="button" class="bnews-tab" data-news="finance" role="tab">금융</button>
+                <button type="button" class="bnews-tab" data-news="headline" role="tab">주요 뉴스</button>
+              </div>
+            </div>
+            <div class="briefing-news-list" id="briefing-news-list"></div>
+          </section>
         </div>
       </div>
+
+      <!-- 하단 고정 보고서 닫기 바 (맨 위로 + 닫기 버튼) -->
+      <footer class="dossier-footer">
+        <span class="dossier-footer-stamp mono">KSIS ORBITAL BRIEFING REPORT</span>
+        <div class="dossier-footer-actions">
+          <button type="button" class="dossier-top-btn" id="briefing-scroll-top" title="보고서 맨 위로 이동">↑ 맨 위로</button>
+          <button type="button" class="dossier-close-bottom-btn" id="briefing-modal-close-bottom">✕ 브리핑 보고서 닫기</button>
+        </div>
+      </footer>
     </div>
   </div>
 
@@ -505,7 +559,10 @@
           </div>
           <h3 class="reader-modal-title" id="reader-modal-title">콘텐츠 뷰어</h3>
         </div>
-        <button type="button" class="app-modal-close" id="reader-modal-close" aria-label="뷰어 창 닫기">✕</button>
+        <button type="button" class="dossier-close-x" id="reader-modal-close" aria-label="뷰어 창 닫기">
+          <span aria-hidden="true">✕</span>
+          <span class="dossier-close-label">닫기</span>
+        </button>
       </div>
 
       <div class="reader-modal-body" id="reader-modal-body"></div>
@@ -723,8 +780,8 @@
     </button>
   </div>
 
-  <script src="js/data.js?v=20261216l"></script>
-  <script src="js/orbital-bg.js?v=20261216l"></script>
-  <script src="js/main.js?v=20261216l"></script>
+  <script src="js/data.js?v=20261216m"></script>
+  <script src="js/orbital-bg.js?v=20261216m"></script>
+  <script src="js/main.js?v=20261216m"></script>
 </body>
 </html>

@@ -46,6 +46,10 @@
   const openSubscribeBtn = document.getElementById('open-subscribe-modal');
   const briefingModal = document.getElementById('briefing-modal');
   const briefingModalClose = document.getElementById('briefing-modal-close');
+  const briefingModalCloseBottom = document.getElementById('briefing-modal-close-bottom');
+  const briefingScrollBody = document.getElementById('briefing-scroll-body');
+  const briefingScrollTopBtn = document.getElementById('briefing-scroll-top');
+  const briefingDocId = document.getElementById('briefing-doc-id');
   const briefingUpdatedAt = document.getElementById('briefing-updated-at');
   const briefingModalTitle = document.getElementById('briefing-modal-title');
   const briefingSummary = document.getElementById('briefing-summary');
@@ -983,6 +987,11 @@
     if (briefingUpdatedAt) {
       briefingUpdatedAt.textContent = `${snap.label.toUpperCase()} · UPDATED ${snap.updatedAt}`;
     }
+    if (briefingDocId) {
+      const dateDigits = (snap.updatedAt || '').replace(/[^0-9]/g, '').slice(0, 8) || 'LIVE';
+      const slotCode = activeBriefingSlot === 'day' ? 'AM07' : 'PM18';
+      briefingDocId.textContent = `DOC KSIS-${dateDigits}-${slotCode}`;
+    }
     if (briefingModalTitle) briefingModalTitle.textContent = snap.title;
     if (briefingSummary) briefingSummary.textContent = snap.summary;
 
@@ -1147,7 +1156,7 @@
 
     if (briefingFeedLabel) {
       const vidTag = videos.length > 0 ? ` · 영상 ${videos.length}편` : '';
-      briefingFeedLabel.textContent = `INTELLIGENCE FEED · 기사 ${articles.length}건${vidTag}`;
+      briefingFeedLabel.textContent = `PRESS INTELLIGENCE · 기사 ${articles.length}건${vidTag}`;
     }
 
     if (briefingNewsTabs) {
@@ -1175,10 +1184,12 @@
             <div class="bfeed-article-stack">
               ${articles
                 .map((item, idx) => {
+                  const num = String(idx + 1).padStart(2, '0');
                   const snippet =
                     (Array.isArray(item.summaryPoints) && item.summaryPoints[0]) || item.summary || '';
                   return `
                     <button type="button" class="bnews-item" data-art-idx="${idx}">
+                      <span class="bnews-idx mono" aria-hidden="true">${num}</span>
                       <span class="bnews-copy">
                         <span class="bnews-title">${escapeHtml(item.title)}</span>
                         ${snippet ? `<span class="bnews-snippet">${escapeHtml(snippet)}</span>` : ''}
@@ -1400,6 +1411,7 @@
     }
     renderBriefingModal();
     briefingModal.hidden = false;
+    if (briefingScrollBody) briefingScrollBody.scrollTop = 0;
     document.body.style.overflow = 'hidden';
     if (briefingModalClose) briefingModalClose.focus();
   }
@@ -1448,6 +1460,14 @@
     briefingModalClose.addEventListener('click', closeBriefingModal);
     briefingModal.addEventListener('click', (e) => {
       if (e.target === briefingModal) closeBriefingModal();
+    });
+  }
+  if (briefingModalCloseBottom) {
+    briefingModalCloseBottom.addEventListener('click', closeBriefingModal);
+  }
+  if (briefingScrollTopBtn && briefingScrollBody) {
+    briefingScrollTopBtn.addEventListener('click', () => {
+      briefingScrollBody.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
   if (readerModal && readerModalClose) {

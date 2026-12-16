@@ -156,11 +156,23 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl) {
     ['headline', '주요 뉴스']
   ];
 
+  const issueHtml = (snap.marketIssues || [])
+    .map((it) => {
+      const summary = (it.summaryPoints && it.summaryPoints[0]) || it.summary || '';
+      return `<div style="padding:10px 12px;margin:6px 0;background:#0b1222;border:1px solid #1e3a5f;border-radius:10px;">
+        <div style="font-size:11px;color:#38bdf8;font-weight:bold;">${it.asset || '시장 브리핑'} · ${it.source}</div>
+        <div style="margin-top:3px;"><a href="${it.url}" style="color:#f8fafc;font-weight:bold;text-decoration:none;font-size:13px;">${it.title}</a></div>
+        ${summary ? `<div style="margin-top:4px;color:#94a3b8;font-size:12px;line-height:1.5;">${summary}</div>` : ''}
+      </div>`;
+    })
+    .join('');
+
   const newsHtml = sectionLabels
     .map(([key, label]) => {
-      const list = (snap.news && snap.news[key]) || [];
-      if (list.length === 0) return '';
-      const li = list
+      const raw = (snap.news && snap.news[key]) || [];
+      const articles = raw.filter((x) => x.type !== 'video').slice(0, 6);
+      if (articles.length === 0) return '';
+      const li = articles
         .map((n) => `<li style="margin:6px 0;"><a href="${n.url}" style="color:#7dd3fc;text-decoration:none;">${n.title}</a> <span style="color:#64748b;font-size:12px;">(${n.source})</span></li>`)
         .join('');
       return `<h3 style="color:#38bdf8;font-size:14px;margin:18px 0 6px;">▸ ${label}</h3><ul style="padding-left:18px;margin:0;color:#cbd5e1;font-size:13px;line-height:1.6;">${li}</ul>`;
@@ -169,7 +181,7 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl) {
 
   const weatherHtml = w
     ? `<div style="background:#0f172a;border:1px solid #1e3a5f;border-radius:12px;padding:14px 16px;margin:14px 0;">
-         <div style="color:#7dd3fc;font-size:12px;font-weight:bold;">선택 지역 날씨 · 대한민국 ${w.name}</div>
+         <div style="color:#7dd3fc;font-size:12px;font-weight:bold;">01 // 기상 현황 · 대한민국 ${w.name}</div>
          <div style="color:#ffffff;font-size:20px;font-weight:bold;margin-top:4px;">${w.icon} ${w.temp}°C · ${w.condition}</div>
          <div style="color:#94a3b8;font-size:12px;margin-top:4px;">최저 ${w.min}° / 최고 ${w.max}° · 강수확률 ${w.rain}% · 습도 ${w.humidity}%</div>
        </div>`
@@ -181,14 +193,16 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl) {
 
   return `
     <div style="max-width:620px;margin:0 auto;background:#050912;color:#f1f5f9;font-family:'Malgun Gothic',sans-serif;padding:24px;border-radius:16px;border:1px solid #1e293b;">
-      <div style="font-size:11px;color:#38bdf8;letter-spacing:2px;">KSIS · KOREA STRATEGIC INTELLIGENCE SATELLITE</div>
+      <div style="font-size:11px;color:#38bdf8;letter-spacing:2px;">KSIS · ORBITAL SITUATION ROOM BRIEFING</div>
       <h2 style="margin:6px 0 4px;color:#ffffff;">${snap.title}</h2>
-      <p style="margin:0 0 12px;color:#94a3b8;font-size:13px;">${name}님, 안녕하세요! ${snap.updatedAt} 기준 브리핑입니다.</p>
+      <p style="margin:0 0 12px;color:#94a3b8;font-size:13px;">${name}님, 안녕하세요! ${snap.updatedAt} 기준 브리핑 보고서입니다.</p>
       ${weatherHtml}
-      <h3 style="color:#38bdf8;font-size:14px;margin:18px 0 8px;">▸ 주요 금융 · 시장 지표 (전일 대비)</h3>
+      <h3 style="color:#38bdf8;font-size:14px;margin:18px 0 8px;">02 // 금융 지표 · 전일 대비</h3>
       <table style="width:100%;border-collapse:collapse;background:#0b1222;border-radius:10px;overflow:hidden;font-size:13px;">
         ${marketRows}
       </table>
+      ${issueHtml ? `<h3 style="color:#38bdf8;font-size:14px;margin:18px 0 8px;">▸ 증시 · 환율 · 국제 금 · S&P500 브리핑</h3>${issueHtml}` : ''}
+      <h3 style="color:#38bdf8;font-size:14px;margin:20px 0 4px;">03 // 분야별 언론사 브리핑</h3>
       ${newsHtml}
       <div style="margin-top:24px;padding-top:14px;border-top:1px solid #1e293b;text-align:center;font-size:12px;color:#64748b;">
         <a href="${SITE_HOME_URL}" style="display:inline-block;padding:10px 18px;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;margin-bottom:10px;">KSIS 관제실 바로 열기</a><br/>
