@@ -22,11 +22,19 @@ const BRIEFING_JSON_URL = 'https://sis-sys01.github.io/data/briefing.json';
 const SITE_HOME_URL = 'https://sis-sys01.github.io/';
 const SHEET_NAME = 'Subscribers';
 
-// ★ 자동 구독 해지 기준 설정 (숫자만 바꾸면 언제든 조절 가능)
-// - 하루 2회(Day+Night) 기준 14회 = 약 7일 연속 미열람 시 자동 해지
-// - 하루 1회 구독자 기준 14회 = 약 14일 연속 미열람 시 자동 해지
-const MAX_UNOPENED_STREAK = 14;
-const WARN_BEFORE_UNSUB = 2; // 해지 2회 전부터 사전 알림 배너 표시
+// ★ 자동 구독 해지 기준 설정: 구독자 유형에 맞춰 정확히 '2주(14일)' 연속 미열람 시 자동 해지
+// - Day+Night(하루 2회) 구독자: 28회 연속 미열람 = 14일 (해지 4회 전 = 2일 전부터 사전 안내)
+// - Day만 / Night만(하루 1회) 구독자: 14회 연속 미열람 = 14일 (해지 2회 전 = 2일 전부터 사전 안내)
+const AUTO_UNSUB_DAYS = 14;
+const WARN_BEFORE_DAYS = 2;
+
+function getUnsubLimits(schedule) {
+  const perDay = schedule === 'both' ? 2 : 1;
+  return {
+    maxStreak: AUTO_UNSUB_DAYS * perDay,
+    warnBefore: WARN_BEFORE_DAYS * perDay
+  };
+}
 
 const SHEET_HEADERS = [
   '등록일시',
@@ -324,16 +332,17 @@ function sendBriefingEmails(slot) {
     if (schedule !== 'both' && schedule !== slot) continue;
 
     const currentStreak = Number(streakRaw || 0);
+    const limits = getUnsubLimits(schedule);
 
-    // ★ 연속 미열람이 MAX_UNOPENED_STREAK 이상이면 자동 구독 해지(AUTO_UNSUB) + 마지막 안내 발송
-    if (currentStreak >= MAX_UNOPENED_STREAK) {
+    // ★ 연속 미열람이 2주(14일) 기준(하루 2회=28회 / 하루 1회=14회) 이상이면 자동 구독 해지(AUTO_UNSUB)
+    if (currentStreak >= limits.maxStreak) {
       sheet.getRange(rowIdx, 7).setValue('AUTO_UNSUB');
       sheet.getRange(rowIdx, 8).setValue(nowStr);
       try {
         MailApp.sendEmail({
           to: email,
-          subject: `[KSIS 브리핑] ${name}님, 장기간 미확인으로 정기 메일 발송이 자동 중단되었습니다`,
-          htmlBody: buildAutoUnsubHtml(name, email, webAppUrl),
+          subject: `[KSIS 브리핑] ${name}님, 2주간 미확인으로 정기 메일 발송이 자동 중단되었습니다`,
+          htmlBody: buildAutoUnsubHtml(name, email, webAppUrl, limits.maxStreak),
           name: 'KSIS Strategic Briefing'
         });
       } catch (err) {
@@ -344,8 +353,8 @@ function sendBriefingEmails(slot) {
 
     // 발송 시 연속미열람 +1 증가 (상대방이 메일을 열거나 링크를 클릭하면 즉시 0으로 리셋됨!)
     const nextStreak = currentStreak + 1;
-    const remainingBeforeAutoUnsub = MAX_UNOPENED_STREAK - currentStreak;
-    const showWarningBanner = remainingBeforeAutoUnsub <= WARN_BEFORE_UNSUB;
+    const remainingBeforeAutoUnsub = limits.maxStreak - currentStreak;
+    const showWarningBanner = remainingBeforeAutoUnsub <= limits.warnBefore;
 
     const weather = (snap.weather || []).find((w) => w.id === regionId) || (snap.weather && snap.weather[0]);
     const subjectPrefix = slot === 'day' ? '☀ [KSIS Day 07:30]' : '🌙 [KSIS Night 18:00]';
@@ -373,14 +382,14 @@ function wrapTrackedLink(webAppUrl, email, targetUrl) {
   return `${webAppUrl}?click=${encodeURIComponent(email)}&to=${encodeURIComponent(targetUrl)}`;
 }
 
-function buildAutoUnsubHtml(name, email, webAppUrl) {
+function buildAutoUnsubHtml(name, email, webAppUrl, maxStreak) {
   const resubUrl = webAppUrl ? `${webAppUrl}?resubscribe=${encodeURIComponent(email)}` : SITE_HOME_URL;
   return `
     <div style="max-width:560px;margin:0 auto;background:#050912;color:#f1f5f9;font-family:'Malgun Gothic',sans-serif;padding:28px 24px;border-radius:16px;border:1px solid #1e293b;">
       <div style="font-size:11px;color:#38bdf8;letter-spacing:2px;">KSIS · ORBITAL BRIEFING</div>
       <h2 style="margin:8px 0 10px;color:#ffffff;font-size:19px;">정기 브리핑 발송이 자동 중단되었습니다</h2>
       <p style="margin:0 0 14px;color:#cbd5e1;font-size:14px;line-height:1.65;">
-        ${name}님, 안녕하세요. 최근 <strong>${MAX_UNOPENED_STREAK}회 연속</strong>으로 KSIS 브리핑 메일 열람이 확인되지 않아,
+        ${name}님, 안녕하세요. 최근 <strong>약 2주(${maxStreak}회 연속)</strong> 동안 KSIS 브리핑 메일 열람이 확인되지 않아,
         불필요한 메일이 쌓이지 않도록 정기 발송을 자동으로 중단했습니다.
       </p>
       <p style="margin:0 0 20px;color:#94a3b8;font-size:13px;line-height:1.6;">
