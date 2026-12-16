@@ -308,7 +308,8 @@ const GOSITE_CATEGORIES = [
         koName: '중소벤처기업진흥공단',
         url: 'https://www.kosmes.or.kr',
         domain: 'kosmes.or.kr',
-        iconHost: 'www.kosmes.or.kr',
+        customSvg:
+          '<svg viewBox="0 0 36 36" fill="none" width="34" height="34"><rect width="36" height="36" rx="8" fill="#004c97"/><path d="M8 22.5 16.5 11h4.2L14 20.2h5.2L25.5 11H29l-7.2 11.5h-4.4l2.4-3.7H12.2l-1.5 3.7H8Z" fill="#38bdf8"/><path d="M9 26.5h18" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/><circle cx="27" cy="11.5" r="2.3" fill="#ffffff"/></svg>',
         desc: '중소·벤처기업 정책자금 융자, 창업·수출 지원, 기업 연수 및 내일채움공제 공식 공공 포털',
         accent: '#0284c7',
         monogram: 'KM'
@@ -328,7 +329,8 @@ const GOSITE_CATEGORIES = [
         koName: '한국거래소 공식',
         url: 'https://data.krx.co.kr',
         domain: 'data.krx.co.kr',
-        iconHost: 'data.krx.co.kr',
+        customSvg:
+          '<svg viewBox="0 0 36 36" fill="none" width="34" height="34"><rect width="36" height="36" rx="8" fill="#0b3b75"/><rect x="8" y="20" width="4" height="8" rx="1" fill="#38bdf8"/><rect x="14.5" y="15" width="4" height="13" rx="1" fill="#60a5fa"/><rect x="21" y="10" width="4" height="18" rx="1" fill="#f59e0b"/><path d="M8.5 15.5 15 11.5 20.5 13 27.5 8" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
         desc: '한국거래소 공식 포털 — 코스피·코스닥 지수, 종목 시세, 외국인·기관 수급 및 공매도 원천 데이터',
         accent: '#0284c7',
         monogram: 'KRX'
@@ -338,7 +340,8 @@ const GOSITE_CATEGORIES = [
         koName: '금융감독원 공식',
         url: 'https://dart.fss.or.kr',
         domain: 'dart.fss.or.kr',
-        iconHost: 'dart.fss.or.kr',
+        customSvg:
+          '<svg viewBox="0 0 36 36" fill="none" width="34" height="34"><rect width="36" height="36" rx="8" fill="#1d4ed8"/><rect x="10" y="8" width="16" height="20" rx="2.5" stroke="#ffffff" stroke-width="2"/><path d="M14 14h8M14 18.5h8M14 23h5" stroke="#bae6fd" stroke-width="1.9" stroke-linecap="round"/><circle cx="24.5" cy="23.5" r="4" fill="#38bdf8"/><path d="m22.8 23.5 1.2 1.2 2.4-2.4" stroke="#0b1528" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
         desc: '금융감독원 공식 공시 시스템 — 상장사 사업보고서, 분기 실적, 재무제표 및 주요 공시 원문 조회',
         accent: '#2563eb',
         monogram: 'DT'
@@ -358,7 +361,8 @@ const GOSITE_CATEGORIES = [
         koName: '국내·해외 시세',
         url: 'https://finance.naver.com',
         domain: 'finance.naver.com',
-        iconHost: 'finance.naver.com',
+        customSvg:
+          '<svg viewBox="0 0 36 36" fill="none" width="34" height="34"><rect width="36" height="36" rx="8" fill="#03c75a"/><path d="M10.5 25V11h4.2l6.6 9.3V11h4.2v14h-4.2l-6.6-9.3V25h-4.2Z" fill="#ffffff"/><path d="M23.5 9.5 27.5 6m0 0h-3m3 0v3" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
         desc: '국내·미국 실시간 주가, 업종별 시황, 종목 뉴스, 컨센서스 및 재무 차트를 가장 빠르게 확인',
         accent: '#03c75a',
         monogram: 'NF'
@@ -447,7 +451,8 @@ const GOSITE_CATEGORIES = [
         koName: '웨이브',
         url: 'https://www.wavve.com',
         domain: 'wavve.com',
-        iconHost: 'www.wavve.com',
+        customSvg:
+          '<svg viewBox="0 0 36 36" fill="none" width="34" height="34"><rect width="36" height="36" rx="8" fill="#1351f9"/><path d="M7 13.5 11.4 24h2.8l3.8-8.2L21.8 24h2.8L29 13.5h-3.4l-2.5 6.4-3.3-6.4h-3.6l-3.3 6.4-2.5-6.4H7Z" fill="#ffffff"/><path d="M9.5 27.2c3-1.4 5.5-1.4 8.5 0s5.5 1.4 8.5 0" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round"/></svg>',
         playUrl: 'https://play.google.com/store/apps/details?id=kr.co.captv.pooqV2',
         desc: 'KBS·MBC·SBS 지상파 실시간 TV·다시보기와 국내 오리지널·해외 시리즈가 풍부한 국내 OTT',
         accent: '#1351f9',
