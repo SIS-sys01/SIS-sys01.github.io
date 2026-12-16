@@ -291,6 +291,27 @@ const GOSITE_CATEGORIES = [
         desc: '공채 달력, 원픽 맞춤 추천, 합격 자소서와 기업 분석 자료가 풍부한 국내 취업 플랫폼',
         accent: '#1d4ed8',
         monogram: 'JK'
+      },
+      {
+        name: '인크루트',
+        koName: 'Incruit 채용',
+        url: 'https://www.incruit.com',
+        domain: 'incruit.com',
+        iconHost: 'www.incruit.com',
+        playUrl: 'https://play.google.com/store/apps/details?id=incruit.app',
+        desc: '대기업·공기업 공채 속보, 이력서·자소서 무료 도구 및 직무 적성검사 정보에 강한 취업 포털',
+        accent: '#f97316',
+        monogram: 'IC'
+      },
+      {
+        name: 'KOSME',
+        koName: '중소벤처기업진흥공단',
+        url: 'https://www.kosmes.or.kr',
+        domain: 'kosmes.or.kr',
+        iconHost: 'www.kosmes.or.kr',
+        desc: '중소·벤처기업 정책자금 융자, 창업·수출 지원, 기업 연수 및 내일채움공제 공식 공공 포털',
+        accent: '#0284c7',
+        monogram: 'KM'
       }
     ]
   },
@@ -419,6 +440,18 @@ const GOSITE_CATEGORIES = [
         desc: 'tvN·JTBC 등 국내 인기 드라마·예능 다시보기와 KBO 프로야구 생중계에 특화된 국내 OTT',
         accent: '#ff153c',
         monogram: 'TV',
+        meta: { country: '한국', signup: 'SNS 간편', price: '유료 구독' }
+      },
+      {
+        name: 'Wavve',
+        koName: '웨이브',
+        url: 'https://www.wavve.com',
+        domain: 'wavve.com',
+        iconHost: 'www.wavve.com',
+        playUrl: 'https://play.google.com/store/apps/details?id=kr.co.captv.pooqV2',
+        desc: 'KBS·MBC·SBS 지상파 실시간 TV·다시보기와 국내 오리지널·해외 시리즈가 풍부한 국내 OTT',
+        accent: '#1351f9',
+        monogram: 'WV',
         meta: { country: '한국', signup: 'SNS 간편', price: '유료 구독' }
       }
     ]
