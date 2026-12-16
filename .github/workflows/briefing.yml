@@ -1,0 +1,61 @@
+name: KSIS Daily Briefing Updater (07:00 & 18:00 KST)
+
+on:
+  schedule:
+    # UTC 22:00 = 매일 오전 07:00 KST (Day Briefing)
+    - cron: '0 22 * * *'
+    # UTC 09:00 = 매일 저녁 18:00 KST (Night Briefing)
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: '갱신할 브리핑 시간대 (auto / day / night)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - day
+          - night
+
+permissions:
+  contents: write
+
+jobs:
+  update-briefing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Determine briefing slot and fetch live data
+        run: |
+          SLOT="${{ github.event.inputs.slot }}"
+          if [ -z "$SLOT" ]; then
+            if [ "${{ github.event.schedule }}" = "0 22 * * *" ]; then
+              SLOT="day"
+            elif [ "${{ github.event.schedule }}" = "0 9 * * *" ]; then
+              SLOT="night"
+            else
+              SLOT="auto"
+            fi
+          fi
+          echo "Running KSIS briefing collector for slot: $SLOT"
+          python scripts/update_briefing.py --slot "$SLOT"
+
+      - name: Commit and push updated briefing.json
+        run: |
+          git config user.name "KSIS Briefing Bot"
+          git config user.email "SIS-sys01@users.noreply.github.com"
+          git add data/briefing.json
+          if git diff --cached --quiet; then
+            echo "No briefing changes to commit."
+          else
+            git commit -m "Auto-update KSIS briefing ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST'))"
+            git push
+          fi

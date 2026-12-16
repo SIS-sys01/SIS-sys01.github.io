@@ -35,7 +35,36 @@
 
   const SITE_CANONICAL_URL = 'https://sis-sys01.github.io/';
   const SHARE_TITLE = 'KSIS · Korea Strategic Intelligence Satellite';
-  const SHARE_TEXT = '대한민국 전략 위성(KSIS) 개인 디지털 관제 허브 — Made by SIS & Go to Site';
+  const SHARE_TEXT = '대한민국 전략 위성(KSIS) 개인 디지털 관제 허브 — Tactical Hub & Made by SIS';
+
+  /* Day/Night 브리핑 요소 */
+  const heroTicker = document.getElementById('hero-ticker');
+  const openDayBriefBtn = document.getElementById('open-day-briefing');
+  const openNightBriefBtn = document.getElementById('open-night-briefing');
+  const briefingModal = document.getElementById('briefing-modal');
+  const briefingModalClose = document.getElementById('briefing-modal-close');
+  const briefingUpdatedAt = document.getElementById('briefing-updated-at');
+  const briefingModalTitle = document.getElementById('briefing-modal-title');
+  const briefingSummary = document.getElementById('briefing-summary');
+  const slotBtnDay = document.getElementById('slot-btn-day');
+  const slotBtnNight = document.getElementById('slot-btn-night');
+  const briefingRegionSelect = document.getElementById('briefing-region-select');
+  const briefingWeatherBox = document.getElementById('briefing-weather-box');
+  const briefingMarketGrid = document.getElementById('briefing-market-grid');
+  const briefingNewsTabs = document.getElementById('briefing-news-tabs');
+  const briefingNewsList = document.getElementById('briefing-news-list');
+  const subForm = document.getElementById('briefing-subscribe-form');
+  const subRegionSelect = document.getElementById('sub-region');
+  const subSubmitBtn = document.getElementById('sub-submit-btn');
+  const subToast = document.getElementById('sub-toast');
+
+  let briefingData = null;
+  let activeBriefingSlot = 'day';
+  let activeNewsTab = 'headline';
+  let selectedRegionId = 'seoul';
+  try {
+    selectedRegionId = window.localStorage.getItem('ksis_region') || 'seoul';
+  } catch {}
 
   let madeExpanded = false;
   let activeCategory = 'all';
@@ -770,20 +799,21 @@
         setFabOpen(false);
         closeAppModal();
         closeShareModal();
+        closeBriefingModal();
         if (document.activeElement === searchInput && searchInput) {
           searchInput.blur();
         }
         return;
       }
 
-      // 키보드 '/' 단축키: Go to Site 검색창으로 즉시 이동 & 포커스
+      // 키보드 '/' 단축키: Tactical Hub 검색창으로 즉시 이동 & 포커스
       if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const tag = (document.activeElement && document.activeElement.tagName) || '';
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
         if (searchInput) {
           e.preventDefault();
-          const gositeSec = document.getElementById('gosite');
-          if (gositeSec) gositeSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const hubSec = document.getElementById('hub');
+          if (hubSec) hubSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
           window.setTimeout(() => {
             searchInput.focus();
             searchInput.select();
@@ -793,7 +823,7 @@
     });
   }
 
-  const sections = ['about', 'made', 'gosite']
+  const sections = ['about', 'hub', 'made']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
@@ -817,6 +847,329 @@
     sections.forEach((sec) => navObs.observe(sec));
   }
 
+  /* ======================================================================
+     9. Day (07:00) / Night (18:00) 브리핑 전광판 + 상세 팝업 + 메일 구독
+     ====================================================================== */
+  function formatNumber(num, decimals) {
+    if (num === null || num === undefined || Number.isNaN(Number(num))) return '--';
+    return Number(num).toLocaleString('ko-KR', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
+
+  function formatMarketPrice(m) {
+    if (m.price === null || m.price === undefined) return '--';
+    const val = formatNumber(m.price, m.decimals || 2);
+    if (m.unit === '$') return `$${val}`;
+    if (m.unit) return `${val}${m.unit}`;
+    return val;
+  }
+
+  function formatMarketChange(m) {
+    const arrow = m.direction === 'up' ? '▲' : m.direction === 'down' ? '▼' : '-';
+    const sign = m.pct > 0 ? '+' : '';
+    return `${arrow} ${sign}${Number(m.pct || 0).toFixed(2)}%`;
+  }
+
+  function getActiveSnapshot() {
+    if (!briefingData) return null;
+    return briefingData[activeBriefingSlot] || briefingData[briefingData.latestSlot] || briefingData.day || briefingData.night;
+  }
+
+  function getSelectedWeather(snap) {
+    if (!snap || !Array.isArray(snap.weather) || snap.weather.length === 0) return null;
+    return snap.weather.find((w) => w.id === selectedRegionId) || snap.weather[0];
+  }
+
+  function renderHeroTicker() {
+    if (!heroTicker || !briefingData) return;
+    const latest = briefingData[briefingData.latestSlot] || briefingData.day || briefingData.night;
+    if (!latest) return;
+
+    const w = getSelectedWeather(latest);
+    const weatherChip = w
+      ? `<span class="ticker-chip">
+           <span aria-hidden="true">${escapeHtml(w.icon)}</span>
+           <span class="ticker-name">${escapeHtml(w.name)}</span>
+           <span class="ticker-val">${w.temp !== null ? `${w.temp}°` : '--'}</span>
+           <span class="ticker-name">${escapeHtml(w.condition)}</span>
+         </span>`
+      : '';
+
+    const marketChips = (latest.markets || [])
+      .filter((m) => m.ticker)
+      .map((m) => {
+        const cls = m.direction === 'up' ? 'chg-up' : m.direction === 'down' ? 'chg-down' : 'chg-flat';
+        return `<span class="ticker-sep" aria-hidden="true"></span>
+                <span class="ticker-chip">
+                  <span class="ticker-name">${escapeHtml(m.name)}</span>
+                  <span class="ticker-val">${escapeHtml(formatMarketPrice(m))}</span>
+                  <span class="ticker-chg ${cls}">${escapeHtml(formatMarketChange(m))}</span>
+                </span>`;
+      })
+      .join('');
+
+    heroTicker.innerHTML = weatherChip + marketChips;
+  }
+
+  function populateRegionSelects(weatherList) {
+    if (!Array.isArray(weatherList) || weatherList.length === 0) return;
+    const optsHtml = weatherList
+      .map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)}</option>`)
+      .join('');
+
+    if (briefingRegionSelect && briefingRegionSelect.options.length === 0) {
+      briefingRegionSelect.innerHTML = optsHtml;
+      briefingRegionSelect.value = selectedRegionId;
+    }
+    if (subRegionSelect && subRegionSelect.options.length === 0) {
+      subRegionSelect.innerHTML = optsHtml;
+      subRegionSelect.value = selectedRegionId;
+    }
+  }
+
+  function renderBriefingModal() {
+    const snap = getActiveSnapshot();
+    if (!snap) return;
+
+    populateRegionSelects(snap.weather);
+
+    if (briefingUpdatedAt) {
+      briefingUpdatedAt.textContent = `${snap.label.toUpperCase()} · UPDATED ${snap.updatedAt}`;
+    }
+    if (briefingModalTitle) briefingModalTitle.textContent = snap.title;
+    if (briefingSummary) briefingSummary.textContent = snap.summary;
+
+    if (slotBtnDay) {
+      slotBtnDay.classList.toggle('active', activeBriefingSlot === 'day');
+      slotBtnDay.setAttribute('aria-selected', String(activeBriefingSlot === 'day'));
+    }
+    if (slotBtnNight) {
+      slotBtnNight.classList.toggle('active', activeBriefingSlot === 'night');
+      slotBtnNight.setAttribute('aria-selected', String(activeBriefingSlot === 'night'));
+    }
+
+    // 1. 선택 지역 날씨 렌더링
+    const w = getSelectedWeather(snap);
+    if (briefingWeatherBox && w) {
+      const tmrw = w.tomorrow || {};
+      briefingWeatherBox.innerHTML = `
+        <div class="weather-main">
+          <span class="weather-emoji" aria-hidden="true">${escapeHtml(w.icon)}</span>
+          <div>
+            <div class="weather-region-title">대한민국 · ${escapeHtml(w.name)} (${escapeHtml(snap.dateLabel || '')})</div>
+            <div class="weather-temp-big">${w.temp !== null ? `${w.temp}°C` : '--'} <span style="font-size:0.95rem;font-weight:600;color:#bae6fd;">${escapeHtml(w.condition)}</span></div>
+          </div>
+        </div>
+        <div class="weather-stats">
+          <span class="weather-pill">최저 ${w.min ?? '--'}° / 최고 ${w.max ?? '--'}°</span>
+          <span class="weather-pill">강수확률 ${w.rain ?? 0}%</span>
+          <span class="weather-pill">습도 ${w.humidity ?? '--'}%</span>
+          ${tmrw.condition ? `<span class="weather-pill">내일 ${escapeHtml(tmrw.icon || '')} ${escapeHtml(tmrw.condition)} (${tmrw.min ?? '--'}°~${tmrw.max ?? '--'}°)</span>` : ''}
+        </div>
+      `;
+    }
+
+    // 2. 6대 금융·원자재 지표 카드 렌더링
+    if (briefingMarketGrid) {
+      briefingMarketGrid.innerHTML = (snap.markets || [])
+        .map((m) => {
+          const cardCls = m.direction === 'up' ? 'is-up' : m.direction === 'down' ? 'is-down' : '';
+          const diffSign = m.diff > 0 ? '+' : '';
+          const diffVal = formatNumber(m.diff, m.decimals || 2);
+          return `
+            <div class="market-card ${cardCls}">
+              <div class="market-top">
+                <span class="market-name">${escapeHtml(m.name)}</span>
+                <span class="ticker-chg ${m.direction === 'up' ? 'chg-up' : m.direction === 'down' ? 'chg-down' : 'chg-flat'}">${escapeHtml(formatMarketChange(m))}</span>
+              </div>
+              <div class="market-price">${escapeHtml(formatMarketPrice(m))}</div>
+              <div class="market-diff ${m.direction}">전일 대비 ${diffSign}${escapeHtml(diffVal)}</div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // 3. 뉴스 탭 렌더링
+    renderBriefingNews(snap);
+  }
+
+  function renderBriefingNews(snap) {
+    if (!briefingNewsList || !snap) return;
+    const list = (snap.news && snap.news[activeNewsTab]) || [];
+
+    if (briefingNewsTabs) {
+      briefingNewsTabs.querySelectorAll('.bnews-tab').forEach((btn) => {
+        const isAct = btn.dataset.news === activeNewsTab;
+        btn.classList.toggle('active', isAct);
+        btn.setAttribute('aria-selected', String(isAct));
+      });
+    }
+
+    if (list.length === 0) {
+      briefingNewsList.innerHTML = `<div class="empty-state">수집된 최신 뉴스가 없습니다. 다음 브리핑 주기에 자동 갱신됩니다.</div>`;
+      return;
+    }
+
+    briefingNewsList.innerHTML = list
+      .map(
+        (item) => `
+        <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="bnews-item">
+          <span class="bnews-title">${escapeHtml(item.title)}</span>
+          <span class="bnews-meta mono">
+            <span class="bnews-source">${escapeHtml(item.source)}</span>
+            <span>${escapeHtml(item.time)}</span>
+          </span>
+        </a>
+      `
+      )
+      .join('');
+  }
+
+  function openBriefingModal(slot) {
+    if (!briefingModal) return;
+    if (slot === 'day' || slot === 'night') {
+      activeBriefingSlot = slot;
+    } else if (briefingData && briefingData.latestSlot) {
+      activeBriefingSlot = briefingData.latestSlot;
+    }
+    renderBriefingModal();
+    briefingModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (briefingModalClose) briefingModalClose.focus();
+  }
+
+  function closeBriefingModal() {
+    if (!briefingModal || briefingModal.hidden) return;
+    briefingModal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  if (openDayBriefBtn) openDayBriefBtn.addEventListener('click', () => openBriefingModal('day'));
+  if (openNightBriefBtn) openNightBriefBtn.addEventListener('click', () => openBriefingModal('night'));
+  if (heroTicker) {
+    heroTicker.addEventListener('click', () => openBriefingModal());
+    heroTicker.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openBriefingModal();
+      }
+    });
+  }
+  if (briefingModal && briefingModalClose) {
+    briefingModalClose.addEventListener('click', closeBriefingModal);
+    briefingModal.addEventListener('click', (e) => {
+      if (e.target === briefingModal) closeBriefingModal();
+    });
+  }
+  if (slotBtnDay) {
+    slotBtnDay.addEventListener('click', () => {
+      activeBriefingSlot = 'day';
+      renderBriefingModal();
+    });
+  }
+  if (slotBtnNight) {
+    slotBtnNight.addEventListener('click', () => {
+      activeBriefingSlot = 'night';
+      renderBriefingModal();
+    });
+  }
+  if (briefingRegionSelect) {
+    briefingRegionSelect.addEventListener('change', (e) => {
+      selectedRegionId = e.target.value || 'seoul';
+      try {
+        window.localStorage.setItem('ksis_region', selectedRegionId);
+      } catch {}
+      if (subRegionSelect) subRegionSelect.value = selectedRegionId;
+      renderHeroTicker();
+      renderBriefingModal();
+    });
+  }
+  if (briefingNewsTabs) {
+    briefingNewsTabs.querySelectorAll('.bnews-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeNewsTab = btn.dataset.news || 'headline';
+        renderBriefingNews(getActiveSnapshot());
+      });
+    });
+  }
+
+  // 이메일 브리핑 구독 신청 처리 (Google Apps Script 웹 앱 연동)
+  if (subForm) {
+    subForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameVal = (document.getElementById('sub-name')?.value || '').trim();
+      const emailVal = (document.getElementById('sub-email')?.value || '').trim();
+      const regionVal = (subRegionSelect?.value || 'seoul').trim();
+      const regionName = subRegionSelect?.options[subRegionSelect.selectedIndex]?.text || '서울';
+      const scheduleVal = (document.getElementById('sub-schedule')?.value || 'both').trim();
+
+      if (!nameVal || !emailVal) return;
+
+      const endpoint = typeof BRIEFING_SUBSCRIBE_ENDPOINT === 'string' ? BRIEFING_SUBSCRIBE_ENDPOINT.trim() : '';
+      if (!endpoint) {
+        if (subToast) {
+          subToast.textContent = `안내: 아직 이메일 발송 서버(Google Apps Script) 주소가 연결되지 않았습니다. 설정 가이드에 따라 js/data.js의 BRIEFING_SUBSCRIBE_ENDPOINT에 주소를 넣으면 [${nameVal} / ${regionName}] 구독이 바로 활성화됩니다!`;
+          subToast.hidden = false;
+        }
+        return;
+      }
+
+      if (subSubmitBtn) {
+        subSubmitBtn.disabled = true;
+        subSubmitBtn.textContent = '구독 등록 중...';
+      }
+      try {
+        await fetch(endpoint, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            name: nameVal,
+            email: emailVal,
+            regionId: regionVal,
+            regionName: regionName,
+            schedule: scheduleVal
+          })
+        });
+        if (subToast) {
+          subToast.textContent = `✓ ${nameVal}님(${regionName})의 KSIS 브리핑 메일 구독이 등록되었습니다!`;
+          subToast.hidden = false;
+        }
+        subForm.reset();
+        if (subRegionSelect) subRegionSelect.value = selectedRegionId;
+      } catch {
+        if (subToast) {
+          subToast.textContent = '구독 요청 중 네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+          subToast.hidden = false;
+        }
+      } finally {
+        if (subSubmitBtn) {
+          subSubmitBtn.disabled = false;
+          subSubmitBtn.textContent = '정기 브리핑 구독 신청';
+        }
+      }
+    });
+  }
+
+  async function loadBriefingData() {
+    try {
+      const bucket = Math.floor(Date.now() / 600000); // 10분 단위 캐시 갱신
+      const resp = await fetch(`data/briefing.json?t=${bucket}`);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      briefingData = await resp.json();
+      activeBriefingSlot = briefingData.latestSlot || 'day';
+      renderHeroTicker();
+      populateRegionSelects((briefingData[activeBriefingSlot] || briefingData.day)?.weather || []);
+    } catch {
+      if (heroTicker) {
+        heroTicker.innerHTML = `<span class="ticker-loading mono">BRIEFING STANDBY · 07:00 / 18:00 KST</span>`;
+      }
+    }
+  }
+
   function escapeHtml(value) {
     return String(value)
       .replace(/&/g, '&amp;')
@@ -829,4 +1182,5 @@
   renderMadeBySis();
   renderFilterTabs();
   renderGoSites();
+  loadBriefingData();
 })();
