@@ -7,7 +7,8 @@
    - Tactical Hub: GOSITE_CATEGORIES 배열 순서대로 탭과 섹션이 표시됩니다.
    ========================================================================== */
 
-const BRIEFING_SUBSCRIBE_ENDPOINT = '';
+const BRIEFING_SUBSCRIBE_ENDPOINT =
+  'https://script.google.com/macros/s/AKfycbxI8xX03dU5rU12VkjxVIRLZ6qZzgGnDt8y66j0OEFYMZlRcGjZr04GmkFrBpBMeM3nBQ/exec';
 
 const MADE_BY_SIS = [
   {
