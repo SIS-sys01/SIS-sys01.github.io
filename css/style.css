@@ -2306,7 +2306,298 @@ svg.sub-app-icon {
 .dossier-sec-line {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, rgba(56, 189, 248, 0.36), rgba(56, 189, 248, 0.04));
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.55), rgba(56, 189, 248, 0.05));
+  transform-origin: left center;
+}
+
+/* ==========================================================================
+   최첨단 보고서 부팅 모션: 스캔 빔 · 레이저 와이어프레임 · 추세선 그래프 · 홀로그램 스캔
+   ========================================================================== */
+.dossier-scan-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -12%;
+  height: 96px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(56, 189, 248, 0.06) 55%,
+    rgba(125, 211, 252, 0.34) 96%,
+    rgba(224, 242, 254, 0.85) 100%
+  );
+  box-shadow: 0 4px 22px rgba(56, 189, 248, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 9;
+}
+
+.dossier-shell.is-booting .dossier-scan-beam {
+  animation: dossierBeamSweep 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes dossierBeamSweep {
+  0% {
+    top: -14%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 0.9;
+  }
+  100% {
+    top: 108%;
+    opacity: 0;
+  }
+}
+
+/* 와이어프레임 선 드로잉 호스트 (섹션·카드·표 테두리가 레이저 선으로 그려짐) */
+.wf-host {
+  position: relative;
+}
+
+.wf-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+  overflow: visible;
+}
+
+.wf-frame rect {
+  fill: none;
+  stroke: var(--wf-color, #38bdf8);
+  stroke-width: 1.15;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px var(--wf-color, #38bdf8));
+}
+
+.dossier-shell.is-booting .wf-frame rect,
+.wf-host.is-drawing .wf-frame rect {
+  animation: wireframeTrace 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) forwards;
+}
+
+@keyframes wireframeTrace {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 0.95;
+  }
+  65% {
+    stroke-dashoffset: 0;
+    opacity: 0.9;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+/* 섹션 헤더 구분선 좌->우 레이저 확장 */
+.dossier-shell.is-booting .dossier-sec-line {
+  animation: secLineDraw 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 120ms) both;
+}
+
+@keyframes secLineDraw {
+  from {
+    transform: scaleX(0);
+    opacity: 0.2;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+/* 암호 해독 중 빛나는 시안 텍스트 & 고속 타자 커서 */
+.is-decoding {
+  color: #bae6fd !important;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+}
+
+.is-typing-cursor::after {
+  content: '▌';
+  display: inline-block;
+  margin-left: 2px;
+  color: var(--cyan-bright);
+  animation: cursorBlink 0.45s steps(2, start) infinite;
+}
+
+@keyframes cursorBlink {
+  to {
+    opacity: 0;
+  }
+}
+
+/* 6대 금융 지표 카드 내부 실시간 8일 SVG 추세선 미니 그래프 */
+.market-spark-wrap {
+  margin-top: 0.36rem;
+  height: 30px;
+  width: 100%;
+  position: relative;
+}
+
+.market-spark-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.spark-grid-line {
+  stroke: rgba(148, 163, 184, 0.14);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 3;
+}
+
+.spark-line {
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+}
+
+.spark-line.is-up {
+  stroke: #fb7185;
+  filter: drop-shadow(0 0 5px rgba(244, 63, 94, 0.55));
+}
+
+.spark-line.is-down {
+  stroke: #60a5fa;
+  filter: drop-shadow(0 0 5px rgba(59, 130, 246, 0.55));
+}
+
+.spark-line.is-flat {
+  stroke: #38bdf8;
+  filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.5));
+}
+
+.spark-area {
+  opacity: 0.24;
+}
+
+.spark-dot {
+  opacity: 1;
+}
+
+.dossier-shell.is-booting .spark-line {
+  stroke-dashoffset: 100;
+  animation: sparkDraw 0.78s cubic-bezier(0.22, 1, 0.36, 1) var(--spark-delay, 180ms) forwards;
+}
+
+.dossier-shell.is-booting .spark-area {
+  opacity: 0;
+  animation: sparkAreaIn 0.45s ease calc(var(--spark-delay, 180ms) + 320ms) forwards;
+}
+
+.dossier-shell.is-booting .spark-dot {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkDotPop 0.32s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--spark-delay, 180ms) + 640ms) forwards;
+}
+
+@keyframes sparkDraw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sparkAreaIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.24;
+  }
+}
+
+@keyframes sparkDotPop {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 보고서 행·카드 순차 스캔 등장 */
+.dossier-row-fx {
+  opacity: 0;
+  animation: dossierRowIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 0ms) forwards;
+}
+
+@keyframes dossierRowIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-10px, 6px, 0);
+    filter: brightness(1.35);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: brightness(1);
+  }
+}
+
+/* 언론사 유튜브 썸네일 홀로그램 레이저 스캔 현상 효과 */
+.bvideo-thumb-box.is-holo-scan::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -15%;
+  height: 3px;
+  background: #7dd3fc;
+  box-shadow: 0 0 12px 3px rgba(56, 189, 248, 0.85);
+  pointer-events: none;
+  z-index: 3;
+  animation: holoThumbScan 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 80ms) forwards;
+}
+
+.bvideo-thumb-box.is-holo-scan .bvideo-thumb {
+  animation: holoThumbReveal 0.62s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 80ms) both;
+}
+
+@keyframes holoThumbScan {
+  0% {
+    top: 0%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    top: 105%;
+    opacity: 0;
+  }
+}
+
+@keyframes holoThumbReveal {
+  0% {
+    clip-path: inset(0 0 100% 0);
+    filter: saturate(0.2) contrast(1.4) brightness(1.25);
+  }
+  100% {
+    clip-path: inset(0 0 0% 0);
+    filter: saturate(1) contrast(1) brightness(1);
+  }
 }
 
 /* 하단 고정 닫기 바 */
@@ -3850,8 +4141,23 @@ svg.sub-app-icon {
     scroll-behavior: auto !important;
   }
 
-  .reveal {
+  .reveal,
+  .dossier-row-fx {
     opacity: 1;
     transform: none;
+  }
+
+  .wf-frame,
+  .dossier-scan-beam {
+    display: none !important;
+  }
+
+  .spark-line {
+    stroke-dashoffset: 0 !important;
+  }
+
+  .bvideo-thumb-box.is-holo-scan .bvideo-thumb {
+    clip-path: none !important;
+    filter: none !important;
   }
 }

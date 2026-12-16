@@ -335,12 +335,12 @@ def fetch_weather_all():
 
 def fetch_yahoo_quote(symbol: str):
     sym_enc = urllib.parse.quote(symbol, safe="")
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{sym_enc}?interval=1d&range=5d"
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{sym_enc}?interval=1d&range=15d"
     payload = json.loads(fetch_bytes(url, timeout=12).decode("utf-8"))
     res = payload["chart"]["result"][0]
     meta = res.get("meta", {})
     closes = [
-        c for c in res.get("indicators", {}).get("quote", [{}])[0].get("close", [])
+        float(c) for c in res.get("indicators", {}).get("quote", [{}])[0].get("close", [])
         if c is not None
     ]
     price = meta.get("regularMarketPrice")
@@ -358,7 +358,10 @@ def fetch_yahoo_quote(symbol: str):
     diff = float(price) - float(prev)
     pct = (diff / float(prev)) * 100.0
     direction = "up" if diff > 1e-6 else ("down" if diff < -1e-6 else "flat")
-    return float(price), diff, pct, direction
+    spark = closes[-8:]
+    if not spark or abs(spark[-1] - float(price)) > 1e-4:
+        spark = (spark + [float(price)])[-8:]
+    return float(price), diff, pct, direction, spark
 
 
 def fetch_markets():
@@ -367,7 +370,7 @@ def fetch_markets():
         try:
             q = fetch_yahoo_quote(item["symbol"])
             if q:
-                price, diff, pct, direction = q
+                price, diff, pct, direction, spark = q
                 markets.append({
                     "id": item["id"],
                     "name": item["name"],
@@ -379,6 +382,7 @@ def fetch_markets():
                     "unit": item["unit"],
                     "decimals": item["decimals"],
                     "ticker": item["ticker"],
+                    "spark": [round(v, item["decimals"]) for v in spark],
                 })
                 continue
         except Exception as exc:
@@ -395,6 +399,7 @@ def fetch_markets():
             "unit": item["unit"],
             "decimals": item["decimals"],
             "ticker": item["ticker"],
+            "spark": [],
         })
     return markets
 
@@ -405,7 +410,7 @@ def fetch_kr_stock_movers():
         try:
             q = fetch_yahoo_quote(st["symbol"])
             if q:
-                price, diff, pct, direction = q
+                price, diff, pct, direction, _ = q
                 rows.append({
                     "name": st["name"],
                     "market": st["market"],

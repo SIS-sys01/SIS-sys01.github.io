@@ -45,6 +45,7 @@
   const activeBriefSub = document.getElementById('active-briefing-sub');
   const openSubscribeBtn = document.getElementById('open-subscribe-modal');
   const briefingModal = document.getElementById('briefing-modal');
+  const dossierShell = document.getElementById('dossier-shell');
   const briefingModalClose = document.getElementById('briefing-modal-close');
   const briefingModalCloseBottom = document.getElementById('briefing-modal-close-bottom');
   const briefingScrollBody = document.getElementById('briefing-scroll-body');
@@ -981,10 +982,246 @@
     }
   }
 
-  function renderBriefingModal() {
+  /* ======================================================================
+     9-1. 최첨단 회의 보고서 모션 엔진 (암호 해독 · 고속 타자 · 8일 추세선 SVG)
+     - 모달을 닫거나 재렌더링할 때 모든 RAF/타이머를 즉시 해제해 메모리 누수 0% 유지
+     ====================================================================== */
+  const activeFxRafs = new Set();
+  const activeFxTimers = new Set();
+  const prefersReducedMotion =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function stopBriefingMotionFX() {
+    activeFxRafs.forEach((id) => window.cancelAnimationFrame(id));
+    activeFxRafs.clear();
+    activeFxTimers.forEach((id) => window.clearTimeout(id));
+    activeFxTimers.clear();
+    if (briefingModal) {
+      briefingModal.querySelectorAll('.is-decoding, .is-typing-cursor').forEach((el) => {
+        el.classList.remove('is-decoding', 'is-typing-cursor');
+      });
+    }
+  }
+
+  function scheduleFxTimeout(fn, ms) {
+    const id = window.setTimeout(() => {
+      activeFxTimers.delete(id);
+      fn();
+    }, ms);
+    activeFxTimers.add(id);
+    return id;
+  }
+
+  /* 암호 문자/숫자가 착착 맞춰지며 실제 데이터로 해독되는 모션 */
+  function scrambleDecode(el, finalText, opts = {}) {
+    if (!el) return;
+    const text = String(finalText ?? '');
+    if (prefersReducedMotion || !text) {
+      el.textContent = text;
+      return;
+    }
+    const duration = opts.duration || 540;
+    const delay = opts.delay || 0;
+    const mode = opts.mode || 'cipher';
+    const charset = mode === 'num' ? '0123456789' : '01X#%/<>_ABCDEFGHKMNPRSTVZ';
+    const keepRegex = mode === 'num' ? /[^0-9]/ : /[\s·/.,:%°()\-+▲▼]/;
+
+    scheduleFxTimeout(() => {
+      const startTime = performance.now();
+      el.classList.add('is-decoding');
+
+      function frame(now) {
+        const progress = Math.min(1, (now - startTime) / duration);
+        const lockedCount = Math.floor(progress * text.length);
+        let out = '';
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (i < lockedCount || keepRegex.test(ch)) {
+            out += ch;
+          } else {
+            out += charset[Math.floor(Math.random() * charset.length)];
+          }
+        }
+        el.textContent = out;
+
+        if (progress < 1) {
+          const rafId = window.requestAnimationFrame(frame);
+          activeFxRafs.add(rafId);
+        } else {
+          el.textContent = text;
+          el.classList.remove('is-decoding');
+        }
+      }
+
+      const rafId = window.requestAnimationFrame(frame);
+      activeFxRafs.add(rafId);
+    }, delay);
+  }
+
+  /* 통신 수신처럼 빠르게 타자 치듯 적히는 모션 */
+  function typewriterStream(el, finalText, opts = {}) {
+    if (!el) return;
+    const text = String(finalText ?? '');
+    if (prefersReducedMotion || !text) {
+      el.textContent = text;
+      return;
+    }
+    const duration = opts.duration || 580;
+    const delay = opts.delay || 0;
+    el.textContent = '';
+
+    scheduleFxTimeout(() => {
+      const startTime = performance.now();
+      el.classList.add('is-typing-cursor');
+
+      function frame(now) {
+        const progress = Math.min(1, (now - startTime) / duration);
+        const count = Math.max(1, Math.ceil(progress * text.length));
+        el.textContent = text.slice(0, count);
+
+        if (progress < 1) {
+          const rafId = window.requestAnimationFrame(frame);
+          activeFxRafs.add(rafId);
+        } else {
+          el.textContent = text;
+          el.classList.remove('is-typing-cursor');
+        }
+      }
+
+      const rafId = window.requestAnimationFrame(frame);
+      activeFxRafs.add(rafId);
+    }, delay);
+  }
+
+  /* 카드 테두리 레이저 선 드로잉 오버레이 SVG */
+  function wireframeSvgHtml(color) {
+    const styleAttr = color ? ` style="--wf-color: ${color};"` : '';
+    return `<svg class="wf-frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"${styleAttr}><rect x="0.6" y="0.6" width="98.8" height="98.8" rx="4" ry="4" pathLength="100" /></svg>`;
+  }
+
+  /* 6대 금융 지표 카드용 실제 8일 추세선 SVG 그래프 생성 */
+  function buildSparklineSvg(m, idx) {
+    let pts = Array.isArray(m.spark) ? m.spark.filter((v) => typeof v === 'number' && !Number.isNaN(v)) : [];
+    if (pts.length < 2) {
+      // 데이터가 없을 때 방향성 기반 미니 펄스 곡선 생성
+      const base = 50;
+      const slope = m.direction === 'up' ? 1 : m.direction === 'down' ? -1 : 0;
+      pts = [base - slope * 6, base - slope * 3, base - slope * 5, base + slope * 1, base - slope * 1, base + slope * 6];
+    }
+
+    const w = 140;
+    const h = 30;
+    const padX = 4;
+    const padY = 4;
+    const minV = Math.min(...pts);
+    const maxV = Math.max(...pts);
+    const span = maxV - minV || 1;
+
+    const coords = pts.map((v, i) => {
+      const x = padX + (i / (pts.length - 1)) * (w - padX * 2);
+      const y = padY + (1 - (v - minV) / span) * (h - padY * 2);
+      return [Number(x.toFixed(1)), Number(y.toFixed(1))];
+    });
+
+    const lineD = coords.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0]},${p[1]}`).join(' ');
+    const last = coords[coords.length - 1];
+    const first = coords[0];
+    const areaD = `${lineD} L${last[0]},${h} L${first[0]},${h} Z`;
+    const cls = m.direction === 'up' ? 'is-up' : m.direction === 'down' ? 'is-down' : 'is-flat';
+    const gradId = `sparkGrad_${escapeHtml(m.id || idx)}`;
+    const strokeHex = m.direction === 'up' ? '#fb7185' : m.direction === 'down' ? '#60a5fa' : '#38bdf8';
+
+    return `
+      <div class="market-spark-wrap" aria-hidden="true" style="--spark-delay: ${190 + idx * 55}ms;">
+        <svg class="market-spark-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${strokeHex}" stop-opacity="0.7" />
+              <stop offset="100%" stop-color="${strokeHex}" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <line class="spark-grid-line" x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" />
+          <path class="spark-area" d="${areaD}" fill="url(#${gradId})" />
+          <path class="spark-line ${cls}" d="${lineD}" pathLength="100" />
+          <circle class="spark-dot" cx="${last[0]}" cy="${last[1]}" r="2.7" fill="${strokeHex}" />
+        </svg>
+      </div>
+    `;
+  }
+
+  /* 보고서 열기 시 전체 최첨단 부팅 연출 트리거 */
+  function triggerDossierBootFX(snap) {
+    if (prefersReducedMotion || !dossierShell || !snap) return;
+
+    // 스캔 빔 + 와이어프레임 + 스파크라인 애니메이션 깔끔하게 재시작
+    dossierShell.classList.remove('is-booting');
+    void dossierShell.offsetWidth;
+    dossierShell.classList.add('is-booting');
+
+    // 상단 마스트헤드 암호 해독 + 요약문 고속 타자
+    if (briefingDocId) {
+      scrambleDecode(briefingDocId, briefingDocId.textContent, { duration: 480, delay: 20, mode: 'cipher' });
+    }
+    if (briefingUpdatedAt) {
+      scrambleDecode(briefingUpdatedAt, briefingUpdatedAt.textContent, { duration: 520, delay: 40, mode: 'cipher' });
+    }
+    if (briefingModalTitle) {
+      scrambleDecode(briefingModalTitle, snap.title, { duration: 480, delay: 60, mode: 'cipher' });
+    }
+    if (briefingSummary) {
+      typewriterStream(briefingSummary, snap.summary, { duration: 640, delay: 110 });
+    }
+
+    // 01 / 02 / 03 섹션 영문 암호 해독 + 한글 제목 고속 타자
+    dossierShell.querySelectorAll('[data-fx-cipher]').forEach((el, i) => {
+      const txt = el.dataset.finalText || el.textContent;
+      el.dataset.finalText = txt;
+      scrambleDecode(el, txt, { duration: 440, delay: 110 + i * 95, mode: 'cipher' });
+    });
+    dossierShell.querySelectorAll('[data-fx-type]').forEach((el, i) => {
+      const txt = el.dataset.finalText || el.textContent;
+      el.dataset.finalText = txt;
+      typewriterStream(el, txt, { duration: 420, delay: 150 + i * 95 });
+    });
+
+    // 날씨 기온 + 6대 금융 지표 수치 숫자 암호 해독
+    runWeatherDecodeFX(150);
+    runMarketDecodeFX(190);
+  }
+
+  function runWeatherDecodeFX(baseDelay = 0) {
+    if (prefersReducedMotion || !briefingWeatherBox) return;
+    briefingWeatherBox.classList.remove('is-drawing');
+    void briefingWeatherBox.offsetWidth;
+    briefingWeatherBox.classList.add('is-drawing');
+    const tempEl = briefingWeatherBox.querySelector('[data-fx-num]');
+    if (tempEl) {
+      scrambleDecode(tempEl, tempEl.dataset.fxNum || tempEl.textContent, {
+        duration: 460,
+        delay: baseDelay,
+        mode: 'num'
+      });
+    }
+  }
+
+  function runMarketDecodeFX(baseDelay = 160) {
+    if (prefersReducedMotion || !briefingMarketGrid) return;
+    briefingMarketGrid.querySelectorAll('[data-fx-num]').forEach((el, i) => {
+      scrambleDecode(el, el.dataset.fxNum || el.textContent, {
+        duration: 500,
+        delay: baseDelay + i * 45,
+        mode: 'num'
+      });
+    });
+  }
+
+  function renderBriefingModal(opts = {}) {
+    const animateBoot = Boolean(opts.animateBoot);
+    const animateWeatherOnly = Boolean(opts.animateWeatherOnly);
     const snap = getActiveSnapshot();
     if (!snap) return;
 
+    stopBriefingMotionFX();
     populateRegionSelects(snap.weather);
 
     if (briefingUpdatedAt) {
@@ -1007,16 +1244,18 @@
         : `<span class="slot-badge-icon" aria-hidden="true">🌙</span><span class="slot-badge-text">Night Briefing · 18:00 KST</span>`;
     }
 
-    // 1. 선택 지역 날씨 렌더링
+    // 1. 선택 지역 날씨 렌더링 (+ 와이어프레임 선 드로잉)
     const w = getSelectedWeather(snap);
     if (briefingWeatherBox && w) {
       const tmrw = w.tomorrow || {};
+      const tempText = w.temp !== null ? `${w.temp}°C` : '--';
       briefingWeatherBox.innerHTML = `
+        ${wireframeSvgHtml('#38bdf8')}
         <div class="weather-main">
           <span class="weather-emoji" aria-hidden="true">${escapeHtml(w.icon)}</span>
           <div>
             <div class="weather-region-title">대한민국 · ${escapeHtml(w.name)} (${escapeHtml(snap.dateLabel || '')})</div>
-            <div class="weather-temp-big">${w.temp !== null ? `${w.temp}°C` : '--'} <span style="font-size:0.95rem;font-weight:600;color:#bae6fd;">${escapeHtml(w.condition)}</span></div>
+            <div class="weather-temp-big"><span data-fx-num="${escapeHtml(tempText)}">${escapeHtml(tempText)}</span> <span style="font-size:0.95rem;font-weight:600;color:#bae6fd;">${escapeHtml(w.condition)}</span></div>
           </div>
         </div>
         <div class="weather-stats">
@@ -1028,21 +1267,26 @@
       `;
     }
 
-    // 2. 6대 금융·원자재 지표 카드 렌더링
+    // 2. 6대 금융·원자재 지표 카드 렌더링 (+ 와이어프레임 선 + 8일 추세선 그래프)
     if (briefingMarketGrid) {
       briefingMarketGrid.innerHTML = (snap.markets || [])
-        .map((m) => {
+        .map((m, idx) => {
           const cardCls = m.direction === 'up' ? 'is-up' : m.direction === 'down' ? 'is-down' : '';
+          const wfColor = m.direction === 'up' ? '#fb7185' : m.direction === 'down' ? '#60a5fa' : '#38bdf8';
           const diffSign = m.diff > 0 ? '+' : '';
           const diffVal = formatNumber(m.diff, m.decimals || 2);
+          const priceStr = formatMarketPrice(m);
+          const chgStr = formatMarketChange(m);
           return `
-            <div class="market-card ${cardCls}">
+            <div class="market-card wf-host ${cardCls}" style="--wf-delay: ${170 + idx * 45}ms;">
+              ${wireframeSvgHtml(wfColor)}
               <div class="market-top">
                 <span class="market-name">${escapeHtml(m.name)}</span>
-                <span class="ticker-chg ${m.direction === 'up' ? 'chg-up' : m.direction === 'down' ? 'chg-down' : 'chg-flat'}">${escapeHtml(formatMarketChange(m))}</span>
+                <span class="ticker-chg ${m.direction === 'up' ? 'chg-up' : m.direction === 'down' ? 'chg-down' : 'chg-flat'}" data-fx-num="${escapeHtml(chgStr)}">${escapeHtml(chgStr)}</span>
               </div>
-              <div class="market-price">${escapeHtml(formatMarketPrice(m))}</div>
+              <div class="market-price" data-fx-num="${escapeHtml(priceStr)}">${escapeHtml(priceStr)}</div>
               <div class="market-diff ${m.direction}">전일 대비 ${diffSign}${escapeHtml(diffVal)}</div>
+              ${buildSparklineSvg(m, idx)}
             </div>
           `;
         })
@@ -1060,12 +1304,12 @@
           return `<div class="mover-row"><span class="mover-price">${escapeHtml(emptyMsg)}</span></div>`;
         }
         return rows
-          .map((item) => {
+          .map((item, rIdx) => {
             const cls = item.direction === 'up' ? 'chg-up' : item.direction === 'down' ? 'chg-down' : 'chg-flat';
             const arrow = item.direction === 'up' ? '▲' : item.direction === 'down' ? '▼' : '-';
             const sign = item.pct > 0 ? '+' : '';
             return `
-              <div class="mover-row">
+              <div class="mover-row ${animateBoot ? 'dossier-row-fx' : ''}" style="--fx-delay: ${260 + rIdx * 45}ms;">
                 <div class="mover-left">
                   <span class="mover-name">${escapeHtml(item.name)}</span>
                   <span class="mover-sub mono">${escapeHtml(item.market || 'KRX')} · ${escapeHtml(formatNumber(item.price, 0))}원</span>
@@ -1078,14 +1322,16 @@
       };
 
       briefingMoversGrid.innerHTML = `
-        <div class="movers-card is-gainers">
+        <div class="movers-card wf-host is-gainers" style="--wf-delay: 240ms;">
+          ${wireframeSvgHtml('#fb7185')}
           <div class="movers-head">
             <span>▲ 대표 상승 주도 종목</span>
             <span class="mono">KOSPI · KOSDAQ</span>
           </div>
           <div class="movers-list">${renderMoverRows(gainers, '상승 종목 집계 중')}</div>
         </div>
-        <div class="movers-card is-losers">
+        <div class="movers-card wf-host is-losers" style="--wf-delay: 280ms;">
+          ${wireframeSvgHtml('#60a5fa')}
           <div class="movers-head">
             <span>▼ 대표 하락 주요 종목</span>
             <span class="mono">KOSPI · KOSDAQ</span>
@@ -1113,7 +1359,8 @@
           const snippet =
             (Array.isArray(item.summaryPoints) && item.summaryPoints[0]) || item.summary || '';
           return `
-            <button type="button" class="issue-item" data-issue-idx="${idx}">
+            <button type="button" class="issue-item wf-host ${animateBoot ? 'dossier-row-fx' : ''}" data-issue-idx="${idx}" style="--wf-delay: ${310 + idx * 55}ms; --fx-delay: ${300 + idx * 55}ms;">
+              ${wireframeSvgHtml('#38bdf8')}
               <div class="issue-top-row">
                 <span class="asset-pill asset-${escapeHtml(assetId)}">${escapeHtml(assetLabel)}</span>
                 ${pctStr ? `<span class="ticker-chg ${chgCls} mono">${escapeHtml(pctStr)}</span>` : ''}
@@ -1139,7 +1386,14 @@
     }
 
     // 3. 뉴스 탭 렌더링
-    renderBriefingNews(snap);
+    renderBriefingNews(snap, { animateFeed: animateBoot });
+
+    // 모션 실행 분기
+    if (animateBoot) {
+      triggerDossierBootFX(snap);
+    } else if (animateWeatherOnly) {
+      runWeatherDecodeFX(0);
+    }
   }
 
   const NEWS_TAB_LABELS = {
@@ -1150,8 +1404,9 @@
     headline: '주요 뉴스'
   };
 
-  function renderBriefingNews(snap) {
+  function renderBriefingNews(snap, opts = {}) {
     if (!briefingNewsList || !snap) return;
+    const animateFeed = opts.animateFeed !== false;
     const rawList = (snap.news && snap.news[activeNewsTab]) || [];
     // 기사(5~10건)와 영상(4~10편)을 각각 독립적으로 최대 10건까지 분리 렌더링
     const articles = rawList.filter((item) => item.type !== 'video').slice(0, 10);
@@ -1159,7 +1414,9 @@
 
     if (briefingFeedLabel) {
       const vidTag = videos.length > 0 ? ` · 영상 ${videos.length}편` : '';
-      briefingFeedLabel.textContent = `PRESS INTELLIGENCE · 기사 ${articles.length}건${vidTag}`;
+      const labelTxt = `PRESS INTELLIGENCE · 기사 ${articles.length}건${vidTag}`;
+      briefingFeedLabel.textContent = labelTxt;
+      briefingFeedLabel.dataset.finalText = labelTxt;
     }
 
     if (briefingNewsTabs) {
@@ -1175,7 +1432,7 @@
       return;
     }
 
-    // 1) 기사 섹션 (깔끔하고 균일한 행 구성 — 불필요한 필독/핵심 라벨 제거)
+    // 1) 기사 섹션 (순차 스캔 모션 적용)
     const articlesSectionHtml =
       articles.length > 0
         ? `
@@ -1191,7 +1448,7 @@
                   const snippet =
                     (Array.isArray(item.summaryPoints) && item.summaryPoints[0]) || item.summary || '';
                   return `
-                    <button type="button" class="bnews-item" data-art-idx="${idx}">
+                    <button type="button" class="bnews-item ${animateFeed ? 'dossier-row-fx' : ''}" data-art-idx="${idx}" style="--fx-delay: ${idx * 38}ms;">
                       <span class="bnews-idx mono" aria-hidden="true">${num}</span>
                       <span class="bnews-copy">
                         <span class="bnews-title">${escapeHtml(item.title)}</span>
@@ -1210,7 +1467,7 @@
         `
         : '';
 
-    // 2) 언론사 브리핑 영상 섹션 (균일한 2열 16:9 카드 그리드)
+    // 2) 언론사 브리핑 영상 섹션 (2열 16:9 카드 + 홀로그램 레이저 스캔 썸네일)
     const videosSectionHtml =
       videos.length > 0
         ? `
@@ -1224,8 +1481,9 @@
                 .map((item, idx) => {
                   const thumb = item.thumbnail || `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`;
                   return `
-                    <button type="button" class="bvideo-card" data-vid-idx="${idx}">
-                      <span class="bvideo-thumb-box" aria-hidden="true">
+                    <button type="button" class="bvideo-card wf-host ${animateFeed ? 'dossier-row-fx is-drawing' : ''}" data-vid-idx="${idx}" style="--fx-delay: ${80 + idx * 60}ms; --wf-delay: ${80 + idx * 60}ms;">
+                      ${wireframeSvgHtml('#fb7185')}
+                      <span class="bvideo-thumb-box ${animateFeed ? 'is-holo-scan' : ''}" style="--fx-delay: ${100 + idx * 60}ms;" aria-hidden="true">
                         <img class="bvideo-thumb" src="${escapeHtml(thumb)}" alt="" loading="lazy" />
                         <span class="bvideo-play-btn">
                           <span class="bvideo-play-circle">▶</span>
@@ -1412,15 +1670,17 @@
     } else {
       activeBriefingSlot = getCurrentKstSlot();
     }
-    renderBriefingModal();
     briefingModal.hidden = false;
     if (briefingScrollBody) briefingScrollBody.scrollTop = 0;
     document.body.style.overflow = 'hidden';
+    renderBriefingModal({ animateBoot: true });
     if (briefingModalCloseBottom) briefingModalCloseBottom.focus();
   }
 
   function closeBriefingModal() {
     if (!briefingModal || briefingModal.hidden) return;
+    stopBriefingMotionFX();
+    if (dossierShell) dossierShell.classList.remove('is-booting');
     briefingModal.hidden = true;
     document.body.style.overflow = '';
   }
@@ -1489,14 +1749,14 @@
       } catch {}
       if (subRegionSelect) subRegionSelect.value = selectedRegionId;
       renderHeroTicker();
-      renderBriefingModal();
+      renderBriefingModal({ animateWeatherOnly: true });
     });
   }
   if (briefingNewsTabs) {
     briefingNewsTabs.querySelectorAll('.bnews-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeNewsTab = btn.dataset.news || 'headline';
-        renderBriefingNews(getActiveSnapshot());
+        renderBriefingNews(getActiveSnapshot(), { animateFeed: true });
       });
     });
   }
