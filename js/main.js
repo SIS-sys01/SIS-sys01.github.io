@@ -1002,6 +1002,7 @@
       .join('');
 
     heroTicker.innerHTML = wireframeSvgHtml('#38bdf8') + weatherChip + marketChips;
+    syncWireframes(heroTicker);
   }
 
   function populateRegionSelects(weatherList) {
@@ -1187,7 +1188,10 @@
     // 2단계 (1.05초): 실시간 날씨·증시 전광판 등장 + 테두리 와이어프레임
     scheduleFxTimeout(
       () => {
-        if (heroTicker) heroTicker.classList.add('is-hero-live');
+        if (heroTicker) {
+          syncWireframes(heroTicker);
+          heroTicker.classList.add('is-hero-live');
+        }
       },
       1050,
       pageFxTimers
@@ -1242,6 +1246,7 @@
     telemetryItems.forEach((item, idx) => {
       scheduleFxTimeout(
         () => {
+          syncWireframes(item);
           item.classList.add('is-hero-live');
           const valEl = item.querySelector('[data-hero-cipher]');
           if (valEl) {
@@ -1266,6 +1271,7 @@
   /* 메인 홈페이지 하단 섹션(01 About -> 02 Tactical Hub -> 03 Made by SIS) 스크롤 진입 시 순차 해독 */
   function runPageSectionFX(secEl) {
     if (prefersReducedMotion || !secEl) return;
+    syncWireframes(secEl);
     const pageOpts = { rafPool: pageFxRafs, timerPool: pageFxTimers };
     secEl.querySelectorAll('[data-sec-cipher]').forEach((el, idx) => {
       scrambleDecode(el, el.textContent, { ...pageOpts, duration: 1450, delay: 80 + idx * 360, mode: 'cipher' });
@@ -1275,10 +1281,45 @@
     });
   }
 
-  /* 카드 테두리 레이저 선 드로잉 오버레이 SVG */
+  /* 카드 테두리 레이저 선 드로잉 오버레이 SVG + 실제 픽셀 둘레 정확 계산기 */
   function wireframeSvgHtml(color) {
     const styleAttr = color ? ` style="--wf-color: ${color};"` : '';
-    return `<svg class="wf-frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"${styleAttr}><rect x="0.6" y="0.6" width="98.8" height="98.8" rx="4" ry="4" pathLength="100" /></svg>`;
+    return `<svg class="wf-frame" aria-hidden="true"${styleAttr}><rect x="1" y="1" width="98" height="98" rx="12" ry="12" /></svg>`;
+  }
+
+  /* 모든 .wf-frame SVG를 부모 상자의 실제 픽셀 크기·모서리 반경·정확한 둘레(getTotalLength)에 맞춰 360도 끝까지 그려지게 보정 */
+  function syncWireframes(rootEl) {
+    const scope = rootEl || document;
+    scope.querySelectorAll('.wf-frame').forEach((svg) => {
+      const host = svg.parentElement;
+      const rect = svg.querySelector('rect');
+      if (!host || !rect) return;
+      const w = Math.max(4, Math.round(host.clientWidth));
+      const h = Math.max(4, Math.round(host.clientHeight));
+      if (w < 8 || h < 8) return;
+
+      const cs = window.getComputedStyle(host);
+      const rawRadius = parseFloat(cs.borderTopLeftRadius) || 12;
+      const r = Math.min(rawRadius, (w - 2) / 2, (h - 2) / 2);
+
+      svg.removeAttribute('preserveAspectRatio');
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      rect.removeAttribute('pathLength');
+      rect.setAttribute('x', '1');
+      rect.setAttribute('y', '1');
+      rect.setAttribute('width', String(Math.max(2, w - 2)));
+      rect.setAttribute('height', String(Math.max(2, h - 2)));
+      rect.setAttribute('rx', String(Number(r.toFixed(1))));
+      rect.setAttribute('ry', String(Number(r.toFixed(1))));
+
+      let perim = 2 * (w + h);
+      try {
+        if (typeof rect.getTotalLength === 'function') {
+          perim = Math.ceil(rect.getTotalLength()) + 4;
+        }
+      } catch {}
+      rect.style.setProperty('--wf-len', String(perim));
+    });
   }
 
   /* 6대 금융 지표 카드용 실제 8일 추세선 SVG 그래프 생성 */
@@ -1383,6 +1424,7 @@
     const sec1 = document.getElementById('dossier-sec-1');
     scheduleFxTimeout(() => {
       if (sec1) {
+        syncWireframes(sec1);
         sec1.classList.add('is-stage-active');
         activateSectionHeaderFX(sec1);
         runWeatherDecodeFX(520);
@@ -1393,6 +1435,7 @@
     const sec2 = document.getElementById('dossier-sec-2');
     scheduleFxTimeout(() => {
       if (sec2) {
+        syncWireframes(sec2);
         sec2.classList.add('is-stage-active');
         activateSectionHeaderFX(sec2);
         runMarketDecodeFX(460);
@@ -1415,6 +1458,7 @@
             if (dossierScrollObs) dossierScrollObs.unobserve(target);
             const stageDelay = orderIdx * 650;
             scheduleFxTimeout(() => {
+              syncWireframes(target);
               target.classList.add('is-stage-active');
               if (target.classList.contains('dossier-section')) {
                 activateSectionHeaderFX(target);
@@ -1439,6 +1483,7 @@
 
   function runWeatherDecodeFX(baseDelay = 0) {
     if (prefersReducedMotion || !briefingWeatherBox) return;
+    syncWireframes(briefingWeatherBox);
     briefingWeatherBox.classList.remove('is-drawing');
     void briefingWeatherBox.offsetWidth;
     briefingWeatherBox.classList.add('is-drawing');
@@ -1961,6 +2006,7 @@
   function runShareModalFX() {
     stopShareModalFX();
     if (prefersReducedMotion || !shareModalPanel) return;
+    syncWireframes(shareModalPanel);
     const shOpts = { rafPool: shareFxRafs, timerPool: shareFxTimers };
 
     shareModalPanel.classList.remove('is-booting', 'is-drawing');
@@ -1999,6 +2045,7 @@
   function runTacticalHubCategoryFX() {
     stopPoolFX(hubFxRafs, hubFxTimers, gositeContainer);
     if (prefersReducedMotion || !gositeContainer) return;
+    syncWireframes(gositeContainer);
     const hubOpts = { rafPool: hubFxRafs, timerPool: hubFxTimers };
 
     const catTitle = gositeContainer.querySelector('[data-hub-type]');
@@ -2032,6 +2079,7 @@
   function runSubscribeModalFX() {
     stopPoolFX(subFxRafs, subFxTimers, subscribeModal);
     if (prefersReducedMotion || !subscribeModalPanel) return;
+    syncWireframes(subscribeModalPanel);
     const subOpts = { rafPool: subFxRafs, timerPool: subFxTimers };
 
     subscribeModalPanel.classList.remove('is-booting', 'is-drawing');

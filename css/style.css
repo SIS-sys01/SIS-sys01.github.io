@@ -2550,10 +2550,10 @@ body.page-sequenced .hero .is-hero-live {
 .wf-frame rect {
   fill: none;
   stroke: var(--wf-color, #38bdf8);
-  stroke-width: 1.45;
-  vector-effect: non-scaling-stroke;
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: var(--wf-len, 2400);
+  stroke-dashoffset: var(--wf-len, 2400);
   opacity: 0;
   filter: drop-shadow(0 0 8px var(--wf-color, #38bdf8));
 }
@@ -2561,15 +2561,15 @@ body.page-sequenced .hero .is-hero-live {
 .is-stage-active > .wf-frame rect,
 .is-stage-active .wf-host > .wf-frame rect,
 .wf-host.is-drawing > .wf-frame rect {
-  animation: wireframeTrace 2.4s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) forwards;
+  animation: wireframeTrace 2.2s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) forwards;
 }
 
 @keyframes wireframeTrace {
   0% {
-    stroke-dashoffset: 100;
+    stroke-dashoffset: var(--wf-len, 2400);
     opacity: 1;
   }
-  72% {
+  78% {
     stroke-dashoffset: 0;
     opacity: 0.95;
   }
