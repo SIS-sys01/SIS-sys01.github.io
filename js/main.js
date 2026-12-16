@@ -49,13 +49,22 @@
   const briefingUpdatedAt = document.getElementById('briefing-updated-at');
   const briefingModalTitle = document.getElementById('briefing-modal-title');
   const briefingSummary = document.getElementById('briefing-summary');
-  const slotBtnDay = document.getElementById('slot-btn-day');
-  const slotBtnNight = document.getElementById('slot-btn-night');
+  const briefingSlotBadge = document.getElementById('briefing-slot-badge');
   const briefingRegionSelect = document.getElementById('briefing-region-select');
   const briefingWeatherBox = document.getElementById('briefing-weather-box');
   const briefingMarketGrid = document.getElementById('briefing-market-grid');
+  const briefingMoversGrid = document.getElementById('briefing-movers-grid');
+  const briefingIssuesWrap = document.getElementById('briefing-issues-wrap');
+  const briefingMarketIssues = document.getElementById('briefing-market-issues');
+  const briefingFeedLabel = document.getElementById('briefing-feed-label');
   const briefingNewsTabs = document.getElementById('briefing-news-tabs');
   const briefingNewsList = document.getElementById('briefing-news-list');
+  const readerModal = document.getElementById('reader-modal');
+  const readerModalClose = document.getElementById('reader-modal-close');
+  const readerTypeBadge = document.getElementById('reader-type-badge');
+  const readerSourceMeta = document.getElementById('reader-source-meta');
+  const readerModalTitle = document.getElementById('reader-modal-title');
+  const readerModalBody = document.getElementById('reader-modal-body');
   const subscribeModal = document.getElementById('subscribe-modal');
   const subscribeModalClose = document.getElementById('subscribe-modal-close');
   const subForm = document.getElementById('briefing-subscribe-form');
@@ -827,6 +836,11 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         setFabOpen(false);
+        // 인앱 뷰어(#reader-modal)가 열려 있으면 그것만 먼저 닫아 브리핑 탐색 유지
+        if (readerModal && !readerModal.hidden) {
+          closeReaderModal();
+          return;
+        }
         closeAppModal();
         closeShareModal();
         closeBriefingModal();
@@ -972,13 +986,13 @@
     if (briefingModalTitle) briefingModalTitle.textContent = snap.title;
     if (briefingSummary) briefingSummary.textContent = snap.summary;
 
-    if (slotBtnDay) {
-      slotBtnDay.classList.toggle('active', activeBriefingSlot === 'day');
-      slotBtnDay.setAttribute('aria-selected', String(activeBriefingSlot === 'day'));
-    }
-    if (slotBtnNight) {
-      slotBtnNight.classList.toggle('active', activeBriefingSlot === 'night');
-      slotBtnNight.setAttribute('aria-selected', String(activeBriefingSlot === 'night'));
+    if (briefingSlotBadge) {
+      const isDaySlot = activeBriefingSlot === 'day';
+      briefingSlotBadge.classList.toggle('is-day', isDaySlot);
+      briefingSlotBadge.classList.toggle('is-night', !isDaySlot);
+      briefingSlotBadge.innerHTML = isDaySlot
+        ? `<span class="slot-badge-icon" aria-hidden="true">☀</span><span class="slot-badge-text">Day Briefing · 07:00 KST</span>`
+        : `<span class="slot-badge-icon" aria-hidden="true">🌙</span><span class="slot-badge-text">Night Briefing · 18:00 KST</span>`;
     }
 
     // 1. 선택 지역 날씨 렌더링
@@ -1023,13 +1037,108 @@
         .join('');
     }
 
+    // 2-1. 코스피·코스닥 대표 상승 / 하락 주도 종목 렌더링
+    if (briefingMoversGrid) {
+      const movers = snap.marketMovers || {};
+      const gainers = Array.isArray(movers.gainers) ? movers.gainers : [];
+      const losers = Array.isArray(movers.losers) ? movers.losers : [];
+
+      const renderMoverRows = (rows, emptyMsg) => {
+        if (rows.length === 0) {
+          return `<div class="mover-row"><span class="mover-price">${escapeHtml(emptyMsg)}</span></div>`;
+        }
+        return rows
+          .map((item) => {
+            const cls = item.direction === 'up' ? 'chg-up' : item.direction === 'down' ? 'chg-down' : 'chg-flat';
+            const arrow = item.direction === 'up' ? '▲' : item.direction === 'down' ? '▼' : '-';
+            const sign = item.pct > 0 ? '+' : '';
+            return `
+              <div class="mover-row">
+                <span class="mover-left">
+                  <span class="mover-name">${escapeHtml(item.name)}</span>
+                  <span class="mover-mkt mono">${escapeHtml(item.market || 'KRX')}</span>
+                </span>
+                <span class="mover-right mono">
+                  <span class="mover-price">${escapeHtml(formatNumber(item.price, 0))}원</span>
+                  <span class="ticker-chg ${cls}">${arrow} ${sign}${Number(item.pct || 0).toFixed(2)}%</span>
+                </span>
+              </div>
+            `;
+          })
+          .join('');
+      };
+
+      briefingMoversGrid.innerHTML = `
+        <div class="movers-card is-gainers">
+          <div class="movers-head">
+            <span>▲ 대표 상승 주도 종목</span>
+            <span class="mono">KOSPI · KOSDAQ</span>
+          </div>
+          <div class="movers-list">${renderMoverRows(gainers, '상승 종목 집계 중')}</div>
+        </div>
+        <div class="movers-card is-losers">
+          <div class="movers-head">
+            <span>▼ 대표 하락 주요 종목</span>
+            <span class="mono">KOSPI · KOSDAQ</span>
+          </div>
+          <div class="movers-list">${renderMoverRows(losers, '하락 종목 집계 중')}</div>
+        </div>
+      `;
+    }
+
+    // 2-2. 오늘의 증시 핵심 이슈 (클릭 시 KSIS 인앱 뷰어로 열림)
+    if (briefingMarketIssues && briefingIssuesWrap) {
+      const issues = Array.isArray(snap.marketIssues) ? snap.marketIssues.slice(0, 4) : [];
+      briefingIssuesWrap.hidden = issues.length === 0;
+      briefingMarketIssues.innerHTML = issues
+        .map((item, idx) => {
+          const isVideo = item.type === 'video' && item.videoId;
+          return `
+            <button type="button" class="issue-item" data-issue-idx="${idx}">
+              <span class="issue-main">
+                <span class="bnews-type-pill ${isVideo ? 'is-yt' : 'is-art'} mono">${isVideo ? '▶ 영상' : '이슈'}</span>
+                <span class="issue-title">${escapeHtml(item.title)}</span>
+              </span>
+              <span class="bnews-meta mono">
+                <span class="bnews-source">${escapeHtml(item.source)}</span>
+                <span>${escapeHtml(item.time)}</span>
+              </span>
+            </button>
+          `;
+        })
+        .join('');
+
+      briefingMarketIssues.querySelectorAll('[data-issue-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-issue-idx'));
+          const chosen = issues[idx];
+          if (chosen) openReaderModal(chosen, '증시 핵심 이슈');
+        });
+      });
+    }
+
     // 3. 뉴스 탭 렌더링
     renderBriefingNews(snap);
   }
 
+  const NEWS_TAB_LABELS = {
+    hub: 'Tactical Hub',
+    ai: 'AI · IT',
+    work: '고용 · 취업 · 교육',
+    finance: '금융',
+    headline: '주요 뉴스'
+  };
+
   function renderBriefingNews(snap) {
     if (!briefingNewsList || !snap) return;
-    const list = (snap.news && snap.news[activeNewsTab]) || [];
+    const rawList = (snap.news && snap.news[activeNewsTab]) || [];
+    const list = rawList.slice(0, 10);
+
+    if (briefingFeedLabel) {
+      const ytCount = list.filter((i) => i.type === 'video' && i.videoId).length;
+      const ytTag = ytCount > 0 ? ` · 영상 ${ytCount}` : '';
+      briefingFeedLabel.textContent = `INTELLIGENCE FEED · ${list.length}건${ytTag}`;
+    }
 
     if (briefingNewsTabs) {
       briefingNewsTabs.querySelectorAll('.bnews-tab').forEach((btn) => {
@@ -1040,23 +1149,172 @@
     }
 
     if (list.length === 0) {
-      briefingNewsList.innerHTML = `<div class="empty-state">수집된 최신 뉴스가 없습니다. 다음 브리핑 주기에 자동 갱신됩니다.</div>`;
+      briefingNewsList.innerHTML = `<div class="empty-state">수집된 최신 콘텐츠가 없습니다. 다음 브리핑 주기에 자동 갱신됩니다.</div>`;
       return;
     }
 
     briefingNewsList.innerHTML = list
-      .map(
-        (item) => `
-        <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="bnews-item">
-          <span class="bnews-title">${escapeHtml(item.title)}</span>
-          <span class="bnews-meta mono">
-            <span class="bnews-source">${escapeHtml(item.source)}</span>
-            <span>${escapeHtml(item.time)}</span>
-          </span>
-        </a>
-      `
-      )
+      .map((item, idx) => {
+        const isVideo = item.type === 'video' && item.videoId;
+        const thumbHtml = isVideo
+          ? `<span class="bnews-thumb-wrap" aria-hidden="true">
+               <img class="bnews-thumb" src="${escapeHtml(item.thumbnail || `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`)}" alt="" loading="lazy" />
+               <span class="bnews-play-overlay">▶</span>
+             </span>`
+          : '';
+        return `
+          <button type="button" class="bnews-item ${isVideo ? 'is-video' : ''}" data-feed-idx="${idx}">
+            <span class="bnews-left">
+              ${thumbHtml}
+              <span class="bnews-copy">
+                <span class="bnews-type-pill ${isVideo ? 'is-yt' : 'is-art'} mono">${isVideo ? '▶ 공식 영상' : '기사'}</span>
+                <span class="bnews-title">${escapeHtml(item.title)}</span>
+              </span>
+            </span>
+            <span class="bnews-meta mono">
+              <span class="bnews-source">${escapeHtml(item.source)}</span>
+              <span>${escapeHtml(item.time)}</span>
+            </span>
+          </button>
+        `;
+      })
       .join('');
+
+    briefingNewsList.querySelectorAll('[data-feed-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-feed-idx'));
+        const chosen = list[idx];
+        if (chosen) openReaderModal(chosen, NEWS_TAB_LABELS[activeNewsTab] || '브리핑');
+      });
+    });
+  }
+
+  /* KSIS 다크 우주 콘셉트 인앱 뷰어 (공식 언론사 유튜브 재생 + 기사 리더) */
+  function cleanReaderSummary(item) {
+    const raw = (item.summary || '').trim();
+    if (!raw) return '';
+    // 제목+출처만 단순 반복된 RSS 요약은 제외
+    const compactRaw = raw.replace(/\s+/g, ' ');
+    const compactTitle = (item.title || '').replace(/\s+/g, ' ').trim();
+    if (compactRaw === compactTitle || compactRaw === `${compactTitle} ${item.source || ''}`.trim()) {
+      return '';
+    }
+    // 유튜브 설명란의 기부/이벤트/URL 홍보 문구 필터링
+    const bannedPatterns = /(고향드림|기부하면|답례품|네이버페이|tinyurl|구독과\s*좋아요|제보\s*문의|카카오톡\s*제보|https?:\/\/)/i;
+    const usefulSentences = compactRaw
+      .split(/(?<=[.!?다요])\s+|\s*[*※•]\s*/)
+      .map((s) => s.trim())
+      .filter((s) => s.length >= 12 && !bannedPatterns.test(s));
+    return usefulSentences.slice(0, 3).join(' ');
+  }
+
+  function openReaderModal(item, categoryLabel) {
+    if (!readerModal || !readerModalBody) return;
+    const isVideo = item.type === 'video' && Boolean(item.videoId);
+    const cleanedExcerpt = cleanReaderSummary(item);
+
+    if (readerTypeBadge) {
+      readerTypeBadge.textContent = isVideo ? '▶ 공식 언론사 영상 · IN-APP' : 'KSIS ARTICLE READER';
+      readerTypeBadge.classList.toggle('is-yt', isVideo);
+    }
+    if (readerSourceMeta) {
+      readerSourceMeta.textContent = `${categoryLabel} · ${item.source || '공식 언론사'} · ${item.time || ''}`;
+    }
+    if (readerModalTitle) {
+      readerModalTitle.textContent = item.title || '브리핑 상세';
+    }
+
+    if (isVideo) {
+      const embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(item.videoId)}?autoplay=1&rel=0`;
+      readerModalBody.innerHTML = `
+        <div class="reader-video-frame">
+          <iframe
+            src="${escapeHtml(embedUrl)}"
+            title="${escapeHtml(item.title || '공식 언론사 유튜브 영상')}"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+            referrerpolicy="strict-origin-when-cross-origin"
+          ></iframe>
+        </div>
+        ${
+          cleanedExcerpt
+            ? `<div class="reader-card-box">
+                 <div class="modal-section-label">VIDEO BRIEF</div>
+                 <p class="reader-excerpt">${escapeHtml(cleanedExcerpt)}</p>
+               </div>`
+            : ''
+        }
+        <div class="reader-actions">
+          <div class="reader-actions-left">
+            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">YouTube에서 열기 ↗</a>
+            <button type="button" class="btn btn-ghost reader-copy-btn" id="reader-copy-link">제목·링크 복사</button>
+          </div>
+          <span class="sub-privacy-note mono">KSIS ORBITAL PLAYER</span>
+        </div>
+      `;
+    } else {
+      readerModalBody.innerHTML = `
+        <div class="reader-card-box">
+          <div class="reader-info-grid">
+            <div class="reader-info-cell">
+              <span class="mono">CATEGORY</span>
+              <strong>${escapeHtml(categoryLabel || '브리핑')}</strong>
+            </div>
+            <div class="reader-info-cell">
+              <span class="mono">PUBLISHER</span>
+              <strong>${escapeHtml(item.source || '공식 언론사')}</strong>
+            </div>
+            <div class="reader-info-cell">
+              <span class="mono">PUBLISHED</span>
+              <strong class="mono">${escapeHtml(item.time || '최신')}</strong>
+            </div>
+          </div>
+          <p class="reader-excerpt">${escapeHtml(cleanedExcerpt || item.title)}</p>
+          <p class="reader-notice">
+            💡 외부 언론사 페이지는 보안 정책으로 홈페이지 내부에 직접 띄우는 것이 차단되어 있어, KSIS 다크 우주 리더에서 핵심 정보를 먼저 확인한 뒤 필요할 때만 원문 기사 전체를 새 탭으로 열 수 있도록 구성했습니다.
+          </p>
+        </div>
+        <div class="reader-actions">
+          <div class="reader-actions-left">
+            <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">원문 기사 전체 보기 ↗</a>
+            <button type="button" class="btn btn-ghost reader-copy-btn" id="reader-copy-link">제목·링크 복사</button>
+          </div>
+          <span class="sub-privacy-note mono">KSIS DARK READER</span>
+        </div>
+      `;
+    }
+
+    const copyBtn = document.getElementById('reader-copy-link');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        const text = `[KSIS 브리핑] ${item.title}\n${item.url}`;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          }
+          copyBtn.textContent = '✓ 복사 완료';
+          window.setTimeout(() => {
+            copyBtn.textContent = '제목·링크 복사';
+          }, 1800);
+        } catch {
+          copyBtn.textContent = '복사 실패';
+        }
+      });
+    }
+
+    readerModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (readerModalClose) readerModalClose.focus();
+  }
+
+  function closeReaderModal() {
+    if (!readerModal || readerModal.hidden) return;
+    readerModal.hidden = true;
+    // 유튜브 재생 즉시 중지
+    if (readerModalBody) readerModalBody.innerHTML = '';
+    if (!briefingModal || briefingModal.hidden) {
+      document.body.style.overflow = '';
+    }
   }
 
   function openBriefingModal(slot) {
@@ -1118,16 +1376,10 @@
       if (e.target === briefingModal) closeBriefingModal();
     });
   }
-  if (slotBtnDay) {
-    slotBtnDay.addEventListener('click', () => {
-      activeBriefingSlot = 'day';
-      renderBriefingModal();
-    });
-  }
-  if (slotBtnNight) {
-    slotBtnNight.addEventListener('click', () => {
-      activeBriefingSlot = 'night';
-      renderBriefingModal();
+  if (readerModal && readerModalClose) {
+    readerModalClose.addEventListener('click', closeReaderModal);
+    readerModal.addEventListener('click', (e) => {
+      if (e.target === readerModal) closeReaderModal();
     });
   }
   if (briefingRegionSelect) {

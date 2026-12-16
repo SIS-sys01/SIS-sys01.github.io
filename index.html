@@ -31,7 +31,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
-  <link rel="stylesheet" href="css/style.css?v=20261216h" />
+  <link rel="stylesheet" href="css/style.css?v=20261216i" />
 </head>
 <body>
   <!-- 우주 별빛 + 별자리 연결선 + 스크롤 반응형 궤도 캔버스 -->
@@ -446,11 +446,11 @@
         <button type="button" class="app-modal-close" id="briefing-modal-close" aria-label="브리핑 창 닫기">✕</button>
       </div>
 
-      <!-- Day / Night 전환 + 지역 날씨 선택 툴바 -->
+      <!-- 현재 시간대 표기(단순 상태 배지) + 지역 날씨 선택 툴바 -->
       <div class="briefing-toolbar">
-        <div class="briefing-slot-switch" role="tablist" aria-label="브리핑 시간대 선택">
-          <button type="button" class="slot-btn" id="slot-btn-day" data-slot="day" role="tab">☀ Day (07:00)</button>
-          <button type="button" class="slot-btn" id="slot-btn-night" data-slot="night" role="tab">🌙 Night (18:00)</button>
+        <div class="briefing-slot-badge is-day" id="briefing-slot-badge" aria-live="polite">
+          <span class="slot-badge-icon" aria-hidden="true">☀</span>
+          <span class="slot-badge-text">Day Briefing · 07:00 KST</span>
         </div>
         <label class="region-select-wrap" aria-label="날씨 기준 지역 선택">
           <span class="mono">REGION</span>
@@ -462,16 +462,21 @@
         <!-- 1. 선택 지역 한국 날씨 카드 -->
         <div class="briefing-weather-card" id="briefing-weather-box"></div>
 
-        <!-- 2. 6대 금융·시장 지표 (코스피·코스닥·환율·금값·나스닥·S&P500) -->
-        <div>
+        <!-- 2. 6대 금융·시장 지표 + 코스피·코스닥 대표 상승/하락 종목 + 핵심 이슈 -->
+        <div class="briefing-market-section">
           <div class="modal-section-label">MARKET &amp; COMMODITIES · 전일 대비 (▲상승 / ▼하락)</div>
           <div class="briefing-market-grid" id="briefing-market-grid"></div>
+          <div class="briefing-movers-grid" id="briefing-movers-grid"></div>
+          <div class="briefing-issues-wrap" id="briefing-issues-wrap">
+            <div class="modal-section-label">KEY MARKET ISSUES · 오늘의 증시 핵심 이슈</div>
+            <div class="briefing-issues-list" id="briefing-market-issues"></div>
+          </div>
         </div>
 
-        <!-- 3. 5대 실용 뉴스 브리핑 탭: Tactical Hub -> AI·IT -> 고용·취업·교육 -> 금융 -> 주요 뉴스 -->
+        <!-- 3. 5대 실용 인텔리전스 피드 (기사 + 공식 언론사 유튜브 5~10건) -->
         <div>
           <div class="briefing-news-head">
-            <span class="modal-section-label">INTELLIGENCE FEED</span>
+            <span class="modal-section-label" id="briefing-feed-label">INTELLIGENCE FEED</span>
             <div class="briefing-news-tabs" id="briefing-news-tabs" role="tablist">
               <button type="button" class="bnews-tab active" data-news="hub" role="tab">Tactical Hub</button>
               <button type="button" class="bnews-tab" data-news="ai" role="tab">AI · IT</button>
@@ -483,6 +488,27 @@
           <div class="briefing-news-list" id="briefing-news-list"></div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- KSIS 다크 우주 콘셉트 인앱 뷰어 (공식 언론사 유튜브 재생 + 기사 리더) -->
+  <div class="app-modal-backdrop reader-modal-backdrop" id="reader-modal" role="dialog" aria-modal="true" aria-labelledby="reader-modal-title" hidden>
+    <div class="app-modal-panel reader-modal-panel glass-card">
+      <div class="card-corner tl"></div>
+      <div class="card-corner br"></div>
+
+      <div class="app-modal-head reader-modal-head">
+        <div class="reader-head-info">
+          <div class="reader-meta-row">
+            <span class="reader-type-badge mono" id="reader-type-badge">KSIS VIEWER</span>
+            <span class="reader-source-meta mono" id="reader-source-meta"></span>
+          </div>
+          <h3 class="reader-modal-title" id="reader-modal-title">콘텐츠 뷰어</h3>
+        </div>
+        <button type="button" class="app-modal-close" id="reader-modal-close" aria-label="뷰어 창 닫기">✕</button>
+      </div>
+
+      <div class="reader-modal-body" id="reader-modal-body"></div>
     </div>
   </div>
 
@@ -697,8 +723,8 @@
     </button>
   </div>
 
-  <script src="js/data.js?v=20261216h"></script>
-  <script src="js/orbital-bg.js?v=20261216h"></script>
-  <script src="js/main.js?v=20261216h"></script>
+  <script src="js/data.js?v=20261216i"></script>
+  <script src="js/orbital-bg.js?v=20261216i"></script>
+  <script src="js/main.js?v=20261216i"></script>
 </body>
 </html>
