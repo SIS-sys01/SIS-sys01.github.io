@@ -2409,7 +2409,7 @@ body.page-sequenced .hero .is-hero-live {
 /* 메인 페이지 섹션(.reveal.is-visible) 및 히어로(.is-hero-live) 와이어프레임 레이저 선 활성화 */
 .section.is-visible .wf-host > .wf-frame rect,
 .is-hero-live.wf-host > .wf-frame rect {
-  animation: wireframeTrace 2.4s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) forwards;
+  animation: wireframeTrace 3.2s linear var(--wf-delay, 0ms) forwards;
 }
 
 /* 섹션 내부 카드 순차 등장 (About 카드 -> 필라 3개 / Made 앱 카드) */
@@ -2494,11 +2494,11 @@ body.page-sequenced .hero .is-hero-live {
 
 /* Tactical Hub 하위 카테고리 펼침 시 외곽/카드 레이저 와이어프레임 스캔 */
 .category-block.is-focused-frame .wf-frame rect {
-  animation: wireframeTrace 1.85s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) forwards;
+  animation: wireframeTrace 2.8s linear var(--wf-delay, 0ms) forwards;
 }
 
 .site-card.card-deal > .wf-frame rect {
-  animation: wireframeTrace 1.55s cubic-bezier(0.22, 1, 0.36, 1) var(--deal-delay, 0ms) forwards;
+  animation: wireframeTrace 2.5s linear var(--deal-delay, 0ms) forwards;
 }
 
 @keyframes dossierBeamSweep {
@@ -2561,17 +2561,30 @@ body.page-sequenced .hero .is-hero-live {
 .is-stage-active > .wf-frame rect,
 .is-stage-active .wf-host > .wf-frame rect,
 .wf-host.is-drawing > .wf-frame rect {
-  animation: wireframeTrace 2.2s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) forwards;
+  animation: wireframeTrace 3.2s linear var(--wf-delay, 0ms) forwards;
 }
 
+/* 0~56%: 360도 부드럽게 완성 -> 56~100%(약 1.4초): 빛 잔상이 서서히 유리 테두리로 녹아들며 소멸 */
 @keyframes wireframeTrace {
   0% {
     stroke-dashoffset: var(--wf-len, 2400);
-    opacity: 1;
+    opacity: 0.96;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   }
-  78% {
+  56% {
     stroke-dashoffset: 0;
-    opacity: 0.95;
+    opacity: 0.92;
+    animation-timing-function: ease-out;
+  }
+  68% {
+    stroke-dashoffset: 0;
+    opacity: 0.62;
+    animation-timing-function: ease-in-out;
+  }
+  84% {
+    stroke-dashoffset: 0;
+    opacity: 0.24;
+    animation-timing-function: ease-out;
   }
   100% {
     stroke-dashoffset: 0;
