@@ -405,17 +405,9 @@
     });
   }
 
-  /* 5. 파비콘 생성 및 외부 링크 새 탭 오픈 도우미 */
+  /* 5. 파비콘 생성 도우미 */
   function buildFaviconUrl(host, size = 128) {
     return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=${size}`;
-  }
-
-  function openInNewTab(url, event) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    const popup = window.open(url, '_blank', 'noopener,noreferrer');
-    if (popup) {
-      event.preventDefault();
-    }
   }
 
   /* 6. Go to Site 카드 렌더링 (허브 하위앱 5개 + AI/영상 메타 뱃지 + 기본 접기/펼치기) */
@@ -643,14 +635,6 @@
           const box = img.closest('.site-icon');
           if (box) box.classList.add('fallback-mode');
         }
-      });
-    });
-
-    // 모든 외부 링크(카드 메인 + 구글/네이버 하위앱) 새 탭 오픈 이중 보장
-    gositeContainer.querySelectorAll('a[data-external-url]').forEach((link) => {
-      link.addEventListener('click', (e) => {
-        const url = link.getAttribute('data-external-url');
-        if (url) openInNewTab(url, e);
       });
     });
   }
