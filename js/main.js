@@ -1054,14 +1054,11 @@
             const sign = item.pct > 0 ? '+' : '';
             return `
               <div class="mover-row">
-                <span class="mover-left">
+                <div class="mover-left">
                   <span class="mover-name">${escapeHtml(item.name)}</span>
-                  <span class="mover-mkt mono">${escapeHtml(item.market || 'KRX')}</span>
-                </span>
-                <span class="mover-right mono">
-                  <span class="mover-price">${escapeHtml(formatNumber(item.price, 0))}원</span>
-                  <span class="ticker-chg ${cls}">${arrow} ${sign}${Number(item.pct || 0).toFixed(2)}%</span>
-                </span>
+                  <span class="mover-sub mono">${escapeHtml(item.market || 'KRX')} · ${escapeHtml(formatNumber(item.price, 0))}원</span>
+                </div>
+                <span class="ticker-chg ${cls}">${arrow} ${sign}${Number(item.pct || 0).toFixed(2)}%</span>
               </div>
             `;
           })
