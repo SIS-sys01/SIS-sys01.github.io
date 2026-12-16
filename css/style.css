@@ -2333,7 +2333,7 @@ svg.sub-app-icon {
 }
 
 .dossier-shell.is-booting .dossier-scan-beam {
-  animation: dossierBeamSweep 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: dossierBeamSweep 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes dossierBeamSweep {
@@ -2357,8 +2357,8 @@ svg.sub-app-icon {
 .dossier-shell.is-sequenced .dossier-section,
 .dossier-shell.is-sequenced .dossier-substage {
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(18px);
+  transition: opacity 0.95s ease, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dossier-shell.is-sequenced .dossier-section.is-stage-active,
@@ -2385,28 +2385,28 @@ svg.sub-app-icon {
 .wf-frame rect {
   fill: none;
   stroke: var(--wf-color, #38bdf8);
-  stroke-width: 1.25;
+  stroke-width: 1.45;
   vector-effect: non-scaling-stroke;
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
   opacity: 0;
-  filter: drop-shadow(0 0 7px var(--wf-color, #38bdf8));
+  filter: drop-shadow(0 0 8px var(--wf-color, #38bdf8));
 }
 
 .is-stage-active > .wf-frame rect,
 .is-stage-active .wf-host > .wf-frame rect,
 .wf-host.is-drawing > .wf-frame rect {
-  animation: wireframeTrace 1.55s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) forwards;
+  animation: wireframeTrace 2.4s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) forwards;
 }
 
 @keyframes wireframeTrace {
   0% {
     stroke-dashoffset: 100;
-    opacity: 0.98;
+    opacity: 1;
   }
-  68% {
+  72% {
     stroke-dashoffset: 0;
-    opacity: 0.92;
+    opacity: 0.95;
   }
   100% {
     stroke-dashoffset: 0;
@@ -2421,7 +2421,7 @@ svg.sub-app-icon {
 }
 
 .dossier-section.is-stage-active .dossier-sec-line {
-  animation: secLineDraw 1.35s cubic-bezier(0.22, 1, 0.36, 1) 180ms forwards;
+  animation: secLineDraw 2.1s cubic-bezier(0.22, 1, 0.36, 1) 240ms forwards;
 }
 
 @keyframes secLineDraw {
@@ -2518,17 +2518,17 @@ svg.sub-app-icon {
 }
 
 .is-stage-active .spark-line {
-  animation: sparkDraw 1.65s cubic-bezier(0.22, 1, 0.36, 1) var(--spark-delay, 320ms) forwards;
+  animation: sparkDraw 2.4s cubic-bezier(0.22, 1, 0.36, 1) var(--spark-delay, 420ms) forwards;
 }
 
 .is-stage-active .spark-area {
-  animation: sparkAreaIn 0.95s ease calc(var(--spark-delay, 320ms) + 720ms) forwards;
+  animation: sparkAreaIn 1.3s ease calc(var(--spark-delay, 420ms) + 1100ms) forwards;
 }
 
 .is-stage-active .spark-dot {
   transform-box: fill-box;
   transform-origin: center;
-  animation: sparkDotPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--spark-delay, 320ms) + 1350ms) forwards;
+  animation: sparkDotPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--spark-delay, 420ms) + 2100ms) forwards;
 }
 
 @keyframes sparkDraw {
@@ -2567,7 +2567,7 @@ svg.sub-app-icon {
 
 .is-stage-active .dossier-row-fx,
 .dossier-row-fx.is-now-active {
-  animation: dossierRowIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 0ms) forwards;
+  animation: dossierRowIn 1.15s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 0ms) forwards;
 }
 
 @keyframes dossierRowIn {
@@ -2597,15 +2597,15 @@ svg.sub-app-icon {
   top: -15%;
   height: 3px;
   background: #7dd3fc;
-  box-shadow: 0 0 12px 3px rgba(56, 189, 248, 0.85);
+  box-shadow: 0 0 14px 4px rgba(56, 189, 248, 0.92);
   pointer-events: none;
   z-index: 3;
-  animation: holoThumbScan 1.35s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 160ms) forwards;
+  animation: holoThumbScan 2.2s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 220ms) forwards;
 }
 
 .is-stage-active .bvideo-thumb-box.is-holo-scan .bvideo-thumb,
 .bvideo-thumb-box.is-holo-scan.is-now-active .bvideo-thumb {
-  animation: holoThumbReveal 1.35s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 160ms) forwards;
+  animation: holoThumbReveal 2.2s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 220ms) forwards;
 }
 
 @keyframes holoThumbScan {

@@ -1025,11 +1025,26 @@
       el.textContent = text;
       return;
     }
-    const duration = opts.duration || 1080;
+    const duration = opts.duration || 1650;
     const delay = opts.delay || 0;
     const mode = opts.mode || 'cipher';
     const charset = mode === 'num' ? '0123456789' : '01X#%/<>_ABCDEFGHKMNPRSTVZ';
     const keepRegex = mode === 'num' ? /[^0-9]/ : /[\s·/.,:%°()\-+▲▼]/;
+
+    // 시작 전에도 잠시 암호 상태로 대기해 눈으로 변화 과정을 또렷하게 인식할 수 있게 함
+    const makeScrambled = (lockedCount) => {
+      let out = '';
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (i < lockedCount || keepRegex.test(ch)) {
+          out += ch;
+        } else {
+          out += charset[Math.floor(Math.random() * charset.length)];
+        }
+      }
+      return out;
+    };
+    el.textContent = makeScrambled(0);
 
     scheduleFxTimeout(() => {
       const startTime = performance.now();
@@ -1038,20 +1053,12 @@
 
       function frame(now) {
         const progress = Math.min(1, (now - startTime) / duration);
-        // 약 48ms 간격으로 암호 글자를 갱신해 눈으로 해독 과정이 또렷하게 보이도록 조절
-        if (progress >= 1 || now - lastTick >= 48) {
+        // 75ms 간격으로 천천히 암호가 바뀌고, 처음 30%는 전체가 해독 탐색 후 나머지 70% 동안 왼쪽부터 하나씩 고정
+        if (progress >= 1 || now - lastTick >= 75) {
           lastTick = now;
-          const lockedCount = Math.floor(progress * text.length);
-          let out = '';
-          for (let i = 0; i < text.length; i++) {
-            const ch = text[i];
-            if (i < lockedCount || keepRegex.test(ch)) {
-              out += ch;
-            } else {
-              out += charset[Math.floor(Math.random() * charset.length)];
-            }
-          }
-          el.textContent = out;
+          const lockPhase = progress <= 0.3 ? 0 : (progress - 0.3) / 0.7;
+          const lockedCount = Math.floor(lockPhase * text.length);
+          el.textContent = makeScrambled(lockedCount);
         }
 
         if (progress < 1) {
@@ -1076,7 +1083,7 @@
       el.textContent = text;
       return;
     }
-    const duration = opts.duration || 1160;
+    const duration = opts.duration || 1850;
     const delay = opts.delay || 0;
     el.textContent = '';
 
@@ -1142,7 +1149,7 @@
     const strokeHex = m.direction === 'up' ? '#fb7185' : m.direction === 'down' ? '#60a5fa' : '#38bdf8';
 
     return `
-      <div class="market-spark-wrap" aria-hidden="true" style="--spark-delay: ${260 + idx * 210}ms;">
+      <div class="market-spark-wrap" aria-hidden="true" style="--spark-delay: ${420 + idx * 420}ms;">
         <svg class="market-spark-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
           <defs>
             <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
@@ -1166,20 +1173,19 @@
     if (cipherEl) {
       const txt = cipherEl.dataset.finalText || cipherEl.textContent;
       cipherEl.dataset.finalText = txt;
-      scrambleDecode(cipherEl, txt, { duration: 1050, delay: 80, mode: 'cipher' });
+      scrambleDecode(cipherEl, txt, { duration: 1650, delay: 140, mode: 'cipher' });
     }
     if (typeEl) {
       const txt = typeEl.dataset.finalText || typeEl.textContent;
       typeEl.dataset.finalText = txt;
-      typewriterStream(typeEl, txt, { duration: 950, delay: 220 });
+      typewriterStream(typeEl, txt, { duration: 1550, delay: 420 });
     }
   }
 
-  /* 보고서 열기 시 위->아래 차례로 흐르는 시네마틱 시퀀스 + 스크롤 연동 순차 생성 */
+  /* 보고서 열기 시 위->아래 천천히 또렷하게 조립되는 시네마틱 시퀀스 + 스크롤 연동 순차 생성 */
   function triggerDossierBootFX(snap) {
     if (!dossierShell || !snap) return;
 
-    // 모든 스테이지 상태 초기화
     const allStages = dossierShell.querySelectorAll('.dossier-section, .dossier-substage');
     allStages.forEach((el) => el.classList.remove('is-stage-active'));
 
@@ -1194,39 +1200,39 @@
     void dossierShell.offsetWidth;
     dossierShell.classList.add('is-booting');
 
-    // [STAGE 0 · 0.0초] 상단 마스트헤드: 문서ID -> 타임스탬프 -> 브리핑 제목 -> 요약문 차례로
+    // [STAGE 0 · 0.0~2.0초] 상단 마스트헤드: 문서ID -> 타임스탬프 -> 브리핑 제목 -> 요약문 차례로
     if (briefingDocId) {
-      scrambleDecode(briefingDocId, briefingDocId.textContent, { duration: 1050, delay: 40, mode: 'cipher' });
+      scrambleDecode(briefingDocId, briefingDocId.textContent, { duration: 1650, delay: 60, mode: 'cipher' });
     }
     if (briefingUpdatedAt) {
-      scrambleDecode(briefingUpdatedAt, briefingUpdatedAt.textContent, { duration: 1150, delay: 180, mode: 'cipher' });
+      scrambleDecode(briefingUpdatedAt, briefingUpdatedAt.textContent, { duration: 1750, delay: 380, mode: 'cipher' });
     }
     if (briefingModalTitle) {
-      scrambleDecode(briefingModalTitle, snap.title, { duration: 1100, delay: 340, mode: 'cipher' });
+      scrambleDecode(briefingModalTitle, snap.title, { duration: 1700, delay: 750, mode: 'cipher' });
     }
     if (briefingSummary) {
-      typewriterStream(briefingSummary, snap.summary, { duration: 1450, delay: 540 });
+      typewriterStream(briefingSummary, snap.summary, { duration: 2400, delay: 1200 });
     }
 
-    // [STAGE 1 · 1.05초] SECTION 01 대한민국 기상 현황 차례로 그려짐
+    // [STAGE 1 · 2.0초] SECTION 01 대한민국 기상 현황 차례로 그려짐
     const sec1 = document.getElementById('dossier-sec-1');
     scheduleFxTimeout(() => {
       if (sec1) {
         sec1.classList.add('is-stage-active');
         activateSectionHeaderFX(sec1);
-        runWeatherDecodeFX(320);
+        runWeatherDecodeFX(520);
       }
-    }, 1050);
+    }, 2000);
 
-    // [STAGE 2 · 2.25초] SECTION 02 금융 6대 지표 카드(1->6 순차 선 드로잉 + 숫자 해독 + 추세선 그래프)
+    // [STAGE 2 · 4.0초] SECTION 02 금융 6대 지표 카드(1->6 한 장씩 0.42초 간격 선 드로잉 + 숫자 해독 + 추세선 그래프)
     const sec2 = document.getElementById('dossier-sec-2');
     scheduleFxTimeout(() => {
       if (sec2) {
         sec2.classList.add('is-stage-active');
         activateSectionHeaderFX(sec2);
-        runMarketDecodeFX(320);
+        runMarketDecodeFX(460);
       }
-    }, 2250);
+    }, 4000);
 
     // [STAGE 3+ · 스크롤 도달 시 차례로 형성] 대표 종목 -> 4대 자산 브리핑 -> 03 뉴스 -> 영상 홀로그램 스캔
     const scrollStages = Array.from(dossierShell.querySelectorAll('[data-scroll-stage]'));
@@ -1242,8 +1248,7 @@
             const target = entry.target;
             revealedSet.add(target);
             if (dossierScrollObs) dossierScrollObs.unobserve(target);
-            // 이미 첫 화면에 걸려있다면 Stage 2 이후에 자연스럽게 이어지도록 지연
-            const stageDelay = orderIdx * 320;
+            const stageDelay = orderIdx * 650;
             scheduleFxTimeout(() => {
               target.classList.add('is-stage-active');
               if (target.classList.contains('dossier-section')) {
@@ -1255,15 +1260,15 @@
         { root: briefingScrollBody, threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
       );
 
-      // Stage 2 시작 이후부터 하단 스크롤 관찰 개시 (위->아래 순서 절대 보장!)
+      // Stage 2 시작 이후부터 하단 스크롤 관찰 개시
       scheduleFxTimeout(() => {
         if (!dossierScrollObs) return;
         scrollStages.forEach((el) => dossierScrollObs.observe(el));
-      }, 2800);
+      }, 4800);
     } else {
       scheduleFxTimeout(() => {
         scrollStages.forEach((el) => el.classList.add('is-stage-active'));
-      }, 3200);
+      }, 5200);
     }
   }
 
@@ -1275,20 +1280,20 @@
     const tempEl = briefingWeatherBox.querySelector('[data-fx-num]');
     if (tempEl) {
       scrambleDecode(tempEl, tempEl.dataset.fxNum || tempEl.textContent, {
-        duration: 1100,
+        duration: 1850,
         delay: baseDelay,
         mode: 'num'
       });
     }
   }
 
-  function runMarketDecodeFX(baseDelay = 300) {
+  function runMarketDecodeFX(baseDelay = 460) {
     if (prefersReducedMotion || !briefingMarketGrid) return;
     briefingMarketGrid.querySelectorAll('.market-card').forEach((card, i) => {
       card.querySelectorAll('[data-fx-num]').forEach((el) => {
         scrambleDecode(el, el.dataset.fxNum || el.textContent, {
-          duration: 1150,
-          delay: baseDelay + i * 210,
+          duration: 1850,
+          delay: baseDelay + i * 420,
           mode: 'num'
         });
       });
@@ -1358,7 +1363,7 @@
           const priceStr = formatMarketPrice(m);
           const chgStr = formatMarketChange(m);
           return `
-            <div class="market-card wf-host dossier-row-fx ${cardCls}" style="--wf-delay: ${180 + idx * 210}ms; --fx-delay: ${140 + idx * 210}ms;">
+            <div class="market-card wf-host dossier-row-fx ${cardCls}" style="--wf-delay: ${260 + idx * 420}ms; --fx-delay: ${200 + idx * 420}ms;">
               ${wireframeSvgHtml(wfColor)}
               <div class="market-top">
                 <span class="market-name">${escapeHtml(m.name)}</span>
@@ -1389,7 +1394,7 @@
             const arrow = item.direction === 'up' ? '▲' : item.direction === 'down' ? '▼' : '-';
             const sign = item.pct > 0 ? '+' : '';
             return `
-              <div class="mover-row dossier-row-fx" style="--fx-delay: ${220 + rIdx * 130}ms;">
+              <div class="mover-row dossier-row-fx" style="--fx-delay: ${320 + rIdx * 240}ms;">
                 <div class="mover-left">
                   <span class="mover-name">${escapeHtml(item.name)}</span>
                   <span class="mover-sub mono">${escapeHtml(item.market || 'KRX')} · ${escapeHtml(formatNumber(item.price, 0))}원</span>
@@ -1402,7 +1407,7 @@
       };
 
       briefingMoversGrid.innerHTML = `
-        <div class="movers-card wf-host is-gainers" style="--wf-delay: 80ms;">
+        <div class="movers-card wf-host is-gainers" style="--wf-delay: 120ms;">
           ${wireframeSvgHtml('#fb7185')}
           <div class="movers-head">
             <span>▲ 대표 상승 주도 종목</span>
@@ -1410,7 +1415,7 @@
           </div>
           <div class="movers-list">${renderMoverRows(gainers, '상승 종목 집계 중')}</div>
         </div>
-        <div class="movers-card wf-host is-losers" style="--wf-delay: 260ms;">
+        <div class="movers-card wf-host is-losers" style="--wf-delay: 520ms;">
           ${wireframeSvgHtml('#60a5fa')}
           <div class="movers-head">
             <span>▼ 대표 하락 주요 종목</span>
@@ -1439,7 +1444,7 @@
           const snippet =
             (Array.isArray(item.summaryPoints) && item.summaryPoints[0]) || item.summary || '';
           return `
-            <button type="button" class="issue-item wf-host dossier-row-fx" data-issue-idx="${idx}" style="--wf-delay: ${120 + idx * 200}ms; --fx-delay: ${100 + idx * 200}ms;">
+            <button type="button" class="issue-item wf-host dossier-row-fx" data-issue-idx="${idx}" style="--wf-delay: ${160 + idx * 380}ms; --fx-delay: ${140 + idx * 380}ms;">
               ${wireframeSvgHtml('#38bdf8')}
               <div class="issue-top-row">
                 <span class="asset-pill asset-${escapeHtml(assetId)}">${escapeHtml(assetLabel)}</span>
@@ -1535,7 +1540,7 @@
                   const snippet =
                     (Array.isArray(item.summaryPoints) && item.summaryPoints[0]) || item.summary || '';
                   return `
-                    <button type="button" class="bnews-item ${animateFeed ? `dossier-row-fx ${immediateCls}` : ''}" data-art-idx="${idx}" style="--fx-delay: ${idx * 115}ms;">
+                    <button type="button" class="bnews-item ${animateFeed ? `dossier-row-fx ${immediateCls}` : ''}" data-art-idx="${idx}" style="--fx-delay: ${idx * 220}ms;">
                       <span class="bnews-idx mono" aria-hidden="true">${num}</span>
                       <span class="bnews-copy">
                         <span class="bnews-title">${escapeHtml(item.title)}</span>
@@ -1568,9 +1573,9 @@
                 .map((item, idx) => {
                   const thumb = item.thumbnail || `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`;
                   return `
-                    <button type="button" class="bvideo-card wf-host ${animateFeed ? `dossier-row-fx ${immediateCls}` : ''}" data-vid-idx="${idx}" style="--fx-delay: ${120 + idx * 190}ms; --wf-delay: ${120 + idx * 190}ms;">
+                    <button type="button" class="bvideo-card wf-host ${animateFeed ? `dossier-row-fx ${immediateCls}` : ''}" data-vid-idx="${idx}" style="--fx-delay: ${160 + idx * 360}ms; --wf-delay: ${160 + idx * 360}ms;">
                       ${wireframeSvgHtml('#fb7185')}
-                      <span class="bvideo-thumb-box ${animateFeed ? `is-holo-scan ${immediateCls}` : ''}" style="--fx-delay: ${220 + idx * 190}ms;" aria-hidden="true">
+                      <span class="bvideo-thumb-box ${animateFeed ? `is-holo-scan ${immediateCls}` : ''}" style="--fx-delay: ${340 + idx * 360}ms;" aria-hidden="true">
                         <img class="bvideo-thumb" src="${escapeHtml(thumb)}" alt="" loading="lazy" />
                         <span class="bvideo-play-btn">
                           <span class="bvideo-play-circle">▶</span>
