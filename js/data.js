@@ -265,7 +265,8 @@ const GOSITE_CATEGORIES = [
         koName: 'CQ-Net 과정평가형',
         url: 'https://c.q-net.or.kr',
         domain: 'c.q-net.or.kr',
-        iconHost: 'www.q-net.or.kr',
+        customSvg:
+          '<svg viewBox="0 0 36 36" fill="none" width="34" height="34"><rect width="36" height="36" rx="8" fill="#0e7490"/><path d="M14.5 14.5a5 5 0 1 0 0 7" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/><circle cx="22.8" cy="18" r="4.8" stroke="#bae6fd" stroke-width="2.3"/><path d="M25.5 21 28.5 24" stroke="#38bdf8" stroke-width="2.3" stroke-linecap="round"/><circle cx="28" cy="9" r="3" fill="#34d399"/></svg>',
         desc: '과정평가형 국가기술자격·일학습병행 교육과정 검색과 내부·외부평가 공식 안내',
         accent: '#06b6d4',
         monogram: 'CQ'
