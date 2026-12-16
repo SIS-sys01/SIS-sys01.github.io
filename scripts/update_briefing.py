@@ -710,8 +710,9 @@ def fetch_gnews_query(query: str, max_items: int = 8, now_kst: dt.datetime = Non
     return preferred if preferred else fallback_excluded[:1]
 
 
-def compute_importance_scores(pool):
-    """교차 보도 빈도 + 공신력 매체 + 핵심 임팩트 키워드 + 최신성 + 요약 충실도로 중요도 산출"""
+def compute_importance_scores(pool, slot: str = "day", prev_urls=None):
+    """시간대별 목적(아침=전날+간밤 24h 종합 / 저녁=오늘 낮 11h 신규 중심) + 교차 보도·공신력 점수 산출"""
+    prev_urls = set(prev_urls or [])
     token_sources = {}
     for item in pool:
         for tok in item["tokens"]:
@@ -726,19 +727,38 @@ def compute_importance_scores(pool):
         hot_tokens = sum(1 for tok in item["tokens"] if len(token_sources.get(tok, set())) >= 2)
         very_hot = sum(1 for tok in item["tokens"] if len(token_sources.get(tok, set())) >= 3)
         score += min(hot_tokens * 4.5, 22.0) + min(very_hot * 5.0, 15.0)
-        # 3) 핵심 임팩트 키워드
+        # 3) 임팩트 키워드
         t_text = f"{item['title']} {item['summary']}"
         impact_hits = sum(1 for kw in HIGH_IMPACT_KEYWORDS if kw in t_text)
         score += min(impact_hits * 5.0, 25.0)
-        # 4) 최신성 (최근 24시간 우대)
+
+        # 4) 시간대별 맞춤 최신성 가중치
         age = item.get("ageHours", 18.0)
-        if age <= 6:
-            score += 14.0
-        elif age <= 18:
-            score += 10.0
-        elif age <= 36:
-            score += 5.0
-        # 5) 실제 본문 요약 보유 가산 (Google News 단문 대비 직접 RSS 우대)
+        if slot == "night":
+            # 저녁 브리핑(18:00): 오늘 낮 동안(최근 약 11시간) 새로 발생한 소식을 최우선
+            if age <= 11.5:
+                score += 24.0
+            elif age <= 16.0:
+                score += 8.0
+            else:
+                score -= 10.0
+            # 아침에 이미 실렸던 기사는 완전 제외하지 않고 가볍게만 감점 (큰 이슈는 재노출 허용)
+            if item.get("url") in prev_urls:
+                score -= 10.0
+        else:
+            # 아침 브리핑(07:30): 간밤(12시간) + 전날 하루(26시간) 종합 보고
+            if age <= 12.0:
+                score += 18.0
+            elif age <= 26.0:
+                score += 13.0
+            elif age <= 36.0:
+                score += 4.0
+            else:
+                score -= 12.0
+            if re.search(r"(뉴욕증시|S&P|나스닥|연준|Fed|FOMC|국제 금|환율|달러)", item.get("title", ""), re.I):
+                score += 4.0
+
+        # 5) 실제 본문 요약 보유 가산
         if len(item.get("summary", "")) >= 60:
             score += 12.0
         item["importance"] = round(score, 1)
@@ -804,7 +824,8 @@ def serialize_article(item: dict, must_read: bool = False, asset: str = None, as
     return out
 
 
-def fetch_trusted_youtube_videos():
+def fetch_trusted_youtube_videos(now_kst: dt.datetime = None):
+    now_kst = now_kst or dt.datetime.now(KST)
     ns = {
         "a": "http://www.w3.org/2005/Atom",
         "yt": "http://www.youtube.com/xml/schemas/2015",
@@ -828,6 +849,7 @@ def fetch_trusted_youtube_videos():
                 if "#shorts" in title.lower():
                     continue
                 pub_dt = parse_pub_datetime(pub)
+                age_hours = max(0.0, (now_kst - pub_dt).total_seconds() / 3600.0) if pub_dt else 18.0
                 videos.append({
                     "type": "video",
                     "videoId": vid,
@@ -839,10 +861,29 @@ def fetch_trusted_youtube_videos():
                     "summary": " ".join(pts) if pts else f"{ch['name']} 공식 유튜브 채널의 최신 브리핑 영상입니다.",
                     "summaryPoints": pts,
                     "time": format_pub_time(pub_dt),
+                    "ageHours": round(age_hours, 2),
                 })
         except Exception as exc:
             print(f"[WARN] YouTube feed '{ch['name']}' failed: {exc}")
     return videos
+
+
+def rank_videos_for_slot(all_videos, slot: str = "day", prev_video_ids=None):
+    """아침(전날+간밤 24h) / 저녁(오늘 낮 11.5h 우선, 아침 중복은 가볍게만 후순위) 순으로 정렬"""
+    prev_video_ids = set(prev_video_ids or [])
+
+    def vid_score(v):
+        age = v.get("ageHours", 18.0)
+        sc = 0.0
+        if slot == "night":
+            sc += 20.0 if age <= 11.5 else (6.0 if age <= 18.0 else -6.0)
+            if v["videoId"] in prev_video_ids:
+                sc -= 8.0
+        else:
+            sc += 16.0 if age <= 12.0 else (12.0 if age <= 26.0 else -4.0)
+        return sc - (age * 0.15)
+
+    return sorted(all_videos, key=vid_score, reverse=True)
 
 
 def pick_videos_for_tab(all_videos, tab_key: str, min_count: int = 4, max_count: int = 6):
@@ -979,25 +1020,49 @@ def build_news_tabs(pool, all_videos, now_kst: dt.datetime):
     return news_out
 
 
-def build_snapshot(slot: str, now_kst: dt.datetime):
+def extract_prev_ids(prev_snap):
+    prev_urls = set()
+    prev_vids = set()
+    if not isinstance(prev_snap, dict):
+        return prev_urls, prev_vids
+    for it in prev_snap.get("marketIssues") or []:
+        if it.get("url"):
+            prev_urls.add(it["url"])
+    for arr in (prev_snap.get("news") or {}).values():
+        for it in arr or []:
+            if it.get("type") == "video" and it.get("videoId"):
+                prev_vids.add(it["videoId"])
+            elif it.get("url"):
+                prev_urls.add(it["url"])
+    return prev_urls, prev_vids
+
+
+def build_snapshot(slot: str, now_kst: dt.datetime, prev_snap=None):
     is_day = slot == "day"
+    prev_urls, prev_vids = extract_prev_ids(prev_snap) if not is_day else (set(), set())
+
     markets = fetch_markets()
     movers = fetch_kr_stock_movers()
     pool = fetch_direct_rss_pool(now_kst)
-    compute_importance_scores(pool)
-    all_videos = fetch_trusted_youtube_videos()
+    compute_importance_scores(pool, slot=slot, prev_urls=prev_urls)
+    all_videos = rank_videos_for_slot(fetch_trusted_youtube_videos(now_kst), slot=slot, prev_video_ids=prev_vids)
 
     market_issues = build_asset_market_issues(pool, all_videos, markets, now_kst)
     news_map = build_news_tabs(pool, all_videos, now_kst)
+
+    # JSON 직렬화 전 내부 계산용 ageHours 정리
+    for arr in news_map.values():
+        for it in arr:
+            it.pop("ageHours", None)
 
     return {
         "slot": slot,
         "label": "Day Briefing · 07:30" if is_day else "Night Briefing · 18:00",
         "title": "오전 07:30 브리핑" if is_day else "저녁 18:00 브리핑",
         "summary": (
-            "한국 날씨와 국내증시·환율·국제 금·S&P500 흐름, 언론사 뉴스와 영상을 한눈에 정리했습니다."
+            "간밤의 글로벌 시장 흐름과 전날부터 이어진 소식, 오늘의 한국 날씨를 종합해 정리했습니다."
             if is_day
-            else "오늘 마감된 국내증시·환율·국제 금·S&P500 흐름과 내일 날씨, 언론사 뉴스와 영상을 정리했습니다."
+            else "오늘 낮 동안 있었던 국내외 소식과 마감된 증시·환율·금값 흐름, 내일 날씨를 종합해 정리했습니다."
         ),
         "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M KST"),
         "dateLabel": now_kst.strftime("%Y년 %m월 %d일"),
@@ -1031,13 +1096,7 @@ def main():
 
     if target_slot == "both":
         snap_day = build_snapshot("day", now_kst)
-        snap_night = {
-            **snap_day,
-            "slot": "night",
-            "label": "Night Briefing · 18:00",
-            "title": "저녁 18:00 브리핑",
-            "summary": "오늘 마감된 국내증시·환율·국제 금·S&P500 흐름과 내일 날씨, 언론사 뉴스와 영상을 정리했습니다.",
-        }
+        snap_night = build_snapshot("night", now_kst, prev_snap=snap_day)
         data = {
             "latestSlot": "day" if (7, 30) <= kst_hm < (18, 0) else "night",
             "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M KST"),
@@ -1045,9 +1104,9 @@ def main():
             "night": snap_night,
         }
     else:
-        snap = build_snapshot(target_slot, now_kst)
         other = "night" if target_slot == "day" else "day"
         other_snap = existing.get(other)
+        snap = build_snapshot(target_slot, now_kst, prev_snap=(existing.get("day") if target_slot == "night" else None))
         if not other_snap:
             other_snap = {
                 **snap,
