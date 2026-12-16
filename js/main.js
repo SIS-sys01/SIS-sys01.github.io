@@ -394,9 +394,15 @@
     filterTabs.querySelectorAll('.filter-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const chosen = btn.dataset.cat || 'all';
-        activeCategory = chosen;
-        // 특정 분류 탭(업무, 영상, 게임, 기타 등)을 직접 누르면 바로 펼쳐서 보여줌
-        if (chosen !== 'all') {
+        if (chosen === 'all' || chosen === activeCategory) {
+          // '전체' 클릭 또는 현재 선택된 탭을 다시 클릭하면 모두 접힌 깔끔한 기본 화면으로 복귀
+          activeCategory = 'all';
+          GOSITE_CATEGORIES.forEach((cat) => {
+            openState[cat.id] = false;
+          });
+        } else {
+          // 특정 분류 탭 클릭 시 아래 프레임이 해당 분류로 즉시 전환되어 쫙 펼쳐짐
+          activeCategory = chosen;
           openState[chosen] = true;
         }
         renderFilterTabs();
@@ -571,7 +577,7 @@
           .join('');
 
         const bodyHtml = isOpen
-          ? `<div class="category-body">
+          ? `<div class="category-body frame-animate">
               <div class="site-grid ${cat.featured ? 'featured-grid' : ''}">
                 ${cardsHtml}
               </div>
@@ -579,7 +585,7 @@
           : '';
 
         return `
-          <div class="category-block ${isOpen ? 'is-open' : 'is-collapsed'}" data-category="${cat.id}">
+          <div class="category-block ${isOpen ? 'is-open' : 'is-collapsed'} ${activeCategory !== 'all' ? 'is-focused-frame' : ''}" data-category="${cat.id}">
             <button
               type="button"
               class="category-header-btn"
@@ -611,15 +617,24 @@
       btn.addEventListener('click', () => {
         const catId = btn.getAttribute('data-toggle-cat');
         if (!catId) return;
-        // 단일 탭 모드에서 접기/펼치기를 누르면 전체 모드로 자연스럽게 토글 반영
+        // 단일 탭 프레임에서 '접기'를 누르면 전체(모두 접힘) 목록으로 깔끔히 복귀
         if (activeCategory !== 'all') {
           activeCategory = 'all';
-          openState[catId] = false;
+          GOSITE_CATEGORIES.forEach((cat) => {
+            openState[cat.id] = false;
+          });
           renderFilterTabs();
           renderGoSites();
           return;
         }
-        openState[catId] = !openState[catId];
+        // 전체 목록에서 접힌 항목을 누르면 해당 분류 프레임으로 바로 전환 (열린 항목이면 접기)
+        if (!openState[catId]) {
+          activeCategory = catId;
+          openState[catId] = true;
+        } else {
+          openState[catId] = false;
+        }
+        renderFilterTabs();
         renderGoSites();
       });
     });

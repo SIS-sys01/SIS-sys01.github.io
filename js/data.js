@@ -47,7 +47,7 @@ const GOSITE_CATEGORIES = [
     enTitle: 'PRIMARY PORTALS',
     badge: 'MAIN',
     featured: true,
-    defaultOpen: true,
+    defaultOpen: false,
     items: [
       {
         name: 'Google',
@@ -111,7 +111,7 @@ const GOSITE_CATEGORIES = [
     enTitle: 'ARTIFICIAL INTELLIGENCE',
     badge: 'AI',
     featured: false,
-    defaultOpen: true,
+    defaultOpen: false,
     items: [
       {
         name: 'Gemini',
