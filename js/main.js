@@ -423,7 +423,7 @@
     const query = searchQuery.trim().toLowerCase();
 
     const blocks = GOSITE_CATEGORIES.filter((cat) => activeCategory === 'all' || cat.id === activeCategory)
-      .map((cat) => {
+      .map((cat, catIdx) => {
         const filteredItems = cat.items.filter((item) => {
           if (!query) return true;
           const subText = item.subApps ? item.subApps.map((s) => s.name).join(' ') : '';
@@ -437,8 +437,9 @@
         // 검색 중이거나 특정 탭을 선택한 경우에는 자동 펼침, 전체 보기에서는 openState 따름
         const isOpen = query.length > 0 || activeCategory !== 'all' ? true : Boolean(openState[cat.id]);
 
+        const animateDeal = query.length === 0;
         const cardsHtml = filteredItems
-          .map((site) => {
+          .map((site, cardIdx) => {
             const host = site.iconHost || site.domain.split('/')[0];
             const iconHtml = site.customSvg
               ? site.customSvg
@@ -531,8 +532,8 @@
 
             return `
               <div
-                class="site-card ${cat.featured ? 'is-featured' : ''} ${isComplex ? 'has-footer' : ''}"
-                style="--card-accent: ${escapeHtml(site.accent)}"
+                class="site-card ${cat.featured ? 'is-featured' : ''} ${isComplex ? 'has-footer' : ''} ${animateDeal ? 'card-deal' : ''}"
+                style="--card-accent: ${escapeHtml(site.accent)}; --deal-delay: ${Math.min(cardIdx, 12) * 38}ms"
               >
                 <div class="site-card-top">
                   <a
@@ -577,7 +578,7 @@
           .join('');
 
         const bodyHtml = isOpen
-          ? `<div class="category-body frame-animate">
+          ? `<div class="category-body">
               <div class="site-grid ${cat.featured ? 'featured-grid' : ''}">
                 ${cardsHtml}
               </div>
@@ -585,7 +586,11 @@
           : '';
 
         return `
-          <div class="category-block ${isOpen ? 'is-open' : 'is-collapsed'} ${activeCategory !== 'all' ? 'is-focused-frame' : ''}" data-category="${cat.id}">
+          <div
+            class="category-block ${isOpen ? 'is-open' : 'is-collapsed'} ${activeCategory !== 'all' ? 'is-focused-frame' : ''} ${animateDeal && !isOpen ? 'row-deal' : ''}"
+            data-category="${cat.id}"
+            style="--row-delay: ${catIdx * 28}ms"
+          >
             <button
               type="button"
               class="category-header-btn"

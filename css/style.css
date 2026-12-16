@@ -1195,23 +1195,46 @@ input {
 .category-block.is-focused-frame {
   padding: 1.05rem;
   border-radius: var(--radius-lg);
-  background: rgba(7, 13, 26, 0.62);
-  border: 1px solid rgba(56, 189, 248, 0.28);
-  box-shadow: 0 16px 40px rgba(2, 6, 23, 0.5), 0 0 24px rgba(56, 189, 248, 0.08);
+  background: rgba(7, 13, 26, 0.54);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  box-shadow: 0 16px 36px rgba(2, 6, 23, 0.44);
 }
 
-.frame-animate {
-  animation: frameSwitchIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+/* 딜러가 카드를 빠르게 쫙 뿌리듯 순차적으로 펼쳐지는 카드 캐스케이드 모션 */
+.card-deal {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: cardDealIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) var(--deal-delay, 0ms) both;
 }
 
-@keyframes frameSwitchIn {
+.row-deal {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: rowDealIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) var(--row-delay, 0ms) both;
+}
+
+@keyframes cardDealIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-14px, -18px, 0) scale(0.93) rotate(-1.2deg);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes rowDealIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translate3d(-10px, -6px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
