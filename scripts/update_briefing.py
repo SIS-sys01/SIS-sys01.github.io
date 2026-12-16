@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KSIS Day (07:00 KST) / Night (18:00 KST) 자동 브리핑 수집기 v3
+KSIS Day (07:30 KST) / Night (18:00 KST) 자동 브리핑 수집기 v3
 - Python 표준 라이브러리만 사용 (외부 패키지 불필요)
 - 주요 기능:
   1) 한국 14개 주요 지역 날씨 (Open-Meteo 무료 API)

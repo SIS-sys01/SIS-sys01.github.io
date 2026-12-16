@@ -900,7 +900,7 @@
   }
 
   /* ======================================================================
-     9. Day (07:00) / Night (18:00) 브리핑 전광판 + 상세 팝업 + 메일 구독
+     9. Day (07:30) / Night (18:00) 브리핑 전광판 + 상세 팝업 + 메일 구독
      ====================================================================== */
   function formatNumber(num, decimals) {
     if (num === null || num === undefined || Number.isNaN(Number(num))) return '--';
@@ -992,7 +992,7 @@
     }
     if (briefingDocId) {
       const dateDigits = (snap.updatedAt || '').replace(/[^0-9]/g, '').slice(0, 8) || 'LIVE';
-      const slotCode = activeBriefingSlot === 'day' ? 'AM07' : 'PM18';
+      const slotCode = activeBriefingSlot === 'day' ? 'AM0730' : 'PM1800';
       briefingDocId.textContent = `DOC KSIS-${dateDigits}-${slotCode}`;
     }
     if (briefingModalTitle) briefingModalTitle.textContent = snap.title;
