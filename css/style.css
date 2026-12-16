@@ -2333,7 +2333,7 @@ svg.sub-app-icon {
 }
 
 .dossier-shell.is-booting .dossier-scan-beam {
-  animation: dossierBeamSweep 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: dossierBeamSweep 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes dossierBeamSweep {
@@ -2353,7 +2353,21 @@ svg.sub-app-icon {
   }
 }
 
-/* 와이어프레임 선 드로잉 호스트 (섹션·카드·표 테두리가 레이저 선으로 그려짐) */
+/* 위->아래 순차 스테이지 대기 상태 (스테이지가 활성화될 때 차례로 형성됨) */
+.dossier-shell.is-sequenced .dossier-section,
+.dossier-shell.is-sequenced .dossier-substage {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dossier-shell.is-sequenced .dossier-section.is-stage-active,
+.dossier-shell.is-sequenced .dossier-substage.is-stage-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 와이어프레임 선 드로잉 호스트 (해당 스테이지가 켜질 때만 레이저 선 드로잉 실행!) */
 .wf-host {
   position: relative;
 }
@@ -2371,27 +2385,28 @@ svg.sub-app-icon {
 .wf-frame rect {
   fill: none;
   stroke: var(--wf-color, #38bdf8);
-  stroke-width: 1.15;
+  stroke-width: 1.25;
   vector-effect: non-scaling-stroke;
   stroke-dasharray: 100;
   stroke-dashoffset: 100;
   opacity: 0;
-  filter: drop-shadow(0 0 6px var(--wf-color, #38bdf8));
+  filter: drop-shadow(0 0 7px var(--wf-color, #38bdf8));
 }
 
-.dossier-shell.is-booting .wf-frame rect,
-.wf-host.is-drawing .wf-frame rect {
-  animation: wireframeTrace 1.45s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) forwards;
+.is-stage-active > .wf-frame rect,
+.is-stage-active .wf-host > .wf-frame rect,
+.wf-host.is-drawing > .wf-frame rect {
+  animation: wireframeTrace 1.55s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) forwards;
 }
 
 @keyframes wireframeTrace {
   0% {
     stroke-dashoffset: 100;
-    opacity: 0.95;
+    opacity: 0.98;
   }
-  65% {
+  68% {
     stroke-dashoffset: 0;
-    opacity: 0.9;
+    opacity: 0.92;
   }
   100% {
     stroke-dashoffset: 0;
@@ -2399,9 +2414,14 @@ svg.sub-app-icon {
   }
 }
 
-/* 섹션 헤더 구분선 좌->우 레이저 확장 */
-.dossier-shell.is-booting .dossier-sec-line {
-  animation: secLineDraw 1.25s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 220ms) both;
+/* 섹션 헤더 구분선 좌->우 레이저 확장 (해당 스테이지 활성화 시) */
+.dossier-shell.is-sequenced .dossier-sec-line {
+  transform: scaleX(0);
+  opacity: 0.2;
+}
+
+.dossier-section.is-stage-active .dossier-sec-line {
+  animation: secLineDraw 1.35s cubic-bezier(0.22, 1, 0.36, 1) 180ms forwards;
 }
 
 @keyframes secLineDraw {
@@ -2488,21 +2508,27 @@ svg.sub-app-icon {
   opacity: 1;
 }
 
-.dossier-shell.is-booting .spark-line {
+.dossier-shell.is-sequenced .spark-line {
   stroke-dashoffset: 100;
-  animation: sparkDraw 1.55s cubic-bezier(0.22, 1, 0.36, 1) var(--spark-delay, 320ms) forwards;
 }
 
-.dossier-shell.is-booting .spark-area {
+.dossier-shell.is-sequenced .spark-area,
+.dossier-shell.is-sequenced .spark-dot {
   opacity: 0;
-  animation: sparkAreaIn 0.9s ease calc(var(--spark-delay, 320ms) + 640ms) forwards;
 }
 
-.dossier-shell.is-booting .spark-dot {
-  opacity: 0;
+.is-stage-active .spark-line {
+  animation: sparkDraw 1.65s cubic-bezier(0.22, 1, 0.36, 1) var(--spark-delay, 320ms) forwards;
+}
+
+.is-stage-active .spark-area {
+  animation: sparkAreaIn 0.95s ease calc(var(--spark-delay, 320ms) + 720ms) forwards;
+}
+
+.is-stage-active .spark-dot {
   transform-box: fill-box;
   transform-origin: center;
-  animation: sparkDotPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--spark-delay, 320ms) + 1250ms) forwards;
+  animation: sparkDotPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--spark-delay, 320ms) + 1350ms) forwards;
 }
 
 @keyframes sparkDraw {
@@ -2534,16 +2560,20 @@ svg.sub-app-icon {
   }
 }
 
-/* 보고서 행·카드 순차 스캔 등장 */
+/* 보고서 행·카드 순차 스캔 등장 (해당 스테이지 활성화 시 시작) */
 .dossier-row-fx {
   opacity: 0;
-  animation: dossierRowIn 0.68s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 0ms) forwards;
+}
+
+.is-stage-active .dossier-row-fx,
+.dossier-row-fx.is-now-active {
+  animation: dossierRowIn 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 0ms) forwards;
 }
 
 @keyframes dossierRowIn {
   from {
     opacity: 0;
-    transform: translate3d(-10px, 6px, 0);
+    transform: translate3d(-12px, 8px, 0);
     filter: brightness(1.35);
   }
   to {
@@ -2553,8 +2583,13 @@ svg.sub-app-icon {
   }
 }
 
-/* 언론사 유튜브 썸네일 홀로그램 레이저 스캔 현상 효과 */
-.bvideo-thumb-box.is-holo-scan::after {
+/* 언론사 유튜브 썸네일 홀로그램 레이저 스캔 현상 효과 (영상 스테이지 진입 시 실행) */
+.bvideo-thumb-box.is-holo-scan .bvideo-thumb {
+  clip-path: inset(0 0 100% 0);
+}
+
+.is-stage-active .bvideo-thumb-box.is-holo-scan::after,
+.bvideo-thumb-box.is-holo-scan.is-now-active::after {
   content: '';
   position: absolute;
   left: 0;
@@ -2565,11 +2600,12 @@ svg.sub-app-icon {
   box-shadow: 0 0 12px 3px rgba(56, 189, 248, 0.85);
   pointer-events: none;
   z-index: 3;
-  animation: holoThumbScan 1.25s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 140ms) forwards;
+  animation: holoThumbScan 1.35s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 160ms) forwards;
 }
 
-.bvideo-thumb-box.is-holo-scan .bvideo-thumb {
-  animation: holoThumbReveal 1.25s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 140ms) both;
+.is-stage-active .bvideo-thumb-box.is-holo-scan .bvideo-thumb,
+.bvideo-thumb-box.is-holo-scan.is-now-active .bvideo-thumb {
+  animation: holoThumbReveal 1.35s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 160ms) forwards;
 }
 
 @keyframes holoThumbScan {
@@ -4142,9 +4178,11 @@ svg.sub-app-icon {
   }
 
   .reveal,
-  .dossier-row-fx {
-    opacity: 1;
-    transform: none;
+  .dossier-row-fx,
+  .dossier-shell.is-sequenced .dossier-section,
+  .dossier-shell.is-sequenced .dossier-substage {
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   .wf-frame,

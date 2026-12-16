@@ -988,6 +988,7 @@
      ====================================================================== */
   const activeFxRafs = new Set();
   const activeFxTimers = new Set();
+  let dossierScrollObs = null;
   const prefersReducedMotion =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -996,6 +997,10 @@
     activeFxRafs.clear();
     activeFxTimers.forEach((id) => window.clearTimeout(id));
     activeFxTimers.clear();
+    if (dossierScrollObs) {
+      dossierScrollObs.disconnect();
+      dossierScrollObs = null;
+    }
     if (briefingModal) {
       briefingModal.querySelectorAll('.is-decoding, .is-typing-cursor').forEach((el) => {
         el.classList.remove('is-decoding', 'is-typing-cursor');
@@ -1033,8 +1038,8 @@
 
       function frame(now) {
         const progress = Math.min(1, (now - startTime) / duration);
-        // 약 36ms 간격으로 암호 글자를 갱신해 눈으로 해독 과정이 또렷하게 보이도록 조절
-        if (progress >= 1 || now - lastTick >= 36) {
+        // 약 48ms 간격으로 암호 글자를 갱신해 눈으로 해독 과정이 또렷하게 보이도록 조절
+        if (progress >= 1 || now - lastTick >= 48) {
           lastTick = now;
           const lockedCount = Math.floor(progress * text.length);
           let out = '';
@@ -1137,7 +1142,7 @@
     const strokeHex = m.direction === 'up' ? '#fb7185' : m.direction === 'down' ? '#60a5fa' : '#38bdf8';
 
     return `
-      <div class="market-spark-wrap" aria-hidden="true" style="--spark-delay: ${340 + idx * 110}ms;">
+      <div class="market-spark-wrap" aria-hidden="true" style="--spark-delay: ${260 + idx * 210}ms;">
         <svg class="market-spark-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
           <defs>
             <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
@@ -1154,44 +1159,112 @@
     `;
   }
 
-  /* 보고서 열기 시 전체 최첨단 부팅 연출 트리거 */
-  function triggerDossierBootFX(snap) {
-    if (prefersReducedMotion || !dossierShell || !snap) return;
+  function activateSectionHeaderFX(secEl) {
+    if (!secEl) return;
+    const cipherEl = secEl.querySelector('[data-fx-cipher]');
+    const typeEl = secEl.querySelector('[data-fx-type]');
+    if (cipherEl) {
+      const txt = cipherEl.dataset.finalText || cipherEl.textContent;
+      cipherEl.dataset.finalText = txt;
+      scrambleDecode(cipherEl, txt, { duration: 1050, delay: 80, mode: 'cipher' });
+    }
+    if (typeEl) {
+      const txt = typeEl.dataset.finalText || typeEl.textContent;
+      typeEl.dataset.finalText = txt;
+      typewriterStream(typeEl, txt, { duration: 950, delay: 220 });
+    }
+  }
 
-    // 스캔 빔 + 와이어프레임 + 스파크라인 애니메이션 깔끔하게 재시작
+  /* 보고서 열기 시 위->아래 차례로 흐르는 시네마틱 시퀀스 + 스크롤 연동 순차 생성 */
+  function triggerDossierBootFX(snap) {
+    if (!dossierShell || !snap) return;
+
+    // 모든 스테이지 상태 초기화
+    const allStages = dossierShell.querySelectorAll('.dossier-section, .dossier-substage');
+    allStages.forEach((el) => el.classList.remove('is-stage-active'));
+
+    if (prefersReducedMotion) {
+      dossierShell.classList.remove('is-sequenced', 'is-booting');
+      allStages.forEach((el) => el.classList.add('is-stage-active'));
+      return;
+    }
+
     dossierShell.classList.remove('is-booting');
+    dossierShell.classList.add('is-sequenced');
     void dossierShell.offsetWidth;
     dossierShell.classList.add('is-booting');
 
-    // 상단 마스트헤드 암호 해독 + 요약문 타자 (여유 있게 감상 가능한 0.5배속)
+    // [STAGE 0 · 0.0초] 상단 마스트헤드: 문서ID -> 타임스탬프 -> 브리핑 제목 -> 요약문 차례로
     if (briefingDocId) {
-      scrambleDecode(briefingDocId, briefingDocId.textContent, { duration: 960, delay: 40, mode: 'cipher' });
+      scrambleDecode(briefingDocId, briefingDocId.textContent, { duration: 1050, delay: 40, mode: 'cipher' });
     }
     if (briefingUpdatedAt) {
-      scrambleDecode(briefingUpdatedAt, briefingUpdatedAt.textContent, { duration: 1040, delay: 80, mode: 'cipher' });
+      scrambleDecode(briefingUpdatedAt, briefingUpdatedAt.textContent, { duration: 1150, delay: 180, mode: 'cipher' });
     }
     if (briefingModalTitle) {
-      scrambleDecode(briefingModalTitle, snap.title, { duration: 960, delay: 120, mode: 'cipher' });
+      scrambleDecode(briefingModalTitle, snap.title, { duration: 1100, delay: 340, mode: 'cipher' });
     }
     if (briefingSummary) {
-      typewriterStream(briefingSummary, snap.summary, { duration: 1280, delay: 220 });
+      typewriterStream(briefingSummary, snap.summary, { duration: 1450, delay: 540 });
     }
 
-    // 01 / 02 / 03 섹션 영문 암호 해독 + 한글 제목 타자
-    dossierShell.querySelectorAll('[data-fx-cipher]').forEach((el, i) => {
-      const txt = el.dataset.finalText || el.textContent;
-      el.dataset.finalText = txt;
-      scrambleDecode(el, txt, { duration: 880, delay: 220 + i * 180, mode: 'cipher' });
-    });
-    dossierShell.querySelectorAll('[data-fx-type]').forEach((el, i) => {
-      const txt = el.dataset.finalText || el.textContent;
-      el.dataset.finalText = txt;
-      typewriterStream(el, txt, { duration: 840, delay: 300 + i * 180 });
-    });
+    // [STAGE 1 · 1.05초] SECTION 01 대한민국 기상 현황 차례로 그려짐
+    const sec1 = document.getElementById('dossier-sec-1');
+    scheduleFxTimeout(() => {
+      if (sec1) {
+        sec1.classList.add('is-stage-active');
+        activateSectionHeaderFX(sec1);
+        runWeatherDecodeFX(320);
+      }
+    }, 1050);
 
-    // 날씨 기온 + 6대 금융 지표 수치 숫자 암호 해독
-    runWeatherDecodeFX(280);
-    runMarketDecodeFX(360);
+    // [STAGE 2 · 2.25초] SECTION 02 금융 6대 지표 카드(1->6 순차 선 드로잉 + 숫자 해독 + 추세선 그래프)
+    const sec2 = document.getElementById('dossier-sec-2');
+    scheduleFxTimeout(() => {
+      if (sec2) {
+        sec2.classList.add('is-stage-active');
+        activateSectionHeaderFX(sec2);
+        runMarketDecodeFX(320);
+      }
+    }, 2250);
+
+    // [STAGE 3+ · 스크롤 도달 시 차례로 형성] 대표 종목 -> 4대 자산 브리핑 -> 03 뉴스 -> 영상 홀로그램 스캔
+    const scrollStages = Array.from(dossierShell.querySelectorAll('[data-scroll-stage]'));
+    if ('IntersectionObserver' in window && briefingScrollBody && scrollStages.length > 0) {
+      const revealedSet = new Set();
+      dossierScrollObs = new IntersectionObserver(
+        (entries) => {
+          const newlyVisible = entries
+            .filter((entry) => entry.isIntersecting && !revealedSet.has(entry.target))
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+
+          newlyVisible.forEach((entry, orderIdx) => {
+            const target = entry.target;
+            revealedSet.add(target);
+            if (dossierScrollObs) dossierScrollObs.unobserve(target);
+            // 이미 첫 화면에 걸려있다면 Stage 2 이후에 자연스럽게 이어지도록 지연
+            const stageDelay = orderIdx * 320;
+            scheduleFxTimeout(() => {
+              target.classList.add('is-stage-active');
+              if (target.classList.contains('dossier-section')) {
+                activateSectionHeaderFX(target);
+              }
+            }, stageDelay);
+          });
+        },
+        { root: briefingScrollBody, threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+      );
+
+      // Stage 2 시작 이후부터 하단 스크롤 관찰 개시 (위->아래 순서 절대 보장!)
+      scheduleFxTimeout(() => {
+        if (!dossierScrollObs) return;
+        scrollStages.forEach((el) => dossierScrollObs.observe(el));
+      }, 2800);
+    } else {
+      scheduleFxTimeout(() => {
+        scrollStages.forEach((el) => el.classList.add('is-stage-active'));
+      }, 3200);
+    }
   }
 
   function runWeatherDecodeFX(baseDelay = 0) {
@@ -1202,20 +1275,22 @@
     const tempEl = briefingWeatherBox.querySelector('[data-fx-num]');
     if (tempEl) {
       scrambleDecode(tempEl, tempEl.dataset.fxNum || tempEl.textContent, {
-        duration: 920,
+        duration: 1100,
         delay: baseDelay,
         mode: 'num'
       });
     }
   }
 
-  function runMarketDecodeFX(baseDelay = 320) {
+  function runMarketDecodeFX(baseDelay = 300) {
     if (prefersReducedMotion || !briefingMarketGrid) return;
-    briefingMarketGrid.querySelectorAll('[data-fx-num]').forEach((el, i) => {
-      scrambleDecode(el, el.dataset.fxNum || el.textContent, {
-        duration: 1000,
-        delay: baseDelay + i * 90,
-        mode: 'num'
+    briefingMarketGrid.querySelectorAll('.market-card').forEach((card, i) => {
+      card.querySelectorAll('[data-fx-num]').forEach((el) => {
+        scrambleDecode(el, el.dataset.fxNum || el.textContent, {
+          duration: 1150,
+          delay: baseDelay + i * 210,
+          mode: 'num'
+        });
       });
     });
   }
@@ -1283,7 +1358,7 @@
           const priceStr = formatMarketPrice(m);
           const chgStr = formatMarketChange(m);
           return `
-            <div class="market-card wf-host ${cardCls}" style="--wf-delay: ${320 + idx * 90}ms;">
+            <div class="market-card wf-host dossier-row-fx ${cardCls}" style="--wf-delay: ${180 + idx * 210}ms; --fx-delay: ${140 + idx * 210}ms;">
               ${wireframeSvgHtml(wfColor)}
               <div class="market-top">
                 <span class="market-name">${escapeHtml(m.name)}</span>
@@ -1314,7 +1389,7 @@
             const arrow = item.direction === 'up' ? '▲' : item.direction === 'down' ? '▼' : '-';
             const sign = item.pct > 0 ? '+' : '';
             return `
-              <div class="mover-row ${animateBoot ? 'dossier-row-fx' : ''}" style="--fx-delay: ${500 + rIdx * 90}ms;">
+              <div class="mover-row dossier-row-fx" style="--fx-delay: ${220 + rIdx * 130}ms;">
                 <div class="mover-left">
                   <span class="mover-name">${escapeHtml(item.name)}</span>
                   <span class="mover-sub mono">${escapeHtml(item.market || 'KRX')} · ${escapeHtml(formatNumber(item.price, 0))}원</span>
@@ -1327,7 +1402,7 @@
       };
 
       briefingMoversGrid.innerHTML = `
-        <div class="movers-card wf-host is-gainers" style="--wf-delay: 460ms;">
+        <div class="movers-card wf-host is-gainers" style="--wf-delay: 80ms;">
           ${wireframeSvgHtml('#fb7185')}
           <div class="movers-head">
             <span>▲ 대표 상승 주도 종목</span>
@@ -1335,7 +1410,7 @@
           </div>
           <div class="movers-list">${renderMoverRows(gainers, '상승 종목 집계 중')}</div>
         </div>
-        <div class="movers-card wf-host is-losers" style="--wf-delay: 540ms;">
+        <div class="movers-card wf-host is-losers" style="--wf-delay: 260ms;">
           ${wireframeSvgHtml('#60a5fa')}
           <div class="movers-head">
             <span>▼ 대표 하락 주요 종목</span>
@@ -1364,7 +1439,7 @@
           const snippet =
             (Array.isArray(item.summaryPoints) && item.summaryPoints[0]) || item.summary || '';
           return `
-            <button type="button" class="issue-item wf-host ${animateBoot ? 'dossier-row-fx' : ''}" data-issue-idx="${idx}" style="--wf-delay: ${600 + idx * 110}ms; --fx-delay: ${580 + idx * 110}ms;">
+            <button type="button" class="issue-item wf-host dossier-row-fx" data-issue-idx="${idx}" style="--wf-delay: ${120 + idx * 200}ms; --fx-delay: ${100 + idx * 200}ms;">
               ${wireframeSvgHtml('#38bdf8')}
               <div class="issue-top-row">
                 <span class="asset-pill asset-${escapeHtml(assetId)}">${escapeHtml(assetLabel)}</span>
@@ -1396,8 +1471,14 @@
     // 모션 실행 분기
     if (animateBoot) {
       triggerDossierBootFX(snap);
-    } else if (animateWeatherOnly) {
-      runWeatherDecodeFX(0);
+    } else {
+      if (dossierShell) {
+        dossierShell.classList.remove('is-sequenced');
+        dossierShell.querySelectorAll('.dossier-section, .dossier-substage').forEach((el) => el.classList.add('is-stage-active'));
+      }
+      if (animateWeatherOnly) {
+        runWeatherDecodeFX(0);
+      }
     }
   }
 
@@ -1437,7 +1518,8 @@
       return;
     }
 
-    // 1) 기사 섹션 (순차 스캔 모션 적용)
+    // 1) 기사 섹션 (순차 스캔 모션 — 탭 전환 시 즉시 활성화, 최초 열기 시 스크롤 스테이지 따름)
+    const immediateCls = opts.immediate ? 'is-now-active' : '';
     const articlesSectionHtml =
       articles.length > 0
         ? `
@@ -1453,7 +1535,7 @@
                   const snippet =
                     (Array.isArray(item.summaryPoints) && item.summaryPoints[0]) || item.summary || '';
                   return `
-                    <button type="button" class="bnews-item ${animateFeed ? 'dossier-row-fx' : ''}" data-art-idx="${idx}" style="--fx-delay: ${idx * 75}ms;">
+                    <button type="button" class="bnews-item ${animateFeed ? `dossier-row-fx ${immediateCls}` : ''}" data-art-idx="${idx}" style="--fx-delay: ${idx * 115}ms;">
                       <span class="bnews-idx mono" aria-hidden="true">${num}</span>
                       <span class="bnews-copy">
                         <span class="bnews-title">${escapeHtml(item.title)}</span>
@@ -1472,11 +1554,11 @@
         `
         : '';
 
-    // 2) 언론사 브리핑 영상 섹션 (2열 16:9 카드 + 홀로그램 레이저 스캔 썸네일)
+    // 2) 언론사 브리핑 영상 섹션 (2열 16:9 카드 + 스크롤 도달 시 홀로그램 레이저 스캔 썸네일)
     const videosSectionHtml =
       videos.length > 0
         ? `
-          <div class="bfeed-group">
+          <div class="bfeed-group dossier-substage ${opts.immediate ? 'is-stage-active' : ''}" data-scroll-stage="videos">
             <div class="bfeed-group-head is-video-head mono">
               <span>▶ 언론사 브리핑 영상</span>
               <span>${videos.length} VIDEOS</span>
@@ -1486,9 +1568,9 @@
                 .map((item, idx) => {
                   const thumb = item.thumbnail || `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`;
                   return `
-                    <button type="button" class="bvideo-card wf-host ${animateFeed ? 'dossier-row-fx is-drawing' : ''}" data-vid-idx="${idx}" style="--fx-delay: ${140 + idx * 115}ms; --wf-delay: ${140 + idx * 115}ms;">
+                    <button type="button" class="bvideo-card wf-host ${animateFeed ? `dossier-row-fx ${immediateCls}` : ''}" data-vid-idx="${idx}" style="--fx-delay: ${120 + idx * 190}ms; --wf-delay: ${120 + idx * 190}ms;">
                       ${wireframeSvgHtml('#fb7185')}
-                      <span class="bvideo-thumb-box ${animateFeed ? 'is-holo-scan' : ''}" style="--fx-delay: ${180 + idx * 115}ms;" aria-hidden="true">
+                      <span class="bvideo-thumb-box ${animateFeed ? `is-holo-scan ${immediateCls}` : ''}" style="--fx-delay: ${220 + idx * 190}ms;" aria-hidden="true">
                         <img class="bvideo-thumb" src="${escapeHtml(thumb)}" alt="" loading="lazy" />
                         <span class="bvideo-play-btn">
                           <span class="bvideo-play-circle">▶</span>
@@ -1685,7 +1767,10 @@
   function closeBriefingModal() {
     if (!briefingModal || briefingModal.hidden) return;
     stopBriefingMotionFX();
-    if (dossierShell) dossierShell.classList.remove('is-booting');
+    if (dossierShell) {
+      dossierShell.classList.remove('is-booting', 'is-sequenced');
+      dossierShell.querySelectorAll('.is-stage-active').forEach((el) => el.classList.remove('is-stage-active'));
+    }
     briefingModal.hidden = true;
     document.body.style.overflow = '';
   }
@@ -1761,7 +1846,7 @@
     briefingNewsTabs.querySelectorAll('.bnews-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeNewsTab = btn.dataset.news || 'headline';
-        renderBriefingNews(getActiveSnapshot(), { animateFeed: true });
+        renderBriefingNews(getActiveSnapshot(), { animateFeed: true, immediate: true });
       });
     });
   }
