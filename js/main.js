@@ -71,6 +71,10 @@
   const readerModalTitle = document.getElementById('reader-modal-title');
   const readerModalBody = document.getElementById('reader-modal-body');
   const subscribeModal = document.getElementById('subscribe-modal');
+  const subscribeModalPanel = document.getElementById('subscribe-modal-panel');
+  const subscribeModalCode = document.getElementById('subscribe-modal-code');
+  const subscribeModalTitle = document.getElementById('subscribe-modal-title');
+  const subscribeModalSubtitle = document.getElementById('subscribe-modal-subtitle');
   const subscribeModalClose = document.getElementById('subscribe-modal-close');
   const subForm = document.getElementById('briefing-subscribe-form');
   const subRegionSelect = document.getElementById('sub-region');
@@ -609,9 +613,10 @@
 
             return `
               <div
-                class="site-card ${cat.featured ? 'is-featured' : ''} ${isComplex ? 'has-footer' : ''} ${animateDeal ? 'card-deal' : ''}"
-                style="--card-accent: ${escapeHtml(site.accent)}; --deal-delay: ${Math.min(cardIdx, 12) * 38}ms"
+                class="site-card wf-host ${cat.featured ? 'is-featured' : ''} ${isComplex ? 'has-footer' : ''} ${animateDeal ? 'card-deal' : ''}"
+                style="--card-accent: ${escapeHtml(site.accent)}; --wf-color: ${escapeHtml(site.accent)}; --deal-delay: ${Math.min(cardIdx, 12) * 95}ms"
               >
+                ${animateDeal ? `<svg class="wf-frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="0.6" y="0.6" width="98.8" height="98.8" rx="3" ry="3" pathLength="100" /></svg>` : ''}
                 <div class="site-card-top">
                   <a
                     href="${escapeHtml(site.url)}"
@@ -627,7 +632,7 @@
                         ${site.koName && site.koName !== site.name ? `<span class="site-ko">${escapeHtml(site.koName)}</span>` : ''}
                       </div>
                       <p class="site-desc">${escapeHtml(site.desc)}</p>
-                      <span class="site-domain">${escapeHtml(site.domain)}</span>
+                      <span class="site-domain" data-hub-cipher="${escapeHtml(site.domain)}">${escapeHtml(site.domain)}</span>
                     </div>
                   </a>
                   <div class="site-card-actions">
@@ -664,10 +669,11 @@
 
         return `
           <div
-            class="category-block ${isOpen ? 'is-open' : 'is-collapsed'} ${activeCategory !== 'all' ? 'is-focused-frame' : ''} ${animateDeal && !isOpen ? 'row-deal' : ''}"
+            class="category-block wf-host ${isOpen ? 'is-open' : 'is-collapsed'} ${activeCategory !== 'all' ? 'is-focused-frame' : ''} ${animateDeal && !isOpen ? 'row-deal' : ''}"
             data-category="${cat.id}"
-            style="--row-delay: ${catIdx * 28}ms"
+            style="--row-delay: ${catIdx * 45}ms"
           >
+            ${activeCategory !== 'all' ? `<svg class="wf-frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="0.4" y="0.4" width="99.2" height="99.2" rx="2.2" ry="2.2" pathLength="100" /></svg>` : ''}
             <button
               type="button"
               class="category-header-btn"
@@ -675,9 +681,9 @@
               aria-expanded="${isOpen}"
             >
               <span class="category-badge">${escapeHtml(cat.badge)}</span>
-              <span class="category-title">${escapeHtml(cat.title)}</span>
+              <span class="category-title" data-hub-type="${escapeHtml(cat.title)}">${escapeHtml(cat.title)}</span>
               <span class="category-count mono">${filteredItems.length}</span>
-              <span class="category-en">${escapeHtml(cat.enTitle)}</span>
+              <span class="category-en" data-hub-cipher="${escapeHtml(cat.enTitle)}">${escapeHtml(cat.enTitle)}</span>
               <span class="category-toggle-label">
                 <span>${isOpen ? '접기' : '펼치기'}</span>
                 <span class="chevron" aria-hidden="true">${isOpen ? '▲' : '▼'}</span>
@@ -734,6 +740,11 @@
         }
       });
     });
+
+    // 특정 하위 카테고리 선택 시 위->아래 순차 암호 해독 & 타자 & 카드 도메인 해독 모션 실행
+    if (activeCategory !== 'all' && query.length === 0 && typeof runTacticalHubCategoryFX === 'function') {
+      runTacticalHubCategoryFX();
+    }
   }
 
   if (searchInput) {
@@ -1928,6 +1939,83 @@
     document.body.style.overflow = '';
   }
 
+  /* Tactical Hub 하위 카테고리 / 메일 브리핑 전용 FX 풀 */
+  const hubFxRafs = new Set();
+  const hubFxTimers = new Set();
+  const subFxRafs = new Set();
+  const subFxTimers = new Set();
+
+  function stopPoolFX(rafPool, timerPool, rootEl) {
+    rafPool.forEach((id) => window.cancelAnimationFrame(id));
+    rafPool.clear();
+    timerPool.forEach((id) => window.clearTimeout(id));
+    timerPool.clear();
+    if (rootEl) {
+      rootEl.querySelectorAll('.is-decoding, .is-typing-cursor').forEach((el) => {
+        el.classList.remove('is-decoding', 'is-typing-cursor');
+      });
+    }
+  }
+
+  function runTacticalHubCategoryFX() {
+    stopPoolFX(hubFxRafs, hubFxTimers, gositeContainer);
+    if (prefersReducedMotion || !gositeContainer) return;
+    const hubOpts = { rafPool: hubFxRafs, timerPool: hubFxTimers };
+
+    const catTitle = gositeContainer.querySelector('[data-hub-type]');
+    const catEn = gositeContainer.querySelector('.category-en[data-hub-cipher]');
+    if (catTitle) {
+      typewriterStream(catTitle, catTitle.dataset.hubType || catTitle.textContent, {
+        ...hubOpts,
+        duration: 750,
+        delay: 40
+      });
+    }
+    if (catEn) {
+      scrambleDecode(catEn, catEn.dataset.hubCipher || catEn.textContent, {
+        ...hubOpts,
+        duration: 1050,
+        delay: 80,
+        mode: 'cipher'
+      });
+    }
+
+    gositeContainer.querySelectorAll('.site-domain[data-hub-cipher]').forEach((el, idx) => {
+      scrambleDecode(el, el.dataset.hubCipher || el.textContent, {
+        ...hubOpts,
+        duration: 950,
+        delay: 200 + Math.min(idx, 10) * 95,
+        mode: 'cipher'
+      });
+    });
+  }
+
+  function runSubscribeModalFX() {
+    stopPoolFX(subFxRafs, subFxTimers, subscribeModal);
+    if (prefersReducedMotion || !subscribeModalPanel) return;
+    const subOpts = { rafPool: subFxRafs, timerPool: subFxTimers };
+
+    subscribeModalPanel.classList.remove('is-booting', 'is-drawing');
+    void subscribeModalPanel.offsetWidth;
+    subscribeModalPanel.classList.add('is-booting', 'is-drawing');
+
+    if (subscribeModalCode) {
+      const txt = subscribeModalCode.dataset.finalText || subscribeModalCode.textContent;
+      subscribeModalCode.dataset.finalText = txt;
+      scrambleDecode(subscribeModalCode, txt, { ...subOpts, duration: 1050, delay: 40, mode: 'cipher' });
+    }
+    if (subscribeModalTitle) {
+      const txt = subscribeModalTitle.dataset.finalText || subscribeModalTitle.textContent;
+      subscribeModalTitle.dataset.finalText = txt;
+      scrambleDecode(subscribeModalTitle, txt, { ...subOpts, duration: 1100, delay: 280, mode: 'cipher' });
+    }
+    if (subscribeModalSubtitle) {
+      const txt = subscribeModalSubtitle.dataset.finalText || subscribeModalSubtitle.textContent;
+      subscribeModalSubtitle.dataset.finalText = txt;
+      typewriterStream(subscribeModalSubtitle, txt, { ...subOpts, duration: 1550, delay: 620 });
+    }
+  }
+
   function openSubscribeModal() {
     if (!subscribeModal) return;
     if (briefingData) {
@@ -1936,11 +2024,14 @@
     if (subRegionSelect) subRegionSelect.value = selectedRegionId;
     subscribeModal.hidden = false;
     document.body.style.overflow = 'hidden';
+    runSubscribeModalFX();
     if (subscribeModalClose) subscribeModalClose.focus();
   }
 
   function closeSubscribeModal() {
     if (!subscribeModal || subscribeModal.hidden) return;
+    stopPoolFX(subFxRafs, subFxTimers, subscribeModal);
+    if (subscribeModalPanel) subscribeModalPanel.classList.remove('is-booting', 'is-drawing');
     subscribeModal.hidden = true;
     document.body.style.overflow = '';
   }

@@ -2450,8 +2450,28 @@ body.page-sequenced .hero .is-hero-live {
   z-index: 9;
 }
 
-.dossier-shell.is-booting .dossier-scan-beam {
-  animation: dossierBeamSweep 3.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.dossier-shell.is-booting .dossier-scan-beam,
+.subscribe-modal-panel.is-booting .dossier-scan-beam {
+  animation: dossierBeamSweep 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.subscribe-modal-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.subscribe-modal-panel.is-booting .sub-field-fx {
+  opacity: 0;
+  animation: dossierRowIn 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--fx-delay, 0ms) forwards;
+}
+
+/* Tactical Hub 하위 카테고리 펼침 시 외곽/카드 레이저 와이어프레임 스캔 */
+.category-block.is-focused-frame .wf-frame rect {
+  animation: wireframeTrace 1.85s cubic-bezier(0.22, 1, 0.36, 1) var(--wf-delay, 0ms) forwards;
+}
+
+.site-card.card-deal > .wf-frame rect {
+  animation: wireframeTrace 1.55s cubic-bezier(0.22, 1, 0.36, 1) var(--deal-delay, 0ms) forwards;
 }
 
 @keyframes dossierBeamSweep {
@@ -4297,6 +4317,7 @@ body.page-sequenced .hero .is-hero-live {
 
   .reveal,
   .dossier-row-fx,
+  .subscribe-modal-panel.is-booting .sub-field-fx,
   .dossier-shell.is-sequenced .dossier-section,
   .dossier-shell.is-sequenced .dossier-substage {
     opacity: 1 !important;

@@ -31,7 +31,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
-  <link rel="stylesheet" href="css/style.css?v=20261217g" />
+  <link rel="stylesheet" href="css/style.css?v=20261217h" />
 </head>
 <body>
   <!-- 우주 별빛 + 별자리 연결선 + 스크롤 반응형 궤도 캔버스 -->
@@ -580,17 +580,19 @@
     </div>
   </div>
 
-  <!-- 메일 브리핑 전용 신청 팝업 (모달) -->
+  <!-- 메일 브리핑 전용 신청 팝업 (모달 — 위->아래 시네마틱 부팅 모션 적용) -->
   <div class="app-modal-backdrop" id="subscribe-modal" role="dialog" aria-modal="true" aria-labelledby="subscribe-modal-title" hidden>
-    <div class="app-modal-panel subscribe-modal-panel glass-card">
+    <div class="app-modal-panel subscribe-modal-panel wf-host glass-card" id="subscribe-modal-panel">
+      <div class="dossier-scan-beam" aria-hidden="true"></div>
+      <svg class="wf-frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="0.5" y="0.5" width="99" height="99" rx="2.5" ry="2.5" pathLength="100" /></svg>
       <div class="card-corner tl"></div>
       <div class="card-corner br"></div>
 
       <div class="app-modal-head">
         <div>
-          <span class="project-code">KSIS · EMAIL BRIEFING</span>
+          <span class="project-code" id="subscribe-modal-code">KSIS · EMAIL BRIEFING</span>
           <h3 class="app-modal-title" id="subscribe-modal-title">메일 브리핑 신청</h3>
-          <p class="project-subtitle">매일 오전 7시 30분(Day) / 저녁 6시(Night) 원하는 지역 날씨와 함께 메일로 받아보세요</p>
+          <p class="project-subtitle" id="subscribe-modal-subtitle">매일 오전 7시 30분(Day) / 저녁 6시(Night) 원하는 지역 날씨와 함께 메일로 받아보세요</p>
         </div>
         <button type="button" class="app-modal-close" id="subscribe-modal-close" aria-label="메일 신청 창 닫기">✕</button>
       </div>
@@ -598,16 +600,24 @@
       <div class="subscribe-modal-body">
         <form class="subscribe-form" id="briefing-subscribe-form">
           <div class="sub-form-grid">
-            <input type="text" id="sub-name" name="name" placeholder="이름 (또는 닉네임)" required maxlength="30" />
-            <input type="email" id="sub-email" name="email" placeholder="이메일 주소 (예: name@gmail.com)" required />
-            <select id="sub-region" name="region" aria-label="메일로 받을 날씨 지역"></select>
-            <select id="sub-schedule" name="schedule" aria-label="브리핑 수신 시간대">
-              <option value="both">Day(07:30) + Night(18:00) 둘 다</option>
-              <option value="day">Day Briefing (오전 07:30)만</option>
-              <option value="night">Night Briefing (저녁 18:00)만</option>
-            </select>
+            <div class="sub-field-fx" style="--fx-delay: 850ms;">
+              <input type="text" id="sub-name" name="name" placeholder="이름 (또는 닉네임)" required maxlength="30" />
+            </div>
+            <div class="sub-field-fx" style="--fx-delay: 1050ms;">
+              <input type="email" id="sub-email" name="email" placeholder="이메일 주소 (예: name@gmail.com)" required />
+            </div>
+            <div class="sub-field-fx" style="--fx-delay: 1250ms;">
+              <select id="sub-region" name="region" aria-label="메일로 받을 날씨 지역"></select>
+            </div>
+            <div class="sub-field-fx" style="--fx-delay: 1450ms;">
+              <select id="sub-schedule" name="schedule" aria-label="브리핑 수신 시간대">
+                <option value="both">Day(07:30) + Night(18:00) 둘 다</option>
+                <option value="day">Day Briefing (오전 07:30)만</option>
+                <option value="night">Night Briefing (저녁 18:00)만</option>
+              </select>
+            </div>
           </div>
-          <div class="sub-form-actions">
+          <div class="sub-form-actions sub-field-fx" style="--fx-delay: 1680ms;">
             <button type="submit" class="btn btn-primary sub-submit-btn" id="sub-submit-btn">정기 브리핑 신청하기</button>
             <span class="sub-privacy-note">※ 입력 정보는 공개 저장소가 아닌 비공개 시트에만 안전하게 보관됩니다.</span>
           </div>
@@ -791,8 +801,8 @@
     </button>
   </div>
 
-  <script src="js/data.js?v=20261217g"></script>
-  <script src="js/orbital-bg.js?v=20261217g"></script>
-  <script src="js/main.js?v=20261217g"></script>
+  <script src="js/data.js?v=20261217h"></script>
+  <script src="js/orbital-bg.js?v=20261217h"></script>
+  <script src="js/main.js?v=20261217h"></script>
 </body>
 </html>
