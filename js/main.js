@@ -1121,7 +1121,7 @@
         btn.addEventListener('click', () => {
           const idx = Number(btn.getAttribute('data-issue-idx'));
           const chosen = issues[idx];
-          if (chosen) openReaderModal(chosen, chosen.asset || '자산 핵심 이슈');
+          if (chosen) openReaderModal(chosen, chosen.asset || '시장 브리핑');
         });
       });
     }
@@ -1141,9 +1141,9 @@
   function renderBriefingNews(snap) {
     if (!briefingNewsList || !snap) return;
     const rawList = (snap.news && snap.news[activeNewsTab]) || [];
-    const list = rawList.slice(0, 10);
-    const articles = list.filter((item) => item.type !== 'video');
-    const videos = list.filter((item) => item.type === 'video' && item.videoId);
+    // 기사(5~10건)와 영상(4~10편)을 각각 독립적으로 최대 10건까지 분리 렌더링
+    const articles = rawList.filter((item) => item.type !== 'video').slice(0, 10);
+    const videos = rawList.filter((item) => item.type === 'video' && item.videoId).slice(0, 10);
 
     if (briefingFeedLabel) {
       const vidTag = videos.length > 0 ? ` · 영상 ${videos.length}편` : '';
@@ -1158,33 +1158,29 @@
       });
     }
 
-    if (list.length === 0) {
+    if (articles.length === 0 && videos.length === 0) {
       briefingNewsList.innerHTML = `<div class="empty-state">수집된 최신 콘텐츠가 없습니다. 다음 브리핑 주기에 자동 갱신됩니다.</div>`;
       return;
     }
 
-    // 1) 기사 섹션 (중요도 순 '★ 필독' 최상단 + 균일한 카드 높이)
+    // 1) 기사 섹션 (깔끔하고 균일한 행 구성 — 불필요한 필독/핵심 라벨 제거)
     const articlesSectionHtml =
       articles.length > 0
         ? `
           <div class="bfeed-group">
             <div class="bfeed-group-head mono">
-              <span>📰 필독 · 핵심 기사 (중요도 순)</span>
+              <span>📰 뉴스 브리핑</span>
               <span>${articles.length} ARTICLES</span>
             </div>
             <div class="bfeed-article-stack">
               ${articles
                 .map((item, idx) => {
-                  const isMust = Boolean(item.mustRead);
                   const snippet =
                     (Array.isArray(item.summaryPoints) && item.summaryPoints[0]) || item.summary || '';
                   return `
-                    <button type="button" class="bnews-item ${isMust ? 'is-must-read' : ''}" data-art-idx="${idx}">
+                    <button type="button" class="bnews-item" data-art-idx="${idx}">
                       <span class="bnews-copy">
-                        <span class="bnews-title-line">
-                          <span class="bnews-type-pill ${isMust ? 'is-must' : 'is-art'} mono">${isMust ? '★ 필독' : '핵심'}</span>
-                          <span class="bnews-title">${escapeHtml(item.title)}</span>
-                        </span>
+                        <span class="bnews-title">${escapeHtml(item.title)}</span>
                         ${snippet ? `<span class="bnews-snippet">${escapeHtml(snippet)}</span>` : ''}
                       </span>
                       <span class="bnews-meta mono">
@@ -1200,13 +1196,13 @@
         `
         : '';
 
-    // 2) 공식 언론사 유튜브 영상 섹션 (균일한 2열 16:9 카드 그리드로 분리)
+    // 2) 언론사 브리핑 영상 섹션 (균일한 2열 16:9 카드 그리드)
     const videosSectionHtml =
       videos.length > 0
         ? `
           <div class="bfeed-group">
             <div class="bfeed-group-head is-video-head mono">
-              <span>▶ 공식 언론사 브리핑 영상</span>
+              <span>▶ 언론사 브리핑 영상</span>
               <span>${videos.length} VIDEOS</span>
             </div>
             <div class="bvideo-grid">
@@ -1285,11 +1281,7 @@
     const points = extractCleanSummaryPoints(item);
 
     if (readerTypeBadge) {
-      readerTypeBadge.textContent = isVideo
-        ? '▶ 공식 언론사 영상 · IN-APP'
-        : item.mustRead
-          ? '★ 필독 핵심 요약'
-          : 'KSIS 핵심 요약';
+      readerTypeBadge.textContent = isVideo ? '▶ PRESS VIDEO · IN-APP' : 'KSIS NEWS READER';
       readerTypeBadge.classList.toggle('is-yt', isVideo);
     }
     if (readerSourceMeta) {
@@ -1316,7 +1308,7 @@
         ${
           points.length > 0
             ? `<div class="reader-card-box">
-                 <div class="modal-section-label">VIDEO SUMMARY · 영상 핵심 요약</div>
+                 <div class="modal-section-label">SUMMARY · 영상 요약</div>
                  <ul class="reader-summary-list">
                    ${points.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}
                  </ul>
@@ -1350,7 +1342,7 @@
             </div>
           </div>
           <div>
-            <div class="modal-section-label">KEY SUMMARY · 기사 핵심 요약</div>
+            <div class="modal-section-label">SUMMARY · 기사 요약</div>
             <ul class="reader-summary-list">
               ${displayPoints.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}
             </ul>

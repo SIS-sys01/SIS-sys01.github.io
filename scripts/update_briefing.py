@@ -71,38 +71,59 @@ KR_STOCK_WATCH = [
     {"name": "에코프로비엠", "symbol": "247540.KQ", "market": "KOSDAQ"},
 ]
 
-# 공신력 있는 공식 언론사 직접 RSS (실제 본문 리드문/요약 포함)
+# 신뢰할 수 있는 공영·통신·중도/진보·IT/경제 전문 언론사 직접 RSS (조중동 및 유사 보수지 기본 제외)
 DIRECT_RSS_SOURCES = [
-    {"source": "연합뉴스", "section": "general", "weight": 22, "url": "https://www.yna.co.kr/rss/news.xml"},
-    {"source": "연합뉴스", "section": "finance", "weight": 24, "url": "https://www.yna.co.kr/rss/economy.xml"},
-    {"source": "연합뉴스", "section": "finance", "weight": 24, "url": "https://www.yna.co.kr/rss/market.xml"},
-    {"source": "연합뉴스", "section": "ai", "weight": 22, "url": "https://www.yna.co.kr/rss/industry.xml"},
-    {"source": "연합뉴스", "section": "work", "weight": 20, "url": "https://www.yna.co.kr/rss/society.xml"},
-    {"source": "연합뉴스", "section": "global", "weight": 20, "url": "https://www.yna.co.kr/rss/international.xml"},
-    {"source": "SBS 뉴스", "section": "general", "weight": 20, "url": "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=01&plink=RSSREADER"},
-    {"source": "SBS 뉴스", "section": "finance", "weight": 21, "url": "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=02&plink=RSSREADER"},
-    {"source": "SBS 뉴스", "section": "work", "weight": 19, "url": "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=03&plink=RSSREADER"},
-    {"source": "SBS 뉴스", "section": "global", "weight": 18, "url": "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=07&plink=RSSREADER"},
-    {"source": "전자신문", "section": "ai", "weight": 20, "url": "https://rss.etnews.com/04.xml"},
-    {"source": "전자신문", "section": "hub", "weight": 20, "url": "https://rss.etnews.com/03.xml"},
-    {"source": "전자신문", "section": "finance", "weight": 18, "url": "https://rss.etnews.com/02.xml"},
-    {"source": "전자신문", "section": "ai", "weight": 19, "url": "https://rss.etnews.com/Section901.xml"},
-    {"source": "조선일보", "section": "finance", "weight": 19, "url": "https://www.chosun.com/arc/outboundfeeds/rss/category/economy/?outputType=xml"},
-    {"source": "동아일보", "section": "finance", "weight": 18, "url": "https://rss.donga.com/economy.xml"},
-    {"source": "동아일보", "section": "ai", "weight": 18, "url": "https://rss.donga.com/science.xml"},
-    {"source": "동아일보", "section": "general", "weight": 16, "url": "https://rss.donga.com/total.xml"},
-    {"source": "경향신문", "section": "finance", "weight": 17, "url": "https://www.khan.co.kr/rss/rssdata/economy_news.xml"},
-    {"source": "경향신문", "section": "general", "weight": 16, "url": "https://www.khan.co.kr/rss/rssdata/total_news.xml"},
+    {"source": "연합뉴스", "section": "general", "weight": 24, "url": "https://www.yna.co.kr/rss/news.xml"},
+    {"source": "연합뉴스", "section": "finance", "weight": 25, "url": "https://www.yna.co.kr/rss/economy.xml"},
+    {"source": "연합뉴스", "section": "finance", "weight": 25, "url": "https://www.yna.co.kr/rss/market.xml"},
+    {"source": "연합뉴스", "section": "ai", "weight": 23, "url": "https://www.yna.co.kr/rss/industry.xml"},
+    {"source": "연합뉴스", "section": "work", "weight": 22, "url": "https://www.yna.co.kr/rss/society.xml"},
+    {"source": "연합뉴스", "section": "global", "weight": 22, "url": "https://www.yna.co.kr/rss/international.xml"},
+    {"source": "SBS 뉴스", "section": "general", "weight": 22, "url": "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=01&plink=RSSREADER"},
+    {"source": "SBS 뉴스", "section": "finance", "weight": 22, "url": "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=02&plink=RSSREADER"},
+    {"source": "SBS 뉴스", "section": "work", "weight": 21, "url": "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=03&plink=RSSREADER"},
+    {"source": "SBS 뉴스", "section": "global", "weight": 20, "url": "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=07&plink=RSSREADER"},
+    {"source": "경향신문", "section": "finance", "weight": 21, "url": "https://www.khan.co.kr/rss/rssdata/economy_news.xml"},
+    {"source": "경향신문", "section": "work", "weight": 21, "url": "https://www.khan.co.kr/rss/rssdata/society_news.xml"},
+    {"source": "경향신문", "section": "general", "weight": 20, "url": "https://www.khan.co.kr/rss/rssdata/total_news.xml"},
+    {"source": "경향신문", "section": "ai", "weight": 20, "url": "https://www.khan.co.kr/rss/rssdata/it_news.xml"},
+    {"source": "한겨레", "section": "finance", "weight": 21, "url": "https://www.hani.co.kr/rss/economy/"},
+    {"source": "한겨레", "section": "work", "weight": 21, "url": "https://www.hani.co.kr/rss/society/"},
+    {"source": "한겨레", "section": "ai", "weight": 20, "url": "https://www.hani.co.kr/rss/science/"},
+    {"source": "CBS 노컷뉴스", "section": "general", "weight": 19, "url": "https://rss.nocutnews.co.kr/nocutnews.xml"},
+    {"source": "오마이뉴스", "section": "general", "weight": 18, "url": "https://rss.ohmynews.com/rss/ohmynews.xml"},
+    {"source": "오마이뉴스", "section": "finance", "weight": 19, "url": "https://rss.ohmynews.com/rss/economy.xml"},
+    {"source": "전자신문", "section": "ai", "weight": 21, "url": "https://rss.etnews.com/04.xml"},
+    {"source": "전자신문", "section": "hub", "weight": 21, "url": "https://rss.etnews.com/03.xml"},
+    {"source": "전자신문", "section": "finance", "weight": 19, "url": "https://rss.etnews.com/02.xml"},
+    {"source": "전자신문", "section": "ai", "weight": 20, "url": "https://rss.etnews.com/Section901.xml"},
+    {"source": "지디넷코리아", "section": "ai", "weight": 20, "url": "https://feeds.feedburner.com/zdkorea"},
+    {"source": "블로터", "section": "hub", "weight": 20, "url": "https://www.bloter.net/rss/allArticle.xml"},
+    {"source": "머니투데이", "section": "finance", "weight": 18, "url": "https://rss.mt.co.kr/mt_news.xml"},
+    {"source": "이데일리", "section": "finance", "weight": 18, "url": "http://rss.edaily.co.kr/edaily_news.xml"},
 ]
 
-# 공신력 있는 공식 언론사·경제방송 유튜브 채널
+# 기본 제외 매체 (조선·중앙·동아 및 유사 보수 성향지 — 불가피한 대체 불가 이슈 제외 시 기본 배제)
+EXCLUDED_OUTLETS = (
+    "조선일보", "조선비즈", "tv조선", "월간조선", "주간조선", "chosun",
+    "중앙일보", "중앙선데이", "joongang",
+    "동아일보", "채널a", "스포츠동아", "donga",
+    "문화일보", "세계일보", "국민일보",
+    "한국경제", "한경", "hankyung", "매일경제", "매경", "mk.co.kr",
+    "뉴데일리", "펜앤드마이크", "스카이데일리", "데일리안", "위키트리",
+)
+
+# 공영·지상파·통신·신뢰 경제/언론 공식 유튜브 채널 (9개 채널, 각 15편)
 TRUSTED_YT_CHANNELS = [
-    {"name": "한국경제TV", "id": "UCF8AeLlUbEpKju6v1H6p8Eg", "focus": "finance"},
-    {"name": "YTN", "id": "UChlgI3UHCOnwUGzWzbJ3H5w", "focus": "general"},
+    {"name": "MTN 머니투데이방송", "id": "UCaQREsefLy-W8ruWcJ7IDtg", "focus": "finance"},
+    {"name": "삼프로TV", "id": "UChlv4GSd7OQl3js-jkLOnFA", "focus": "finance"},
     {"name": "KBS News", "id": "UCcQTRi69dsVYHN3exePtZ1A", "focus": "general"},
-    {"name": "SBS 뉴스", "id": "UCkinYTS9IHqOEwR1Sze2JTw", "focus": "general"},
-    {"name": "연합뉴스TV", "id": "UCTHCOPwqNfZ0uiKOvFyhGwg", "focus": "general"},
     {"name": "MBCNEWS", "id": "UCF4Wxdo3inmxP-Y59wXDsFw", "focus": "general"},
+    {"name": "SBS 뉴스", "id": "UCkinYTS9IHqOEwR1Sze2JTw", "focus": "general"},
+    {"name": "YTN", "id": "UChlgI3UHCOnwUGzWzbJ3H5w", "focus": "general"},
+    {"name": "연합뉴스TV", "id": "UCTHCOPwqNfZ0uiKOvFyhGwg", "focus": "general"},
+    {"name": "한겨레TV", "id": "UCw7ZbT9Js4Vru6HSEk1NHyw", "focus": "general"},
+    {"name": "경향신문", "id": "UCHXvjavEtkPFJCfGlm0wTXw", "focus": "general"},
 ]
 
 # 4대 자산별 핵심 등락 이슈 정의 (국내증시 · 원/달러 환율 · 국제 금값 · 미국 S&P500/나스닥)
@@ -148,7 +169,7 @@ TAB_SPECS = {
         ],
         "exclude": ["살인", "폭행", "성폭행", "불륜", "사망", "음주운전", "마약"],
         "gnews_query": "구글 OR 네이버 OR 카카오 OR 유튜브 OR 넷플릭스 OR 티빙 OR 웨이브 OR 에이닷",
-        "video_quota": 2,
+        "video_quota": 6,
     },
     "ai": {
         "label": "AI · IT",
@@ -159,7 +180,7 @@ TAB_SPECS = {
         ],
         "exclude": ["불륜", "살인", "폭행", "성폭행", "연예", "결혼"],
         "gnews_query": "인공지능 OR 제미나이 OR ChatGPT OR 클로드 OR 반도체 OR AI 에이전트",
-        "video_quota": 2,
+        "video_quota": 6,
     },
     "work": {
         "label": "고용 · 취업 · 교육",
@@ -170,7 +191,7 @@ TAB_SPECS = {
         ],
         "exclude": ["불륜", "살인", "성폭행", "연예", "화보"],
         "gnews_query": "고용24 OR 취업 OR 채용 OR 국가기술자격 OR 직업훈련 OR 청년일자리 OR 중소기업 지원",
-        "video_quota": 2,
+        "video_quota": 6,
     },
     "finance": {
         "label": "금융",
@@ -181,7 +202,7 @@ TAB_SPECS = {
         ],
         "exclude": ["불륜", "살인", "성폭행", "연예"],
         "gnews_query": "코스피 OR 원달러 환율 OR 국제 금값 OR S&P500 OR 기준금리 OR ETF",
-        "video_quota": 4,
+        "video_quota": 6,
     },
     "headline": {
         "label": "주요 뉴스",
@@ -193,7 +214,7 @@ TAB_SPECS = {
         ],
         "exclude": ["불륜", "열애", "화보", "시구", "트로트", "예능", "드라마", "아이돌", "팬미팅"],
         "gnews_query": "생활경제 OR 물가 OR 지원금 OR 복지정책 OR 세금 OR 교통 OR 건강",
-        "video_quota": 4,
+        "video_quota": 6,
     },
 }
 
@@ -205,27 +226,29 @@ HIGH_IMPACT_KEYWORDS = [
 ]
 
 AUTHORITY_SCORE = {
-    "연합뉴스": 24,
-    "KBS 뉴스": 23,
-    "KBS": 23,
-    "SBS 뉴스": 22,
-    "SBS": 22,
-    "MBC": 22,
-    "YTN": 22,
-    "한국경제": 21,
-    "매일경제": 21,
-    "조선일보": 20,
-    "중앙일보": 20,
-    "동아일보": 20,
-    "전자신문": 20,
-    "경향신문": 19,
-    "한겨레": 19,
-    "머니투데이": 18,
-    "서울경제": 18,
-    "이데일리": 18,
-    "파이낸셜뉴스": 18,
-    "한국일보": 18,
+    "연합뉴스": 25,
+    "KBS 뉴스": 24,
+    "KBS": 24,
+    "SBS 뉴스": 23,
+    "SBS": 23,
+    "MBC": 23,
+    "YTN": 23,
+    "경향신문": 22,
+    "한겨레": 22,
+    "CBS 노컷뉴스": 21,
+    "오마이뉴스": 20,
+    "전자신문": 21,
+    "지디넷코리아": 21,
+    "블로터": 20,
+    "머니투데이": 19,
+    "이데일리": 19,
+    "한국일보": 19,
 }
+
+
+def is_excluded_outlet(source: str, url: str = "") -> bool:
+    hay = f"{source or ''} {url or ''}".lower()
+    return any(bad in hay for bad in EXCLUDED_OUTLETS)
 
 STOPWORDS = {
     "오늘", "내일", "올해", "내년", "지난", "이번", "관련", "대해", "위해", "통해", "따라", "위한",
@@ -590,10 +613,11 @@ def fetch_direct_rss_pool(now_kst: dt.datetime):
 
 
 def fetch_bing_news_query(query: str, max_items: int = 8, now_kst: dt.datetime = None):
-    """Bing News 한국어 RSS 검색 — 실제 기사 핵심 요약(<description>)을 함께 제공"""
+    """Bing News 한국어 RSS 검색 — 실제 기사 요약(<description>) 제공 및 기본 제외 매체 필터"""
     now_kst = now_kst or dt.datetime.now(KST)
     url = f"https://www.bing.com/news/search?q={urllib.parse.quote(query)}&format=rss&mkt=ko-KR"
-    results = []
+    preferred = []
+    fallback_excluded = []
     try:
         xml_bytes = fetch_bytes(url, timeout=10)
         root = ET.fromstring(xml_bytes)
@@ -609,7 +633,6 @@ def fetch_bing_news_query(query: str, max_items: int = 8, now_kst: dt.datetime =
             if not title or title in seen:
                 continue
             seen.add(title)
-            # Bing 리다이렉트 URL에서 실제 언론사 원문 URL 추출
             m_real = re.search(r"[?&]url=([^&]+)", link)
             if m_real:
                 link = urllib.parse.unquote(m_real.group(1))
@@ -619,7 +642,7 @@ def fetch_bing_news_query(query: str, max_items: int = 8, now_kst: dt.datetime =
             if not source:
                 m_src = re.match(r"^\[([^\]]{2,15})=", raw_desc)
                 source = m_src.group(1) if m_src else "뉴스"
-            results.append({
+            entry = {
                 "type": "article",
                 "title": title,
                 "source": source,
@@ -630,12 +653,17 @@ def fetch_bing_news_query(query: str, max_items: int = 8, now_kst: dt.datetime =
                 "ageHours": round(age_hours, 2),
                 "tokens": tokenize_title(title),
                 "importance": AUTHORITY_SCORE.get(source, 16) + (12 if len(desc_clean) >= 60 else 0),
-            })
-            if len(results) >= max_items:
+            }
+            if is_excluded_outlet(source, link):
+                fallback_excluded.append(entry)
+            else:
+                preferred.append(entry)
+            if len(preferred) >= max_items:
                 break
     except Exception as exc:
         print(f"[WARN] Bing News '{query[:25]}' failed: {exc}")
-    return results
+    # 선호 매체 결과가 있으면 그것만 반환, 정말 대체가 없을 때만 예외적으로 1건 허용
+    return preferred if preferred else fallback_excluded[:1]
 
 
 def fetch_gnews_query(query: str, max_items: int = 8, now_kst: dt.datetime = None):
@@ -644,7 +672,8 @@ def fetch_gnews_query(query: str, max_items: int = 8, now_kst: dt.datetime = Non
         return bing_items
     now_kst = now_kst or dt.datetime.now(KST)
     url = f"https://news.google.com/rss/search?q={urllib.parse.quote(query)}&hl=ko&gl=KR&ceid=KR:ko"
-    results = []
+    preferred = []
+    fallback_excluded = []
     try:
         xml_bytes = fetch_bytes(url, timeout=10)
         root = ET.fromstring(xml_bytes)
@@ -659,7 +688,7 @@ def fetch_gnews_query(query: str, max_items: int = 8, now_kst: dt.datetime = Non
             seen.add(title)
             pub_dt = parse_pub_datetime(pub)
             age_hours = max(0.0, (now_kst - pub_dt).total_seconds() / 3600.0) if pub_dt else 18.0
-            results.append({
+            entry = {
                 "type": "article",
                 "title": title,
                 "source": source or "뉴스",
@@ -669,12 +698,16 @@ def fetch_gnews_query(query: str, max_items: int = 8, now_kst: dt.datetime = Non
                 "time": format_pub_time(pub_dt),
                 "ageHours": round(age_hours, 2),
                 "tokens": tokenize_title(title),
-            })
-            if len(results) >= max_items:
+            }
+            if is_excluded_outlet(source, link):
+                fallback_excluded.append(entry)
+            else:
+                preferred.append(entry)
+            if len(preferred) >= max_items:
                 break
     except Exception as exc:
         print(f"[WARN] GNews fallback '{query[:25]}' failed: {exc}")
-    return results
+    return preferred if preferred else fallback_excluded[:1]
 
 
 def compute_importance_scores(pool):
@@ -783,7 +816,7 @@ def fetch_trusted_youtube_videos():
         try:
             xml_bytes = fetch_bytes(url, timeout=10)
             root = ET.fromstring(xml_bytes)
-            for entry in root.findall("a:entry", ns)[:10]:
+            for entry in root.findall("a:entry", ns)[:15]:
                 vid = (entry.findtext("yt:videoId", default="", namespaces=ns) or "").strip()
                 title = re.sub(r"\s+", " ", entry.findtext("a:title", default="", namespaces=ns) or "").strip()
                 pub = (entry.findtext("a:published", default="", namespaces=ns) or "").strip()
@@ -803,7 +836,7 @@ def fetch_trusted_youtube_videos():
                     "focus": ch["focus"],
                     "url": f"https://www.youtube.com/watch?v={vid}",
                     "thumbnail": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
-                    "summary": " ".join(pts) if pts else f"{ch['name']} 공식 유튜브 채널의 핵심 뉴스 브리핑 영상입니다.",
+                    "summary": " ".join(pts) if pts else f"{ch['name']} 공식 유튜브 채널의 최신 브리핑 영상입니다.",
                     "summaryPoints": pts,
                     "time": format_pub_time(pub_dt),
                 })
@@ -812,26 +845,19 @@ def fetch_trusted_youtube_videos():
     return videos
 
 
-def pick_videos_for_tab(all_videos, tab_key: str, max_count: int):
+def pick_videos_for_tab(all_videos, tab_key: str, min_count: int = 4, max_count: int = 6):
     kw_map = {
-        "hub": ["구글", "네이버", "유튜브", "넷플릭스", "티빙", "웨이브", "카카오", "SKT", "KT", "AI", "플랫폼", "스마일게이트"],
-        "ai": ["AI", "인공지능", "반도체", "자율주행", "테슬라", "엔비디아", "구글", "오픈AI", "삼성", "하이닉스", "로봇", "IT", "GPT"],
-        "work": ["취업", "고용", "채용", "일자리", "자격", "교육", "대학", "중소기업", "청년", "근로", "연금", "직장", "공공기관", "임금", "노조", "창업", "퇴직", "시험"],
-        "finance": ["코스피", "코스닥", "증시", "주가", "환율", "금값", "금리", "외인", "연준", "배당", "ETF", "경제", "매도", "매수", "한은", "뉴욕증시", "S&P", "나스닥"],
-        "headline": ["날씨", "기상", "물가", "생활", "복지", "지원", "교통", "건강", "세금", "부동산", "정부", "서울", "한국", "국회", "예산", "대한항공", "아시아나"],
+        "hub": ["구글", "네이버", "유튜브", "넷플릭스", "티빙", "웨이브", "카카오", "SKT", "KT", "AI", "플랫폼", "스마일게이트", "애플", "메타", "앱", "모바일"],
+        "ai": ["AI", "인공지능", "반도체", "자율주행", "테슬라", "엔비디아", "구글", "오픈AI", "삼성", "하이닉스", "로봇", "IT", "GPT", "기술", "우주", "데이터"],
+        "work": ["취업", "고용", "채용", "일자리", "자격", "교육", "대학", "중소기업", "청년", "근로", "연금", "직장", "공공기관", "임금", "노조", "창업", "퇴직", "시험", "노동", "지방이전"],
+        "finance": ["코스피", "코스닥", "증시", "주가", "환율", "금값", "금리", "외인", "연준", "배당", "ETF", "경제", "매도", "매수", "한은", "뉴욕증시", "S&P", "나스닥", "주식", "투자", "시장"],
+        "headline": ["날씨", "기상", "물가", "생활", "복지", "지원", "교통", "건강", "세금", "부동산", "정부", "서울", "한국", "국회", "예산", "대한항공", "아시아나", "정책", "사회"],
     }
     kws = kw_map.get(tab_key, [])
     matched = []
     used_ids = set()
 
-    if tab_key == "finance":
-        for v in all_videos:
-            if v["focus"] == "finance" and v["videoId"] not in used_ids:
-                matched.append(v)
-                used_ids.add(v["videoId"])
-                if len(matched) >= max_count:
-                    return matched
-
+    # 1순위: 해당 탭 키워드 직접 일치
     for v in all_videos:
         if v["videoId"] in used_ids:
             continue
@@ -841,12 +867,22 @@ def pick_videos_for_tab(all_videos, tab_key: str, max_count: int):
             if len(matched) >= max_count:
                 return matched
 
-    if tab_key in ("headline", "finance") and len(matched) < max_count:
+    # 2순위: 금융/경제 탭은 경제 전문 채널(MTN·삼프로TV) 영상으로 우선 보충
+    if tab_key in ("finance", "ai", "hub") and len(matched) < min_count:
+        for v in all_videos:
+            if v["focus"] == "finance" and v["videoId"] not in used_ids:
+                matched.append(v)
+                used_ids.add(v["videoId"])
+                if len(matched) >= min_count:
+                    return matched
+
+    # 3순위: 모든 탭 최소 4편 이상 보장 (공영·지상파 최신 브리핑으로 보충)
+    if len(matched) < min_count:
         for v in all_videos:
             if v["videoId"] not in used_ids:
                 matched.append(v)
                 used_ids.add(v["videoId"])
-                if len(matched) >= max_count:
+                if len(matched) >= min_count:
                     break
     return matched
 
@@ -894,7 +930,7 @@ def build_asset_market_issues(pool, all_videos, markets, now_kst: dt.datetime):
 
 
 def build_news_tabs(pool, all_videos, now_kst: dt.datetime):
-    """5대 탭별: 중요도 순 필독/핵심 기사(6건) + 공식 언론사 영상(2~4건) = 총 8~10건(5~10건 범위)"""
+    """5대 탭별: 기사 5~10건(목표 7건) + 영상 4~10편(목표 4~6편) 독립 구성"""
     news_out = {}
     used_global_urls = set()
     section_map = {
@@ -906,8 +942,8 @@ def build_news_tabs(pool, all_videos, now_kst: dt.datetime):
     }
 
     for key, spec in TAB_SPECS.items():
-        vids = pick_videos_for_tab(all_videos, key, spec["video_quota"])
-        article_target = 6  # 기사 6건 + 영상 2~4건 = 8~10건
+        vids = pick_videos_for_tab(all_videos, key, min_count=4, max_count=spec.get("video_quota", 6))
+        article_target = 7  # 기사 5~10건 범위 내 7건 목표
 
         picked = pick_ranked_articles(
             pool,
@@ -918,9 +954,9 @@ def build_news_tabs(pool, all_videos, now_kst: dt.datetime):
             used_global_urls=used_global_urls,
         )
 
-        # 만약 특정 탭 기사가 5건 미만이면 Google News 보조 검색으로 보충
+        # 기사가 5건 미만이면 Bing/Google 보조 검색으로 보충 (기본 제외 매체 자동 필터 적용)
         if len(picked) < 5:
-            time.sleep(1.0)
+            time.sleep(0.8)
             g_extra = fetch_gnews_query(spec["gnews_query"], max_items=8, now_kst=now_kst)
             for g in g_extra:
                 if any(is_similar_story(g["tokens"], p["tokens"]) for p in picked):
@@ -932,14 +968,13 @@ def build_news_tabs(pool, all_videos, now_kst: dt.datetime):
         for p in picked:
             used_global_urls.add(p["url"])
 
-        # 상위 2건은 '★ 필독(mustRead)'으로 지정하여 최상단에 고정
         serialized_articles = [
-            serialize_article(p, must_read=(idx < 2))
-            for idx, p in enumerate(picked[:article_target])
+            serialize_article(p, must_read=False)
+            for p in picked[:10]
         ]
 
-        # JSON 배열에는 기사(중요도 순) 먼저, 영상 나중에 저장 (최대 10건)
-        news_out[key] = (serialized_articles + vids)[:10]
+        # 기사(5~10건) + 영상(4~10편) 모두 잘리지 않도록 전체 보존
+        news_out[key] = serialized_articles + vids[:10]
 
     return news_out
 
@@ -958,11 +993,11 @@ def build_snapshot(slot: str, now_kst: dt.datetime):
     return {
         "slot": slot,
         "label": "Day Briefing · 07:00" if is_day else "Night Briefing · 18:00",
-        "title": "오전 07:00 전략 브리핑" if is_day else "저녁 18:00 마감 브리핑",
+        "title": "오전 07:00 브리핑" if is_day else "저녁 18:00 브리핑",
         "summary": (
-            "오늘 하루를 시작하기 전 한국 날씨, 증시·환율·금값·S&P500 핵심 이슈, 필독 기사 요약과 공식 언론사 영상을 정리했습니다."
+            "한국 날씨와 국내증시·환율·국제 금·S&P500 흐름, 언론사 뉴스와 영상을 한눈에 정리했습니다."
             if is_day
-            else "하루를 마무리하며 증시·환율·금값·S&P500 마감 이슈, 내일 날씨, 필독 기사 요약과 공식 언론사 영상을 정리했습니다."
+            else "오늘 마감된 국내증시·환율·국제 금·S&P500 흐름과 내일 날씨, 언론사 뉴스와 영상을 정리했습니다."
         ),
         "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M KST"),
         "dateLabel": now_kst.strftime("%Y년 %m월 %d일"),
@@ -999,8 +1034,8 @@ def main():
             **snap_day,
             "slot": "night",
             "label": "Night Briefing · 18:00",
-            "title": "저녁 18:00 마감 브리핑",
-            "summary": "하루를 마무리하며 증시·환율·금값·S&P500 마감 이슈, 내일 날씨, 필독 기사 요약과 공식 언론사 영상을 정리했습니다.",
+            "title": "저녁 18:00 브리핑",
+            "summary": "오늘 마감된 국내증시·환율·국제 금·S&P500 흐름과 내일 날씨, 언론사 뉴스와 영상을 정리했습니다.",
         }
         data = {
             "latestSlot": "day" if 7 <= now_kst.hour < 18 else "night",
