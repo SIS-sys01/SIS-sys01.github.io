@@ -2164,6 +2164,12 @@ svg.sub-app-icon {
   color: var(--text-muted);
 }
 
+.dossier-meta-right {
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
 /* 어디서나 눈에 띄는 상단 고정 X 닫기 버튼 */
 .dossier-close-x {
   display: inline-flex;

@@ -1413,7 +1413,7 @@
     briefingModal.hidden = false;
     if (briefingScrollBody) briefingScrollBody.scrollTop = 0;
     document.body.style.overflow = 'hidden';
-    if (briefingModalClose) briefingModalClose.focus();
+    if (briefingModalCloseBottom) briefingModalCloseBottom.focus();
   }
 
   function closeBriefingModal() {
@@ -1456,11 +1456,13 @@
       }
     });
   }
-  if (briefingModal && briefingModalClose) {
-    briefingModalClose.addEventListener('click', closeBriefingModal);
+  if (briefingModal) {
     briefingModal.addEventListener('click', (e) => {
       if (e.target === briefingModal) closeBriefingModal();
     });
+  }
+  if (briefingModalClose) {
+    briefingModalClose.addEventListener('click', closeBriefingModal);
   }
   if (briefingModalCloseBottom) {
     briefingModalCloseBottom.addEventListener('click', closeBriefingModal);
