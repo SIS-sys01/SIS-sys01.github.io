@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """
-KSIS Day (07:00 KST) / Night (18:00 KST) 자동 브리핑 수집기 v2
+KSIS Day (07:00 KST) / Night (18:00 KST) 자동 브리핑 수집기 v3
 - Python 표준 라이브러리만 사용 (외부 패키지 불필요)
-- 수집 항목:
+- 주요 기능:
   1) 한국 14개 주요 지역 날씨 (Open-Meteo 무료 API)
   2) 6대 주요 지표: 코스피·코스닥·원/달러·국제 금·나스닥·S&P500
-  3) 코스피·코스닥 대표 종목 상승/하락 현황 + 증시 핵심 이슈
-  4) 5대 인텔리전스 피드 (각 탭 6~8개, 5~10개 유지):
-     Tactical Hub -> AI · IT -> 고용 · 취업 · 교육 -> 금융 -> 주요 뉴스
-     (언론사 기사 + KBS/MBC/SBS/YTN/연합뉴스TV/한국경제TV 공식 유튜브 영상 포함)
+  3) 코스피·코스닥 대표 10종목 상승/하락 현황
+  4) 4대 자산별 핵심 등락 이슈: 국내증시 · 원/달러 환율 · 국제 금값 · 미국 S&P500/나스닥
+  5) 국내 주요 공식 언론사 RSS 풀(연합뉴스·SBS·조선·동아·경향·전자신문) + 공신력 유튜브 6채널
+  6) 교차 보도 클러스터링 + 중요도 점수 산정으로 '필독(mustRead)' 핵심 기사 최우선 배치
+  7) 기사별 본문 핵심 요약(summaryPoints 2~3문장) 자동 추출
 """
 
 import argparse
@@ -28,7 +29,7 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUTPUT_PATH = os.path.join(ROOT_DIR, "data", "briefing.json")
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; KSIS-Briefing-Bot/2.0; +https://sis-sys01.github.io/)"
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 }
 
 KR_REGIONS = [
@@ -57,7 +58,6 @@ MARKET_SYMBOLS = [
     {"id": "sp500", "name": "S&P 500", "symbol": "^GSPC", "unit": "", "decimals": 2, "ticker": False},
 ]
 
-# 코스피·코스닥 핵심 대표 종목 (상승/하락 흐름 파악용)
 KR_STOCK_WATCH = [
     {"name": "삼성전자", "symbol": "005930.KS", "market": "KOSPI"},
     {"name": "SK하이닉스", "symbol": "000660.KS", "market": "KOSPI"},
@@ -71,6 +71,30 @@ KR_STOCK_WATCH = [
     {"name": "에코프로비엠", "symbol": "247540.KQ", "market": "KOSDAQ"},
 ]
 
+# 공신력 있는 공식 언론사 직접 RSS (실제 본문 리드문/요약 포함)
+DIRECT_RSS_SOURCES = [
+    {"source": "연합뉴스", "section": "general", "weight": 22, "url": "https://www.yna.co.kr/rss/news.xml"},
+    {"source": "연합뉴스", "section": "finance", "weight": 24, "url": "https://www.yna.co.kr/rss/economy.xml"},
+    {"source": "연합뉴스", "section": "finance", "weight": 24, "url": "https://www.yna.co.kr/rss/market.xml"},
+    {"source": "연합뉴스", "section": "ai", "weight": 22, "url": "https://www.yna.co.kr/rss/industry.xml"},
+    {"source": "연합뉴스", "section": "work", "weight": 20, "url": "https://www.yna.co.kr/rss/society.xml"},
+    {"source": "연합뉴스", "section": "global", "weight": 20, "url": "https://www.yna.co.kr/rss/international.xml"},
+    {"source": "SBS 뉴스", "section": "general", "weight": 20, "url": "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=01&plink=RSSREADER"},
+    {"source": "SBS 뉴스", "section": "finance", "weight": 21, "url": "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=02&plink=RSSREADER"},
+    {"source": "SBS 뉴스", "section": "work", "weight": 19, "url": "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=03&plink=RSSREADER"},
+    {"source": "SBS 뉴스", "section": "global", "weight": 18, "url": "https://news.sbs.co.kr/news/SectionRssFeed.do?sectionId=07&plink=RSSREADER"},
+    {"source": "전자신문", "section": "ai", "weight": 20, "url": "https://rss.etnews.com/04.xml"},
+    {"source": "전자신문", "section": "hub", "weight": 20, "url": "https://rss.etnews.com/03.xml"},
+    {"source": "전자신문", "section": "finance", "weight": 18, "url": "https://rss.etnews.com/02.xml"},
+    {"source": "전자신문", "section": "ai", "weight": 19, "url": "https://rss.etnews.com/Section901.xml"},
+    {"source": "조선일보", "section": "finance", "weight": 19, "url": "https://www.chosun.com/arc/outboundfeeds/rss/category/economy/?outputType=xml"},
+    {"source": "동아일보", "section": "finance", "weight": 18, "url": "https://rss.donga.com/economy.xml"},
+    {"source": "동아일보", "section": "ai", "weight": 18, "url": "https://rss.donga.com/science.xml"},
+    {"source": "동아일보", "section": "general", "weight": 16, "url": "https://rss.donga.com/total.xml"},
+    {"source": "경향신문", "section": "finance", "weight": 17, "url": "https://www.khan.co.kr/rss/rssdata/economy_news.xml"},
+    {"source": "경향신문", "section": "general", "weight": 16, "url": "https://www.khan.co.kr/rss/rssdata/total_news.xml"},
+]
+
 # 공신력 있는 공식 언론사·경제방송 유튜브 채널
 TRUSTED_YT_CHANNELS = [
     {"name": "한국경제TV", "id": "UCF8AeLlUbEpKju6v1H6p8Eg", "focus": "finance"},
@@ -81,44 +105,136 @@ TRUSTED_YT_CHANNELS = [
     {"name": "MBCNEWS", "id": "UCF4Wxdo3inmxP-Y59wXDsFw", "focus": "general"},
 ]
 
-# 뉴스 5대 섹터 순서: Tactical Hub -> AI · IT -> 고용 · 취업 · 교육 -> 금융 -> 주요 뉴스(실용)
-NEWS_FEEDS = {
+# 4대 자산별 핵심 등락 이슈 정의 (국내증시 · 원/달러 환율 · 국제 금값 · 미국 S&P500/나스닥)
+ASSET_ISSUE_SPECS = [
+    {
+        "asset": "국내증시",
+        "assetId": "kospi",
+        "keywords": ["코스피", "코스닥", "국내증시", "유가증권", "외국인", "기관", "삼성전자", "SK하이닉스", "장 마감", "주식시장"],
+        "must_any": ["코스피", "코스닥", "국내증시", "장 마감", "주가"],
+        "gnews_query": "코스피 OR 코스닥 상승 하락 마감 이유",
+    },
+    {
+        "asset": "원/달러 환율",
+        "assetId": "usdkrw",
+        "keywords": ["원/달러", "원·달러", "원달러", "환율", "외환시장", "달러화", "강달러", "약달러", "1,3", "1,4"],
+        "must_any": ["환율", "원/달러", "원·달러", "원달러", "외환"],
+        "gnews_query": "원달러 환율 상승 하락 이유 마감",
+    },
+    {
+        "asset": "국제 금값",
+        "assetId": "gold",
+        "keywords": ["국제 금", "금값", "금 가격", "금시세", "금 선물", "온스당", "안전자산", "귀금속", "금 ETF"],
+        "must_any": ["금값", "금 가격", "금 선물", "국제 금", "금시세", "온스"],
+        "gnews_query": "국제 금값 상승 하락 이유 시세",
+    },
+    {
+        "asset": "S&P 500 · 미 증시",
+        "assetId": "sp500",
+        "keywords": ["S&P", "S&P500", "나스닥", "뉴욕증시", "다우", "월가", "연준", "Fed", "FOMC", "미국 증시", "미 증시", "엔비디아", "테슬라"],
+        "must_any": ["S&P", "나스닥", "뉴욕증시", "미 증시", "미국 증시", "다우", "월가"],
+        "gnews_query": "S&P500 OR 뉴욕증시 OR 나스닥 상승 하락 마감",
+    },
+]
+
+# 5대 인텔리전스 피드 탭별 분류 키워드 & 보조 Google News 쿼리
+TAB_SPECS = {
     "hub": {
         "label": "Tactical Hub",
-        "url": "https://news.google.com/rss/search?q="
-        + urllib.parse.quote(
-            "구글 OR 네이버 OR 에이닷 OR 이음큐브 OR 톡톡박사 OR 모두의AI OR 유튜브 OR 넷플릭스 OR 티빙 OR 웨이브 OR 사람인 OR 잡코리아"
-        )
-        + "&hl=ko&gl=KR&ceid=KR:ko",
+        "keywords": [
+            "구글", "네이버", "카카오", "유튜브", "넷플릭스", "티빙", "웨이브", "OTT",
+            "에이닷", "SKT", "KT", "플랫폼", "앱", "검색", "클라우드", "스트리밍", "포털",
+            "잡코리아", "사람인", "인크루트", "메신저", "카카오톡", "제미나이", "오픈AI", "챗GPT", "클로드", "그록",
+        ],
+        "exclude": ["살인", "폭행", "성폭행", "불륜", "사망", "음주운전", "마약"],
+        "gnews_query": "구글 OR 네이버 OR 카카오 OR 유튜브 OR 넷플릭스 OR 티빙 OR 웨이브 OR 에이닷",
+        "video_quota": 2,
     },
     "ai": {
         "label": "AI · IT",
-        "url": "https://news.google.com/rss/search?q="
-        + urllib.parse.quote("인공지능 OR 제미나이 OR ChatGPT OR 클로드 OR 그록 OR 반도체 OR IT 신기술")
-        + "&hl=ko&gl=KR&ceid=KR:ko",
+        "keywords": [
+            "AI", "인공지능", "GPT", "챗GPT", "제미나이", "클로드", "오픈AI", "앤트로픽", "그록", "LLM",
+            "에이전트", "반도체", "HBM", "엔비디아", "삼성전자", "하이닉스", "로봇", "자율주행", "양자",
+            "클라우드", "데이터센터", "보안", "해킹", "개인정보", "스마트폰", "IT", "소프트웨어", "SW", "칩",
+        ],
+        "exclude": ["불륜", "살인", "폭행", "성폭행", "연예", "결혼"],
+        "gnews_query": "인공지능 OR 제미나이 OR ChatGPT OR 클로드 OR 반도체 OR AI 에이전트",
+        "video_quota": 2,
     },
     "work": {
         "label": "고용 · 취업 · 교육",
-        "url": "https://news.google.com/rss/search?q="
-        + urllib.parse.quote("고용24 OR 취업 OR 국가기술자격 OR 큐넷 OR 직업훈련 OR NCS OR 평생교육 OR 중소벤처기업진흥공단")
-        + "&hl=ko&gl=KR&ceid=KR:ko",
+        "keywords": [
+            "취업", "고용", "채용", "공채", "일자리", "구직", "실업", "근로", "노동", "임금", "최저임금",
+            "퇴직", "연금", "정년", "직장", "청년", "중소기업", "중진공", "창업", "소상공인", "공공기관",
+            "자격증", "국가자격", "국가기술자격", "큐넷", "직업훈련", "고용24", "NCS", "교육", "대학", "입시", "장학금",
+        ],
+        "exclude": ["불륜", "살인", "성폭행", "연예", "화보"],
+        "gnews_query": "고용24 OR 취업 OR 채용 OR 국가기술자격 OR 직업훈련 OR 청년일자리 OR 중소기업 지원",
+        "video_quota": 2,
     },
     "finance": {
         "label": "금융",
-        "url": "https://news.google.com/rss/search?q="
-        + urllib.parse.quote("코스피 OR 코스닥 OR 원달러 환율 OR 금값 OR 미국증시 OR 금리 OR ETF")
-        + "&hl=ko&gl=KR&ceid=KR:ko",
+        "keywords": [
+            "코스피", "코스닥", "증시", "주가", "주식", "상장", "ETF", "배당", "환율", "원/달러", "원·달러",
+            "금값", "금리", "기준금리", "한국은행", "한은", "연준", "FOMC", "뉴욕증시", "나스닥", "S&P",
+            "채권", "은행", "대출", "금융", "금감원", "외국인", "기관", "매도", "매수", "실적", "물가", "인플레",
+        ],
+        "exclude": ["불륜", "살인", "성폭행", "연예"],
+        "gnews_query": "코스피 OR 원달러 환율 OR 국제 금값 OR S&P500 OR 기준금리 OR ETF",
+        "video_quota": 4,
     },
     "headline": {
         "label": "주요 뉴스",
-        "url": "https://news.google.com/rss/search?q="
-        + urllib.parse.quote("생활경제 OR 물가 OR 지원금 OR 복지정책 OR 세금 OR 교통 OR 건강정보")
-        + "&hl=ko&gl=KR&ceid=KR:ko",
+        "keywords": [
+            "정부", "발표", "확정", "시행", "개편", "예산", "정책", "지원금", "복지", "세금", "연말정산",
+            "물가", "생활", "교통", "지하철", "철도", "항공", "부동산", "아파트", "전세", "건강", "의료",
+            "질병", "치매", "기상", "날씨", "한파", "폭설", "미세먼지", "소비자", "요금", "전기", "가스",
+            "대한항공", "아시아나", "국회", "법안", "의무화", "단속", "주의보",
+        ],
+        "exclude": ["불륜", "열애", "화보", "시구", "트로트", "예능", "드라마", "아이돌", "팬미팅"],
+        "gnews_query": "생활경제 OR 물가 OR 지원금 OR 복지정책 OR 세금 OR 교통 OR 건강",
+        "video_quota": 4,
     },
 }
 
+# 중요도(필독) 가산 키워드
+HIGH_IMPACT_KEYWORDS = [
+    "속보", "확정", "발표", "시행", "개편", "급등", "급락", "돌파", "이탈", "최고치", "최저치", "최대",
+    "기준금리", "한국은행", "연준", "FOMC", "관세", "환율", "금값", "S&P", "코스피", "코스닥",
+    "역대", "대규모", "출시", "공개", "의무화", "지원금", "예산", "유출", "경고", "전망", "추진", "통합", "중단", "인상", "인하",
+]
 
-def fetch_bytes(url: str, timeout: int = 12) -> bytes:
+AUTHORITY_SCORE = {
+    "연합뉴스": 24,
+    "KBS 뉴스": 23,
+    "KBS": 23,
+    "SBS 뉴스": 22,
+    "SBS": 22,
+    "MBC": 22,
+    "YTN": 22,
+    "한국경제": 21,
+    "매일경제": 21,
+    "조선일보": 20,
+    "중앙일보": 20,
+    "동아일보": 20,
+    "전자신문": 20,
+    "경향신문": 19,
+    "한겨레": 19,
+    "머니투데이": 18,
+    "서울경제": 18,
+    "이데일리": 18,
+    "파이낸셜뉴스": 18,
+    "한국일보": 18,
+}
+
+STOPWORDS = {
+    "오늘", "내일", "올해", "내년", "지난", "이번", "관련", "대해", "위해", "통해", "따라", "위한",
+    "기자", "뉴스", "속보", "단독", "종합", "영상", "사진", "포토", "브리핑", "발표", "진행", "예정",
+    "한국", "국내", "미국", "서울", "정부", "시장", "기업", "업계", "최근", "현재", "이상", "이하",
+}
+
+
+def fetch_bytes(url: str, timeout: int = 10) -> bytes:
     req = urllib.request.Request(url, headers=HEADERS)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read()
@@ -283,17 +399,122 @@ def fetch_kr_stock_movers():
     return {"gainers": gainers, "losers": losers}
 
 
-def clean_html_text(raw: str) -> str:
+def clean_article_text(raw: str) -> str:
     if not raw:
         return ""
     text = html_lib.unescape(raw)
     text = re.sub(r"<[^>]+>", " ", text)
+    # 연합뉴스/언론사 바이라인 및 사진 캡션 제거
+    text = re.sub(r"^\([가-힣a-zA-Z\s]+=연합뉴스\)\s*[가-힣\s]{2,12}(기자|특파원)?\s*=\s*", "", text)
+    text = re.sub(r"^\[[^\]]{2,30}\]\s*", "", text)
+    text = re.sub(r"▲[^.다요]{5,90}(?:있다|모습|장면|거리|청사|전경)", "", text)
+    text = re.sub(r"※\s*", "", text)
     text = re.sub(r"\s+", " ", text).strip()
-    return text[:260]
+    return text
+
+
+def split_summary_points(text: str, title: str = "", max_points: int = 3):
+    cleaned = clean_article_text(text)
+    if not cleaned:
+        return []
+    # 제목 단순 반복 제거
+    if title and cleaned.replace(" ", "") in (title.replace(" ", ""), f"{title}뉴스".replace(" ", "")):
+        return []
+
+    # 마침표/다./요. 기준으로 자연스럽게 문장 분리
+    raw_sents = re.split(r"(?<=[.!?])\s+|(?<=다\.)\s*|(?<=요\.)\s*", cleaned)
+    points = []
+    seen = set()
+    for s in raw_sents:
+        s = s.strip(" \t\r\n·-•…")
+        if len(s) < 16:
+            continue
+        if re.search(r"(무단전재|재배포 금지|저작권자|구독과 좋아요|tinyurl|고향드림|답례품|제보 문의|https?://)", s, re.I):
+            continue
+        # 잘린 말줄임 문장은 깔끔히 마무리
+        if not s.endswith((".", "다", "요", "!", "?", "…")):
+            s = s + "…"
+        key = s[:25]
+        if key in seen:
+            continue
+        seen.add(key)
+        points.append(s[:170])
+        if len(points) >= max_points:
+            break
+
+    if not points and len(cleaned) >= 24:
+        snippet = cleaned[:200].rstrip()
+        if not snippet.endswith((".", "다", "요", "…")):
+            snippet += "…"
+        points.append(snippet)
+    return points
+
+
+def extract_meta_and_paragraphs(url: str) -> str:
+    """직접 언론사 기사 URL에서 og:description과 핵심 본문 첫 2~3문장을 안전하게 추출"""
+    if not url or "news.google.com" in url:
+        return ""
+    try:
+        raw_bytes = fetch_bytes(url, timeout=6)
+        html_str = raw_bytes.decode("utf-8", errors="ignore")
+        pieces = []
+
+        # 1) og:description / meta description
+        m_og = re.search(
+            r'<meta[^>]+(?:property=["\']og:description["\']|name=["\']description["\'])[^>]+content=["\']([^"\']{30,600})["\']',
+            html_str,
+            re.I,
+        )
+        if not m_og:
+            m_og = re.search(
+                r'<meta[^>]+content=["\']([^"\']{30,600})["\'][^>]+(?:property=["\']og:description["\']|name=["\']description["\'])',
+                html_str,
+                re.I,
+            )
+        if m_og:
+            pieces.append(clean_article_text(m_og.group(1)))
+
+        # 2) 본문 <p> 태그에서 한국어 문장 2~3개 보강
+        paragraphs = re.findall(r"<p[^>]*>(.*?)</p>", html_str, re.I | re.S)
+        for p in paragraphs:
+            txt = clean_article_text(p)
+            if len(txt) < 35 or len(txt) > 360:
+                continue
+            if not re.search(r"[가-힣]{4,}", txt):
+                continue
+            if re.search(r"(무단전재|재배포|저작권|기자\s*=|이메일|구독|로그인|회원가입|쿠키|copyright|@)", txt, re.I):
+                continue
+            if txt not in pieces:
+                pieces.append(txt)
+            if len(" ".join(pieces)) >= 320 or len(pieces) >= 4:
+                break
+
+        return " ".join(pieces)
+    except Exception:
+        return ""
+
+
+def enrich_article_summary(article: dict):
+    """요약이 짧거나 1문장 이하인 기사에 대해 본문 핵심 문장을 보강"""
+    pts = split_summary_points(article.get("summary", ""), article.get("title", ""), max_points=3)
+    if len(pts) < 2 and article.get("url") and "news.google.com" not in article["url"]:
+        extra = extract_meta_and_paragraphs(article["url"])
+        if extra:
+            combined = f"{article.get('summary', '')} {extra}".strip()
+            new_pts = split_summary_points(combined, article.get("title", ""), max_points=3)
+            if len(new_pts) > len(pts):
+                pts = new_pts
+                article["summary"] = " ".join(pts)
+    if not pts:
+        # 최후 안전장치: 제목 핵심 키워드 기반 요약
+        pts = [f"{article.get('source', '공식 언론사')} 주요 보도: {article.get('title', '')}"]
+    article["summaryPoints"] = pts
+    article["summary"] = " ".join(pts)
+    return article
 
 
 def clean_news_title(raw_title: str):
-    title = re.sub(r"\s+", " ", raw_title or "").strip()
+    title = re.sub(r"\s+", " ", html_lib.unescape(raw_title or "")).strip()
     source = ""
     if " - " in title:
         parts = title.rsplit(" - ", 1)
@@ -302,19 +523,252 @@ def clean_news_title(raw_title: str):
     return title, source
 
 
-def format_pub_time(pub_date: str) -> str:
+def parse_pub_datetime(pub_date: str):
     if not pub_date:
-        return ""
+        return None
     try:
         parsed = email.utils.parsedate_to_datetime(pub_date)
-        return parsed.astimezone(KST).strftime("%m/%d %H:%M")
+        return parsed.astimezone(KST) if parsed.tzinfo else parsed.replace(tzinfo=KST)
     except Exception:
         try:
             iso = pub_date.replace("Z", "+00:00")
             parsed = dt.datetime.fromisoformat(iso)
-            return parsed.astimezone(KST).strftime("%m/%d %H:%M")
+            return parsed.astimezone(KST) if parsed.tzinfo else parsed.replace(tzinfo=KST)
         except Exception:
-            return ""
+            return None
+
+
+def format_pub_time(pub_dt) -> str:
+    if not pub_dt:
+        return ""
+    return pub_dt.strftime("%m/%d %H:%M")
+
+
+def tokenize_title(title: str):
+    tokens = re.findall(r"[가-힣A-Za-z0-9]{2,}", title or "")
+    return {t.lower() for t in tokens if t.lower() not in STOPWORDS and not t.isdigit()}
+
+
+def fetch_direct_rss_pool(now_kst: dt.datetime):
+    pool = []
+    seen_urls = set()
+    for src in DIRECT_RSS_SOURCES:
+        try:
+            xml_bytes = fetch_bytes(src["url"], timeout=9)
+            root = ET.fromstring(xml_bytes)
+            for el in root.findall(".//item")[:45]:
+                raw_title = (el.findtext("title") or "").strip()
+                link = (el.findtext("link") or "").strip()
+                pub = (el.findtext("pubDate") or "").strip()
+                raw_desc = el.findtext("description") or ""
+                title = re.sub(r"\s+", " ", html_lib.unescape(raw_title)).strip()
+                if not title or not link or link in seen_urls:
+                    continue
+                # 포토/부고/인사/단순 공시 필터
+                if re.search(r"^(\[포토\]|\[사진\]|\[부고\]|\[인사\]|\[게시판\]|\[동정\]|\[알림\])", title):
+                    continue
+                seen_urls.add(link)
+                pub_dt = parse_pub_datetime(pub)
+                age_hours = 12.0
+                if pub_dt:
+                    age_hours = max(0.0, (now_kst - pub_dt).total_seconds() / 3600.0)
+                desc_clean = clean_article_text(raw_desc)
+                pool.append({
+                    "type": "article",
+                    "title": title,
+                    "source": src["source"],
+                    "section": src["section"],
+                    "url": link,
+                    "summary": desc_clean,
+                    "time": format_pub_time(pub_dt),
+                    "ageHours": round(age_hours, 2),
+                    "tokens": tokenize_title(title),
+                })
+        except Exception as exc:
+            print(f"[WARN] Direct RSS '{src['source']}/{src['section']}' failed: {exc}")
+    return pool
+
+
+def fetch_bing_news_query(query: str, max_items: int = 8, now_kst: dt.datetime = None):
+    """Bing News 한국어 RSS 검색 — 실제 기사 핵심 요약(<description>)을 함께 제공"""
+    now_kst = now_kst or dt.datetime.now(KST)
+    url = f"https://www.bing.com/news/search?q={urllib.parse.quote(query)}&format=rss&mkt=ko-KR"
+    results = []
+    try:
+        xml_bytes = fetch_bytes(url, timeout=10)
+        root = ET.fromstring(xml_bytes)
+        seen = set()
+        for el in root.findall(".//item"):
+            raw_title = (el.findtext("title") or "").strip()
+            link = (el.findtext("link") or "").strip()
+            pub = (el.findtext("pubDate") or "").strip()
+            raw_desc = el.findtext("description") or ""
+            source_el = el.find("{http://www.bing.com/news/search}Source")
+            source = (source_el.text or "").strip() if source_el is not None else ""
+            title = re.sub(r"\s+", " ", html_lib.unescape(raw_title)).strip()
+            if not title or title in seen:
+                continue
+            seen.add(title)
+            # Bing 리다이렉트 URL에서 실제 언론사 원문 URL 추출
+            m_real = re.search(r"[?&]url=([^&]+)", link)
+            if m_real:
+                link = urllib.parse.unquote(m_real.group(1))
+            pub_dt = parse_pub_datetime(pub)
+            age_hours = max(0.0, (now_kst - pub_dt).total_seconds() / 3600.0) if pub_dt else 12.0
+            desc_clean = clean_article_text(raw_desc)
+            if not source:
+                m_src = re.match(r"^\[([^\]]{2,15})=", raw_desc)
+                source = m_src.group(1) if m_src else "뉴스"
+            results.append({
+                "type": "article",
+                "title": title,
+                "source": source,
+                "section": "bing",
+                "url": link,
+                "summary": desc_clean,
+                "time": format_pub_time(pub_dt),
+                "ageHours": round(age_hours, 2),
+                "tokens": tokenize_title(title),
+                "importance": AUTHORITY_SCORE.get(source, 16) + (12 if len(desc_clean) >= 60 else 0),
+            })
+            if len(results) >= max_items:
+                break
+    except Exception as exc:
+        print(f"[WARN] Bing News '{query[:25]}' failed: {exc}")
+    return results
+
+
+def fetch_gnews_query(query: str, max_items: int = 8, now_kst: dt.datetime = None):
+    bing_items = fetch_bing_news_query(query, max_items=max_items, now_kst=now_kst)
+    if bing_items:
+        return bing_items
+    now_kst = now_kst or dt.datetime.now(KST)
+    url = f"https://news.google.com/rss/search?q={urllib.parse.quote(query)}&hl=ko&gl=KR&ceid=KR:ko"
+    results = []
+    try:
+        xml_bytes = fetch_bytes(url, timeout=10)
+        root = ET.fromstring(xml_bytes)
+        seen = set()
+        for el in root.findall("./channel/item"):
+            raw_title = (el.findtext("title") or "").strip()
+            link = (el.findtext("link") or "").strip()
+            pub = (el.findtext("pubDate") or "").strip()
+            title, source = clean_news_title(raw_title)
+            if not title or title in seen:
+                continue
+            seen.add(title)
+            pub_dt = parse_pub_datetime(pub)
+            age_hours = max(0.0, (now_kst - pub_dt).total_seconds() / 3600.0) if pub_dt else 18.0
+            results.append({
+                "type": "article",
+                "title": title,
+                "source": source or "뉴스",
+                "section": "gnews",
+                "url": link,
+                "summary": "",
+                "time": format_pub_time(pub_dt),
+                "ageHours": round(age_hours, 2),
+                "tokens": tokenize_title(title),
+            })
+            if len(results) >= max_items:
+                break
+    except Exception as exc:
+        print(f"[WARN] GNews fallback '{query[:25]}' failed: {exc}")
+    return results
+
+
+def compute_importance_scores(pool):
+    """교차 보도 빈도 + 공신력 매체 + 핵심 임팩트 키워드 + 최신성 + 요약 충실도로 중요도 산출"""
+    token_sources = {}
+    for item in pool:
+        for tok in item["tokens"]:
+            if len(tok) >= 2:
+                token_sources.setdefault(tok, set()).add(item["source"])
+
+    for item in pool:
+        score = 0.0
+        # 1) 매체 공신력
+        score += AUTHORITY_SCORE.get(item["source"], 12)
+        # 2) 교차 보도 (여러 언론사가 동시에 다루는 빅이슈 가산)
+        hot_tokens = sum(1 for tok in item["tokens"] if len(token_sources.get(tok, set())) >= 2)
+        very_hot = sum(1 for tok in item["tokens"] if len(token_sources.get(tok, set())) >= 3)
+        score += min(hot_tokens * 4.5, 22.0) + min(very_hot * 5.0, 15.0)
+        # 3) 핵심 임팩트 키워드
+        t_text = f"{item['title']} {item['summary']}"
+        impact_hits = sum(1 for kw in HIGH_IMPACT_KEYWORDS if kw in t_text)
+        score += min(impact_hits * 5.0, 25.0)
+        # 4) 최신성 (최근 24시간 우대)
+        age = item.get("ageHours", 18.0)
+        if age <= 6:
+            score += 14.0
+        elif age <= 18:
+            score += 10.0
+        elif age <= 36:
+            score += 5.0
+        # 5) 실제 본문 요약 보유 가산 (Google News 단문 대비 직접 RSS 우대)
+        if len(item.get("summary", "")) >= 60:
+            score += 12.0
+        item["importance"] = round(score, 1)
+
+
+def is_similar_story(toks_a, toks_b) -> bool:
+    if not toks_a or not toks_b:
+        return False
+    inter = len(toks_a & toks_b)
+    min_len = min(len(toks_a), len(toks_b))
+    return inter >= 3 or (min_len > 0 and (inter / min_len) >= 0.55)
+
+
+def pick_ranked_articles(pool, keywords, exclude, limit: int, preferred_sections=None, used_global_urls=None):
+    preferred_sections = set(preferred_sections or [])
+    used_global_urls = used_global_urls if used_global_urls is not None else set()
+    candidates = []
+
+    for item in pool:
+        if item["url"] in used_global_urls:
+            continue
+        title_low = item["title"].lower()
+        body_low = f"{item['title']} {item['summary']}".lower()
+        if any(ex.lower() in body_low for ex in exclude):
+            continue
+        kw_hits_title = sum(1 for k in keywords if k.lower() in title_low)
+        kw_hits_body = sum(1 for k in keywords if k.lower() in body_low)
+        if kw_hits_title == 0 and kw_hits_body < 2:
+            continue
+        rank_score = item["importance"] + kw_hits_title * 9.0 + min(kw_hits_body * 3.0, 12.0)
+        if item.get("section") in preferred_sections:
+            rank_score += 7.0
+        candidates.append((rank_score, item))
+
+    candidates.sort(key=lambda x: x[0], reverse=True)
+
+    picked = []
+    for _, item in candidates:
+        if any(is_similar_story(item["tokens"], p["tokens"]) for p in picked):
+            continue
+        picked.append(item)
+        if len(picked) >= limit:
+            break
+    return picked
+
+
+def serialize_article(item: dict, must_read: bool = False, asset: str = None, asset_id: str = None):
+    enrich_article_summary(item)
+    out = {
+        "type": "article",
+        "title": item["title"],
+        "source": item["source"],
+        "url": item["url"],
+        "summary": item["summary"],
+        "summaryPoints": item["summaryPoints"],
+        "time": item["time"],
+        "mustRead": must_read,
+    }
+    if asset:
+        out["asset"] = asset
+    if asset_id:
+        out["assetId"] = asset_id
+    return out
 
 
 def fetch_trusted_youtube_videos():
@@ -329,17 +783,18 @@ def fetch_trusted_youtube_videos():
         try:
             xml_bytes = fetch_bytes(url, timeout=10)
             root = ET.fromstring(xml_bytes)
-            for entry in root.findall("a:entry", ns)[:8]:
+            for entry in root.findall("a:entry", ns)[:10]:
                 vid = (entry.findtext("yt:videoId", default="", namespaces=ns) or "").strip()
                 title = re.sub(r"\s+", " ", entry.findtext("a:title", default="", namespaces=ns) or "").strip()
                 pub = (entry.findtext("a:published", default="", namespaces=ns) or "").strip()
                 desc_el = entry.find("media:group/media:description", ns)
-                summary = clean_html_text(desc_el.text if desc_el is not None and desc_el.text else "")
+                raw_desc = desc_el.text if desc_el is not None and desc_el.text else ""
+                pts = split_summary_points(raw_desc, title, max_points=2)
                 if not vid or not title:
                     continue
-                # 쇼츠/단순 생방송 스트림 중복 최소화
                 if "#shorts" in title.lower():
                     continue
+                pub_dt = parse_pub_datetime(pub)
                 videos.append({
                     "type": "video",
                     "videoId": vid,
@@ -348,8 +803,9 @@ def fetch_trusted_youtube_videos():
                     "focus": ch["focus"],
                     "url": f"https://www.youtube.com/watch?v={vid}",
                     "thumbnail": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
-                    "summary": summary or f"{ch['name']} 공식 유튜브 채널의 최신 뉴스 브리핑 영상입니다.",
-                    "time": format_pub_time(pub),
+                    "summary": " ".join(pts) if pts else f"{ch['name']} 공식 유튜브 채널의 핵심 뉴스 브리핑 영상입니다.",
+                    "summaryPoints": pts,
+                    "time": format_pub_time(pub_dt),
                 })
         except Exception as exc:
             print(f"[WARN] YouTube feed '{ch['name']}' failed: {exc}")
@@ -358,17 +814,16 @@ def fetch_trusted_youtube_videos():
 
 def pick_videos_for_tab(all_videos, tab_key: str, max_count: int):
     kw_map = {
-        "hub": ["구글", "네이버", "유튜브", "넷플릭스", "티빙", "웨이브", "카카오", "SKT", "KT", "AI", "플랫폼"],
-        "ai": ["AI", "인공지능", "반도체", "자율주행", "테슬라", "엔비디아", "구글", "오픈AI", "삼성", "하이닉스", "로봇", "IT"],
-        "work": ["취업", "고용", "채용", "일자리", "자격", "교육", "대학", "중소기업", "청년", "근로", "연금", "직장"],
-        "finance": ["코스피", "코스닥", "증시", "주가", "환율", "금값", "금리", "외인", "연준", "배당", "ETF", "경제", "매도", "매수"],
-        "headline": ["날씨", "기상", "물가", "생활", "복지", "지원", "교통", "건강", "세금", "부동산", "정부", "서울", "한국"],
+        "hub": ["구글", "네이버", "유튜브", "넷플릭스", "티빙", "웨이브", "카카오", "SKT", "KT", "AI", "플랫폼", "스마일게이트"],
+        "ai": ["AI", "인공지능", "반도체", "자율주행", "테슬라", "엔비디아", "구글", "오픈AI", "삼성", "하이닉스", "로봇", "IT", "GPT"],
+        "work": ["취업", "고용", "채용", "일자리", "자격", "교육", "대학", "중소기업", "청년", "근로", "연금", "직장", "공공기관", "임금", "노조", "창업", "퇴직", "시험"],
+        "finance": ["코스피", "코스닥", "증시", "주가", "환율", "금값", "금리", "외인", "연준", "배당", "ETF", "경제", "매도", "매수", "한은", "뉴욕증시", "S&P", "나스닥"],
+        "headline": ["날씨", "기상", "물가", "생활", "복지", "지원", "교통", "건강", "세금", "부동산", "정부", "서울", "한국", "국회", "예산", "대한항공", "아시아나"],
     }
     kws = kw_map.get(tab_key, [])
     matched = []
     used_ids = set()
 
-    # finance 탭은 한국경제TV 최우선
     if tab_key == "finance":
         for v in all_videos:
             if v["focus"] == "finance" and v["videoId"] not in used_ids:
@@ -386,7 +841,6 @@ def pick_videos_for_tab(all_videos, tab_key: str, max_count: int):
             if len(matched) >= max_count:
                 return matched
 
-    # 주요 뉴스 탭은 공신력 있는 언론사 최신 영상으로 보충
     if tab_key in ("headline", "finance") and len(matched) < max_count:
         for v in all_videos:
             if v["videoId"] not in used_ids:
@@ -397,106 +851,123 @@ def pick_videos_for_tab(all_videos, tab_key: str, max_count: int):
     return matched
 
 
-def fetch_news_all(all_videos, target_total: int = 8):
+def build_asset_market_issues(pool, all_videos, markets, now_kst: dt.datetime):
+    """4대 핵심 자산(국내증시·원/달러 환율·국제 금값·S&P500/미 증시) 등락 이슈 1건씩 선별"""
+    market_by_id = {m["id"]: m for m in markets}
+    issues = []
+    used_urls = set()
+
+    for spec in ASSET_ISSUE_SPECS:
+        best = None
+        best_score = -1.0
+        for item in pool:
+            if item["url"] in used_urls:
+                continue
+            title_low = item["title"].lower()
+            body_low = f"{item['title']} {item['summary']}".lower()
+            if not any(m.lower() in title_low for m in spec["must_any"]):
+                continue
+            kw_hits = sum(1 for k in spec["keywords"] if k.lower() in body_low)
+            move_bonus = 10.0 if re.search(r"(상승|하락|급등|급락|마감|돌파|이탈|강세|약세|최고|최저|이유|배경|여파)", title_low) else 0.0
+            sc = item["importance"] + kw_hits * 5.0 + move_bonus
+            if sc > best_score:
+                best_score = sc
+                best = item
+
+        # 직접 RSS 풀에서 못 찾으면(예: 국제 금값 등) Google News 검색으로 즉시 보충
+        if not best:
+            time.sleep(1.0)
+            g_items = fetch_gnews_query(spec["gnews_query"], max_items=5, now_kst=now_kst)
+            if g_items:
+                best = g_items[0]
+
+        if best:
+            used_urls.add(best["url"])
+            ser = serialize_article(best, must_read=True, asset=spec["asset"], asset_id=spec["assetId"])
+            m_info = market_by_id.get(spec["assetId"])
+            if m_info and m_info.get("price") is not None:
+                ser["assetDirection"] = m_info["direction"]
+                ser["assetPct"] = m_info["pct"]
+            issues.append(ser)
+
+    return issues
+
+
+def build_news_tabs(pool, all_videos, now_kst: dt.datetime):
+    """5대 탭별: 중요도 순 필독/핵심 기사(6건) + 공식 언론사 영상(2~4건) = 총 8~10건(5~10건 범위)"""
     news_out = {}
-    fallback_urls = {
-        "hub": "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=ko&gl=KR&ceid=KR:ko",
-        "ai": "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=ko&gl=KR&ceid=KR:ko",
-        "work": "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ko&gl=KR&ceid=KR:ko",
-        "finance": "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=ko&gl=KR&ceid=KR:ko",
-        "headline": "https://news.google.com/rss/headlines/section/topic/HEALTH?hl=ko&gl=KR&ceid=KR:ko",
-    }
-    video_quota = {
-        "hub": 2,
-        "ai": 2,
-        "work": 2,
-        "finance": 3,
-        "headline": 3,
+    used_global_urls = set()
+    section_map = {
+        "hub": ["hub", "ai"],
+        "ai": ["ai", "hub"],
+        "work": ["work", "general", "finance"],
+        "finance": ["finance", "global"],
+        "headline": ["general", "work", "finance"],
     }
 
-    for idx, (key, cfg) in enumerate(NEWS_FEEDS.items()):
-        if idx > 0:
-            time.sleep(1.3)
+    for key, spec in TAB_SPECS.items():
+        vids = pick_videos_for_tab(all_videos, key, spec["video_quota"])
+        article_target = 6  # 기사 6건 + 영상 2~4건 = 8~10건
 
-        picked_vids = pick_videos_for_tab(all_videos, key, video_quota.get(key, 2))
-        article_limit = max(5, target_total - len(picked_vids))
+        picked = pick_ranked_articles(
+            pool,
+            keywords=spec["keywords"],
+            exclude=spec["exclude"],
+            limit=article_target,
+            preferred_sections=section_map.get(key, []),
+            used_global_urls=used_global_urls,
+        )
 
-        articles = []
-        urls_to_try = [cfg["url"]]
-        if key in fallback_urls:
-            urls_to_try.append(fallback_urls[key])
-
-        for try_url in urls_to_try:
-            try:
-                xml_bytes = fetch_bytes(try_url, timeout=12)
-                root = ET.fromstring(xml_bytes)
-                seen = set()
-                for el in root.findall("./channel/item"):
-                    raw_title = (el.findtext("title") or "").strip()
-                    link = (el.findtext("link") or "").strip()
-                    pub = (el.findtext("pubDate") or "").strip()
-                    desc = clean_html_text(el.findtext("description") or "")
-                    title, source = clean_news_title(raw_title)
-                    if not title or title in seen:
-                        continue
-                    seen.add(title)
-                    if desc == title or len(desc) < 12:
-                        desc = f"{source or '언론사'}에서 보도한 '{title}' 관련 최신 기사입니다."
-                    articles.append({
-                        "type": "article",
-                        "title": title,
-                        "source": source or "뉴스",
-                        "url": link,
-                        "summary": desc,
-                        "time": format_pub_time(pub),
-                    })
-                    if len(articles) >= article_limit:
-                        break
-                if articles:
+        # 만약 특정 탭 기사가 5건 미만이면 Google News 보조 검색으로 보충
+        if len(picked) < 5:
+            time.sleep(1.0)
+            g_extra = fetch_gnews_query(spec["gnews_query"], max_items=8, now_kst=now_kst)
+            for g in g_extra:
+                if any(is_similar_story(g["tokens"], p["tokens"]) for p in picked):
+                    continue
+                picked.append(g)
+                if len(picked) >= article_target:
                     break
-            except Exception as exc:
-                print(f"[WARN] News feed '{key}' failed: {exc}")
-                time.sleep(1.3)
 
-        # 영상과 기사를 보기 좋게 교차 배치 (총 5~10개, 기본 8개)
-        combined = []
-        vi, ai = 0, 0
-        while len(combined) < target_total and (vi < len(picked_vids) or ai < len(articles)):
-            if ai < len(articles):
-                combined.append(articles[ai])
-                ai += 1
-            if len(combined) < target_total and ai < len(articles):
-                combined.append(articles[ai])
-                ai += 1
-            if len(combined) < target_total and vi < len(picked_vids):
-                combined.append(picked_vids[vi])
-                vi += 1
+        for p in picked:
+            used_global_urls.add(p["url"])
 
-        news_out[key] = combined[:10]
+        # 상위 2건은 '★ 필독(mustRead)'으로 지정하여 최상단에 고정
+        serialized_articles = [
+            serialize_article(p, must_read=(idx < 2))
+            for idx, p in enumerate(picked[:article_target])
+        ]
+
+        # JSON 배열에는 기사(중요도 순) 먼저, 영상 나중에 저장 (최대 10건)
+        news_out[key] = (serialized_articles + vids)[:10]
+
     return news_out
 
 
 def build_snapshot(slot: str, now_kst: dt.datetime):
     is_day = slot == "day"
-    all_videos = fetch_trusted_youtube_videos()
-    news_map = fetch_news_all(all_videos, target_total=8)
+    markets = fetch_markets()
     movers = fetch_kr_stock_movers()
-    # 오늘의 증시 핵심 이슈 (금융 탭 상위 3개 추출 — 한국경제TV 영상 포함!)
-    market_issues = news_map.get("finance", [])[:3]
+    pool = fetch_direct_rss_pool(now_kst)
+    compute_importance_scores(pool)
+    all_videos = fetch_trusted_youtube_videos()
+
+    market_issues = build_asset_market_issues(pool, all_videos, markets, now_kst)
+    news_map = build_news_tabs(pool, all_videos, now_kst)
 
     return {
         "slot": slot,
         "label": "Day Briefing · 07:00" if is_day else "Night Briefing · 18:00",
         "title": "오전 07:00 전략 브리핑" if is_day else "저녁 18:00 마감 브리핑",
         "summary": (
-            "오늘 하루를 시작하기 전 한국 날씨, 증시 주요 종목 흐름·핵심 이슈, 공식 언론사 브리핑을 정리했습니다."
+            "오늘 하루를 시작하기 전 한국 날씨, 증시·환율·금값·S&P500 핵심 이슈, 필독 기사 요약과 공식 언론사 영상을 정리했습니다."
             if is_day
-            else "하루를 마무리하며 한국 증시 대표 종목 등락·핵심 이슈, 내일 날씨, 공식 언론사 브리핑을 정리했습니다."
+            else "하루를 마무리하며 증시·환율·금값·S&P500 마감 이슈, 내일 날씨, 필독 기사 요약과 공식 언론사 영상을 정리했습니다."
         ),
         "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M KST"),
         "dateLabel": now_kst.strftime("%Y년 %m월 %d일"),
         "weather": fetch_weather_all(),
-        "markets": fetch_markets(),
+        "markets": markets,
         "marketMovers": movers,
         "marketIssues": market_issues,
         "news": news_map,
@@ -529,7 +1000,7 @@ def main():
             "slot": "night",
             "label": "Night Briefing · 18:00",
             "title": "저녁 18:00 마감 브리핑",
-            "summary": "하루를 마무리하며 한국 증시 대표 종목 등락·핵심 이슈, 내일 날씨, 공식 언론사 브리핑을 정리했습니다.",
+            "summary": "하루를 마무리하며 증시·환율·금값·S&P500 마감 이슈, 내일 날씨, 필독 기사 요약과 공식 언론사 영상을 정리했습니다.",
         }
         data = {
             "latestSlot": "day" if 7 <= now_kst.hour < 18 else "night",
@@ -561,10 +1032,9 @@ def main():
 
     active = data[data["latestSlot"]]
     print(f"OK saved {OUTPUT_PATH} (latestSlot={data['latestSlot']}, updatedAt={data['updatedAt']})")
-    print("  Gainers:", [(g["name"], g["pct"]) for g in active["marketMovers"]["gainers"]])
-    print("  Losers :", [(l["name"], l["pct"]) for l in active["marketMovers"]["losers"]])
-    print("  News counts (total / videos):", {
-        k: f"{len(v)} ({sum(1 for x in v if x['type']=='video')} YT)"
+    print("  Market Issues:", [(i.get("asset"), i["source"], i["title"][:36], len(i.get("summaryPoints", []))) for i in active["marketIssues"]])
+    print("  News counts (articles / videos):", {
+        k: f"{sum(1 for x in v if x['type']!='video')}A + {sum(1 for x in v if x['type']=='video')}V = {len(v)}"
         for k, v in active["news"].items()
     })
 

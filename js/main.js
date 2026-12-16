@@ -1083,23 +1083,35 @@
       `;
     }
 
-    // 2-2. 오늘의 증시 핵심 이슈 (클릭 시 KSIS 인앱 뷰어로 열림)
+    // 2-2. 4대 자산별 핵심 등락 이슈 (국내증시 · 원/달러 환율 · 국제 금값 · S&P500/미 증시)
     if (briefingMarketIssues && briefingIssuesWrap) {
       const issues = Array.isArray(snap.marketIssues) ? snap.marketIssues.slice(0, 4) : [];
       briefingIssuesWrap.hidden = issues.length === 0;
       briefingMarketIssues.innerHTML = issues
         .map((item, idx) => {
-          const isVideo = item.type === 'video' && item.videoId;
+          const assetId = item.assetId || 'kospi';
+          const assetLabel = item.asset || '시장 이슈';
+          const dir = item.assetDirection;
+          const safePct = typeof item.assetPct === 'number' && Math.abs(item.assetPct) >= 0.005 ? item.assetPct : 0;
+          const pctStr =
+            typeof item.assetPct === 'number'
+              ? `${dir === 'up' ? '▲' : dir === 'down' ? '▼' : '-'} ${safePct > 0 ? '+' : ''}${safePct.toFixed(2)}%`
+              : '';
+          const chgCls = dir === 'up' ? 'chg-up' : dir === 'down' ? 'chg-down' : 'chg-flat';
+          const snippet =
+            (Array.isArray(item.summaryPoints) && item.summaryPoints[0]) || item.summary || '';
           return `
             <button type="button" class="issue-item" data-issue-idx="${idx}">
-              <span class="issue-main">
-                <span class="bnews-type-pill ${isVideo ? 'is-yt' : 'is-art'} mono">${isVideo ? '▶ 영상' : '이슈'}</span>
-                <span class="issue-title">${escapeHtml(item.title)}</span>
-              </span>
-              <span class="bnews-meta mono">
+              <div class="issue-top-row">
+                <span class="asset-pill asset-${escapeHtml(assetId)}">${escapeHtml(assetLabel)}</span>
+                ${pctStr ? `<span class="ticker-chg ${chgCls} mono">${escapeHtml(pctStr)}</span>` : ''}
+              </div>
+              <div class="issue-title">${escapeHtml(item.title)}</div>
+              ${snippet ? `<div class="issue-snippet">${escapeHtml(snippet)}</div>` : ''}
+              <div class="issue-foot mono">
                 <span class="bnews-source">${escapeHtml(item.source)}</span>
                 <span>${escapeHtml(item.time)}</span>
-              </span>
+              </div>
             </button>
           `;
         })
@@ -1109,7 +1121,7 @@
         btn.addEventListener('click', () => {
           const idx = Number(btn.getAttribute('data-issue-idx'));
           const chosen = issues[idx];
-          if (chosen) openReaderModal(chosen, '증시 핵심 이슈');
+          if (chosen) openReaderModal(chosen, chosen.asset || '자산 핵심 이슈');
         });
       });
     }
@@ -1130,11 +1142,12 @@
     if (!briefingNewsList || !snap) return;
     const rawList = (snap.news && snap.news[activeNewsTab]) || [];
     const list = rawList.slice(0, 10);
+    const articles = list.filter((item) => item.type !== 'video');
+    const videos = list.filter((item) => item.type === 'video' && item.videoId);
 
     if (briefingFeedLabel) {
-      const ytCount = list.filter((i) => i.type === 'video' && i.videoId).length;
-      const ytTag = ytCount > 0 ? ` · 영상 ${ytCount}` : '';
-      briefingFeedLabel.textContent = `INTELLIGENCE FEED · ${list.length}건${ytTag}`;
+      const vidTag = videos.length > 0 ? ` · 영상 ${videos.length}편` : '';
+      briefingFeedLabel.textContent = `INTELLIGENCE FEED · 기사 ${articles.length}건${vidTag}`;
     }
 
     if (briefingNewsTabs) {
@@ -1150,68 +1163,133 @@
       return;
     }
 
-    briefingNewsList.innerHTML = list
-      .map((item, idx) => {
-        const isVideo = item.type === 'video' && item.videoId;
-        const thumbHtml = isVideo
-          ? `<span class="bnews-thumb-wrap" aria-hidden="true">
-               <img class="bnews-thumb" src="${escapeHtml(item.thumbnail || `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`)}" alt="" loading="lazy" />
-               <span class="bnews-play-overlay">▶</span>
-             </span>`
-          : '';
-        return `
-          <button type="button" class="bnews-item ${isVideo ? 'is-video' : ''}" data-feed-idx="${idx}">
-            <span class="bnews-left">
-              ${thumbHtml}
-              <span class="bnews-copy">
-                <span class="bnews-type-pill ${isVideo ? 'is-yt' : 'is-art'} mono">${isVideo ? '▶ 공식 영상' : '기사'}</span>
-                <span class="bnews-title">${escapeHtml(item.title)}</span>
-              </span>
-            </span>
-            <span class="bnews-meta mono">
-              <span class="bnews-source">${escapeHtml(item.source)}</span>
-              <span>${escapeHtml(item.time)}</span>
-            </span>
-          </button>
-        `;
-      })
-      .join('');
+    // 1) 기사 섹션 (중요도 순 '★ 필독' 최상단 + 균일한 카드 높이)
+    const articlesSectionHtml =
+      articles.length > 0
+        ? `
+          <div class="bfeed-group">
+            <div class="bfeed-group-head mono">
+              <span>📰 필독 · 핵심 기사 (중요도 순)</span>
+              <span>${articles.length} ARTICLES</span>
+            </div>
+            <div class="bfeed-article-stack">
+              ${articles
+                .map((item, idx) => {
+                  const isMust = Boolean(item.mustRead);
+                  const snippet =
+                    (Array.isArray(item.summaryPoints) && item.summaryPoints[0]) || item.summary || '';
+                  return `
+                    <button type="button" class="bnews-item ${isMust ? 'is-must-read' : ''}" data-art-idx="${idx}">
+                      <span class="bnews-copy">
+                        <span class="bnews-title-line">
+                          <span class="bnews-type-pill ${isMust ? 'is-must' : 'is-art'} mono">${isMust ? '★ 필독' : '핵심'}</span>
+                          <span class="bnews-title">${escapeHtml(item.title)}</span>
+                        </span>
+                        ${snippet ? `<span class="bnews-snippet">${escapeHtml(snippet)}</span>` : ''}
+                      </span>
+                      <span class="bnews-meta mono">
+                        <span class="bnews-source">${escapeHtml(item.source)}</span>
+                        <span>${escapeHtml(item.time)}</span>
+                      </span>
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+          </div>
+        `
+        : '';
 
-    briefingNewsList.querySelectorAll('[data-feed-idx]').forEach((btn) => {
+    // 2) 공식 언론사 유튜브 영상 섹션 (균일한 2열 16:9 카드 그리드로 분리)
+    const videosSectionHtml =
+      videos.length > 0
+        ? `
+          <div class="bfeed-group">
+            <div class="bfeed-group-head is-video-head mono">
+              <span>▶ 공식 언론사 브리핑 영상</span>
+              <span>${videos.length} VIDEOS</span>
+            </div>
+            <div class="bvideo-grid">
+              ${videos
+                .map((item, idx) => {
+                  const thumb = item.thumbnail || `https://i.ytimg.com/vi/${item.videoId}/hqdefault.jpg`;
+                  return `
+                    <button type="button" class="bvideo-card" data-vid-idx="${idx}">
+                      <span class="bvideo-thumb-box" aria-hidden="true">
+                        <img class="bvideo-thumb" src="${escapeHtml(thumb)}" alt="" loading="lazy" />
+                        <span class="bvideo-play-btn">
+                          <span class="bvideo-play-circle">▶</span>
+                        </span>
+                      </span>
+                      <span class="bvideo-body">
+                        <span class="bvideo-title">${escapeHtml(item.title)}</span>
+                        <span class="bvideo-meta mono">
+                          <span class="bnews-source">${escapeHtml(item.source)}</span>
+                          <span>${escapeHtml(item.time)}</span>
+                        </span>
+                      </span>
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+          </div>
+        `
+        : '';
+
+    briefingNewsList.innerHTML = articlesSectionHtml + videosSectionHtml;
+
+    briefingNewsList.querySelectorAll('[data-art-idx]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const idx = Number(btn.getAttribute('data-feed-idx'));
-        const chosen = list[idx];
+        const idx = Number(btn.getAttribute('data-art-idx'));
+        const chosen = articles[idx];
         if (chosen) openReaderModal(chosen, NEWS_TAB_LABELS[activeNewsTab] || '브리핑');
+      });
+    });
+
+    briefingNewsList.querySelectorAll('[data-vid-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-vid-idx'));
+        const chosen = videos[idx];
+        if (chosen) openReaderModal(chosen, NEWS_TAB_LABELS[activeNewsTab] || '공식 영상');
       });
     });
   }
 
-  /* KSIS 다크 우주 콘셉트 인앱 뷰어 (공식 언론사 유튜브 재생 + 기사 리더) */
-  function cleanReaderSummary(item) {
+  /* KSIS 다크 우주 콘셉트 인앱 뷰어 (공식 언론사 유튜브 정상 사운드 재생 + 기사 핵심 요약 리더) */
+  function extractCleanSummaryPoints(item) {
+    const bannedPatterns = /(고향드림|기부하면|답례품|네이버페이|tinyurl|구독과\s*좋아요|제보\s*문의|카카오톡\s*제보|무단전재|재배포|https?:\/\/)/i;
+    if (Array.isArray(item.summaryPoints) && item.summaryPoints.length > 0) {
+      const cleaned = item.summaryPoints
+        .map((s) => String(s || '').trim())
+        .filter((s) => s.length >= 12 && !bannedPatterns.test(s));
+      if (cleaned.length > 0) return cleaned.slice(0, 3);
+    }
     const raw = (item.summary || '').trim();
-    if (!raw) return '';
-    // 제목+출처만 단순 반복된 RSS 요약은 제외
+    if (!raw) return [];
     const compactRaw = raw.replace(/\s+/g, ' ');
     const compactTitle = (item.title || '').replace(/\s+/g, ' ').trim();
     if (compactRaw === compactTitle || compactRaw === `${compactTitle} ${item.source || ''}`.trim()) {
-      return '';
+      return [];
     }
-    // 유튜브 설명란의 기부/이벤트/URL 홍보 문구 필터링
-    const bannedPatterns = /(고향드림|기부하면|답례품|네이버페이|tinyurl|구독과\s*좋아요|제보\s*문의|카카오톡\s*제보|https?:\/\/)/i;
-    const usefulSentences = compactRaw
+    return compactRaw
       .split(/(?<=[.!?다요])\s+|\s*[*※•]\s*/)
       .map((s) => s.trim())
-      .filter((s) => s.length >= 12 && !bannedPatterns.test(s));
-    return usefulSentences.slice(0, 3).join(' ');
+      .filter((s) => s.length >= 14 && !bannedPatterns.test(s))
+      .slice(0, 3);
   }
 
   function openReaderModal(item, categoryLabel) {
     if (!readerModal || !readerModalBody) return;
     const isVideo = item.type === 'video' && Boolean(item.videoId);
-    const cleanedExcerpt = cleanReaderSummary(item);
+    const points = extractCleanSummaryPoints(item);
 
     if (readerTypeBadge) {
-      readerTypeBadge.textContent = isVideo ? '▶ 공식 언론사 영상 · IN-APP' : 'KSIS ARTICLE READER';
+      readerTypeBadge.textContent = isVideo
+        ? '▶ 공식 언론사 영상 · IN-APP'
+        : item.mustRead
+          ? '★ 필독 핵심 요약'
+          : 'KSIS 핵심 요약';
       readerTypeBadge.classList.toggle('is-yt', isVideo);
     }
     if (readerSourceMeta) {
@@ -1222,7 +1300,8 @@
     }
 
     if (isVideo) {
-      const embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(item.videoId)}?autoplay=1&rel=0`;
+      // autoplay=1 제거 + mute=0 명시 -> 브라우저 자동 무음 정책을 피해 클릭 시 소리가 100% 정상 출력되도록 수정
+      const embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(item.videoId)}?rel=0&playsinline=1&mute=0`;
       readerModalBody.innerHTML = `
         <div class="reader-video-frame">
           <iframe
@@ -1233,11 +1312,14 @@
             referrerpolicy="strict-origin-when-cross-origin"
           ></iframe>
         </div>
+        <div class="reader-audio-tip">🔊 영상 중앙의 <strong>재생(▶)</strong> 버튼을 누르면 소리와 함께 바로 재생됩니다. (자동재생 무음 방지 적용)</div>
         ${
-          cleanedExcerpt
+          points.length > 0
             ? `<div class="reader-card-box">
-                 <div class="modal-section-label">VIDEO BRIEF</div>
-                 <p class="reader-excerpt">${escapeHtml(cleanedExcerpt)}</p>
+                 <div class="modal-section-label">VIDEO SUMMARY · 영상 핵심 요약</div>
+                 <ul class="reader-summary-list">
+                   ${points.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}
+                 </ul>
                </div>`
             : ''
         }
@@ -1250,6 +1332,7 @@
         </div>
       `;
     } else {
+      const displayPoints = points.length > 0 ? points : [item.title];
       readerModalBody.innerHTML = `
         <div class="reader-card-box">
           <div class="reader-info-grid">
@@ -1266,10 +1349,12 @@
               <strong class="mono">${escapeHtml(item.time || '최신')}</strong>
             </div>
           </div>
-          <p class="reader-excerpt">${escapeHtml(cleanedExcerpt || item.title)}</p>
-          <p class="reader-notice">
-            💡 외부 언론사 페이지는 보안 정책으로 홈페이지 내부에 직접 띄우는 것이 차단되어 있어, KSIS 다크 우주 리더에서 핵심 정보를 먼저 확인한 뒤 필요할 때만 원문 기사 전체를 새 탭으로 열 수 있도록 구성했습니다.
-          </p>
+          <div>
+            <div class="modal-section-label">KEY SUMMARY · 기사 핵심 요약</div>
+            <ul class="reader-summary-list">
+              ${displayPoints.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}
+            </ul>
+          </div>
         </div>
         <div class="reader-actions">
           <div class="reader-actions-left">
