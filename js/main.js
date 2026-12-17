@@ -1510,11 +1510,42 @@
     });
   }
 
+  function renderBriefingWeatherBox(snap) {
+    if (!briefingWeatherBox || !snap) return;
+    const w = getSelectedWeather(snap);
+    if (!w) return;
+    const tmrw = w.tomorrow || {};
+    const tempText = w.temp !== null ? `${w.temp}°C` : '--';
+    briefingWeatherBox.innerHTML = `
+      ${wireframeSvgHtml('#38bdf8')}
+      <div class="weather-main">
+        <span class="weather-emoji" aria-hidden="true">${escapeHtml(w.icon)}</span>
+        <div>
+          <div class="weather-region-title">대한민국 · ${escapeHtml(w.name)} (${escapeHtml(snap.dateLabel || '')})</div>
+          <div class="weather-temp-big"><span data-fx-num="${escapeHtml(tempText)}">${escapeHtml(tempText)}</span> <span style="font-size:0.95rem;font-weight:600;color:#bae6fd;">${escapeHtml(w.condition)}</span></div>
+        </div>
+      </div>
+      <div class="weather-stats">
+        <span class="weather-pill">최저 ${w.min ?? '--'}° / 최고 ${w.max ?? '--'}°</span>
+        <span class="weather-pill">강수확률 ${w.rain ?? 0}%</span>
+        <span class="weather-pill">습도 ${w.humidity ?? '--'}%</span>
+        ${tmrw.condition ? `<span class="weather-pill">내일 ${escapeHtml(tmrw.icon || '')} ${escapeHtml(tmrw.condition)} (${tmrw.min ?? '--'}°~${tmrw.max ?? '--'}°)</span>` : ''}
+      </div>
+    `;
+  }
+
   function renderBriefingModal(opts = {}) {
     const animateBoot = Boolean(opts.animateBoot);
     const animateWeatherOnly = Boolean(opts.animateWeatherOnly);
     const snap = getActiveSnapshot();
     if (!snap) return;
+
+    // 지역 변경 시에는 날씨 카드만 깔끔하게 갱신 (주식·대표종목·영상 카드 불필요 재렌더링 및 축소 박스 방지!)
+    if (animateWeatherOnly) {
+      renderBriefingWeatherBox(snap);
+      runWeatherDecodeFX(0);
+      return;
+    }
 
     stopBriefingMotionFX();
     populateRegionSelects(snap.weather);
@@ -1540,27 +1571,7 @@
     }
 
     // 1. 선택 지역 날씨 렌더링 (+ 와이어프레임 선 드로잉)
-    const w = getSelectedWeather(snap);
-    if (briefingWeatherBox && w) {
-      const tmrw = w.tomorrow || {};
-      const tempText = w.temp !== null ? `${w.temp}°C` : '--';
-      briefingWeatherBox.innerHTML = `
-        ${wireframeSvgHtml('#38bdf8')}
-        <div class="weather-main">
-          <span class="weather-emoji" aria-hidden="true">${escapeHtml(w.icon)}</span>
-          <div>
-            <div class="weather-region-title">대한민국 · ${escapeHtml(w.name)} (${escapeHtml(snap.dateLabel || '')})</div>
-            <div class="weather-temp-big"><span data-fx-num="${escapeHtml(tempText)}">${escapeHtml(tempText)}</span> <span style="font-size:0.95rem;font-weight:600;color:#bae6fd;">${escapeHtml(w.condition)}</span></div>
-          </div>
-        </div>
-        <div class="weather-stats">
-          <span class="weather-pill">최저 ${w.min ?? '--'}° / 최고 ${w.max ?? '--'}°</span>
-          <span class="weather-pill">강수확률 ${w.rain ?? 0}%</span>
-          <span class="weather-pill">습도 ${w.humidity ?? '--'}%</span>
-          ${tmrw.condition ? `<span class="weather-pill">내일 ${escapeHtml(tmrw.icon || '')} ${escapeHtml(tmrw.condition)} (${tmrw.min ?? '--'}°~${tmrw.max ?? '--'}°)</span>` : ''}
-        </div>
-      `;
-    }
+    renderBriefingWeatherBox(snap);
 
     // 2. 6대 금융·원자재 지표 카드 렌더링 (+ 와이어프레임 선 + 8일 추세선 그래프)
     if (briefingMarketGrid) {
@@ -1688,11 +1699,9 @@
       triggerDossierBootFX(snap);
     } else {
       if (dossierShell) {
+        syncWireframes(dossierShell);
         dossierShell.classList.remove('is-sequenced');
         dossierShell.querySelectorAll('.dossier-section, .dossier-substage').forEach((el) => el.classList.add('is-stage-active'));
-      }
-      if (animateWeatherOnly) {
-        runWeatherDecodeFX(0);
       }
     }
   }
@@ -1808,6 +1817,8 @@
         : '';
 
     briefingNewsList.innerHTML = articlesSectionHtml + videosSectionHtml;
+    // 탭 전환 직후에도 영상 카드의 레이저 선 박스가 98x98 축소 크기로 뜨지 않도록 실제 크기로 즉시 보정
+    syncWireframes(briefingNewsList);
 
     briefingNewsList.querySelectorAll('[data-art-idx]').forEach((btn) => {
       btn.addEventListener('click', () => {
