@@ -21,7 +21,20 @@
 const BRIEFING_JSON_URL = 'https://sis-sys01.github.io/data/briefing.json';
 const SITE_HOME_URL = 'https://sis-sys01.github.io/';
 const SITE_REDIRECT_URL = 'https://sis-sys01.github.io/go.html';
+// 시간 예약(트리거) 실행 시 ScriptApp.getService().getUrl()이 /dev를 반환하는 구글 버그 방지용 정식 /exec 주소
+const DEPLOYED_WEB_APP_URL =
+  'https://script.google.com/macros/s/AKfycbxI8xX03dU5rU12VkjxVIRLZ6qZzgGnDt8y66j0OEFYMZlRcGjZr04GmkFrBpBMeM3nBQ/exec';
 const SHEET_NAME = 'Subscribers';
+
+function getActiveWebAppUrl() {
+  try {
+    const u = ScriptApp.getService().getUrl() || '';
+    if (u && /\/exec(\?|$)/.test(u)) return u;
+  } catch (err) {
+    Logger.log('getService().getUrl() fallback: ' + err);
+  }
+  return DEPLOYED_WEB_APP_URL;
+}
 
 // ★ 자동 구독 해지 기준 설정: 구독자 유형에 맞춰 정확히 '2주(14일)' 연속 미열람 시 자동 해지
 // - Day+Night(하루 2회) 구독자: 28회 연속 미열람 = 14일 (해지 4회 전 = 2일 전부터 사전 안내)
@@ -195,10 +208,9 @@ function doGet(e) {
       '<div style="max-width:440px;width:100%;background:#0a1326;border:1px solid #1e3a5f;border-radius:16px;padding:30px 24px;text-align:center;">' +
       '<div style="font-size:11px;letter-spacing:2px;color:#38bdf8;margin-bottom:10px;">KSIS · ORBITAL LINK</div>' +
       '<h2 style="margin:0 0 12px;font-size:18px;color:#ffffff;">원문 기사로 이동합니다</h2>' +
-      '<p style="margin:0 0 20px;font-size:13px;color:#94a3b8;line-height:1.6;">자동 이동이 막힌 경우 아래 버튼을 누르면 바로 열립니다.</p>' +
-      '<a href="' + escapeHtmlAttr(safeUrl) + '" target="_top" rel="noopener noreferrer" style="display:inline-block;padding:12px 22px;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold;font-size:14px;">원문 기사 바로 열기 ↗</a>' +
+      '<p style="margin:0 0 20px;font-size:13px;color:#94a3b8;line-height:1.6;">아래 버튼을 누르면 원문 기사가 새 창으로 바로 열립니다.</p>' +
+      '<a href="' + escapeHtmlAttr(safeUrl) + '" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 22px;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold;font-size:14px;">원문 기사 새 창으로 열기 ↗</a>' +
       '</div>' +
-      '<script>try { window.top.location.href = ' + JSON.stringify(safeUrl) + '; } catch (e) {}</script>' +
       '</body></html>'
     ).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
@@ -259,7 +271,7 @@ function buildStatusPageHtml(title, message) {
     '<div style="font-size:11px;letter-spacing:2px;color:#38bdf8;margin-bottom:10px;">KSIS · ORBITAL BRIEFING</div>' +
     '<h2 style="margin:0 0 12px;font-size:20px;color:#ffffff;">' + title + '</h2>' +
     '<p style="margin:0 0 22px;font-size:14px;line-height:1.6;color:#94a3b8;">' + message + '</p>' +
-    '<a href="' + SITE_HOME_URL + '" style="display:inline-block;padding:11px 20px;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold;font-size:14px;">KSIS 홈페이지로 이동</a>' +
+    '<a href="' + SITE_HOME_URL + '" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:11px 20px;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold;font-size:14px;">KSIS 홈페이지로 이동 ↗</a>' +
     '</div></body></html>'
   );
 }
@@ -328,7 +340,7 @@ function sendBriefingEmails(slot) {
   if (lastRow < 2) return;
 
   const rows = sheet.getRange(2, 1, lastRow - 1, SHEET_HEADERS.length).getValues();
-  const webAppUrl = ScriptApp.getService().getUrl() || '';
+  const webAppUrl = getActiveWebAppUrl();
   const nowStr = nowKstString();
 
   for (let i = 0; i < rows.length; i++) {
@@ -384,8 +396,13 @@ function sendBriefingEmails(slot) {
   }
 }
 
+function sanitizeArticleUrl(targetUrl) {
+  // 메일 내 기사 링크는 어떤 메일 앱/보안 필터에서도 100% 바로 열리도록 중간 경유 없이 언론사 원문 직통 URL 사용!
+  const raw = String(targetUrl || '').trim();
+  return /^https?:\/\//i.test(raw) ? raw : SITE_HOME_URL;
+}
+
 function wrapTrackedLink(webAppUrl, email, targetUrl) {
-  // Google Apps Script iframe 보안 차단을 피해 KSIS 홈페이지의 고속 리다이렉트(go.html)를 경유해 즉시 원문 이동 + 백그라운드 열람 기록!
   if (!targetUrl) return SITE_HOME_URL;
   return `${SITE_REDIRECT_URL}?e=${encodeURIComponent(email)}&u=${encodeURIComponent(targetUrl)}`;
 }
@@ -454,10 +471,10 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl, showWarningBanner, r
   const issueHtml = (snap.marketIssues || [])
     .map((it) => {
       const summary = (it.summaryPoints && it.summaryPoints[0]) || it.summary || '';
-      const tracked = wrapTrackedLink(webAppUrl, email, it.url);
+      const directUrl = escapeHtmlAttr(sanitizeArticleUrl(it.url));
       return `<div style="padding:10px 12px;margin:6px 0;background:#0b1222;border:1px solid #1e3a5f;border-radius:10px;">
         <div style="font-size:11px;color:#38bdf8;font-weight:bold;">${it.asset || '시장 브리핑'} · ${it.source}</div>
-        <div style="margin-top:3px;"><a href="${tracked}" style="color:#f8fafc;font-weight:bold;text-decoration:none;font-size:13px;">${it.title}</a></div>
+        <div style="margin-top:3px;"><a href="${directUrl}" target="_blank" rel="noopener noreferrer" style="color:#f8fafc;font-weight:bold;text-decoration:none;font-size:13px;">${it.title}</a></div>
         ${summary ? `<div style="margin-top:4px;color:#94a3b8;font-size:12px;line-height:1.5;">${summary}</div>` : ''}
       </div>`;
     })
@@ -470,8 +487,8 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl, showWarningBanner, r
       if (articles.length === 0) return '';
       const li = articles
         .map((n) => {
-          const tracked = wrapTrackedLink(webAppUrl, email, n.url);
-          return `<li style="margin:6px 0;"><a href="${tracked}" style="color:#7dd3fc;text-decoration:none;">${n.title}</a> <span style="color:#64748b;font-size:12px;">(${n.source})</span></li>`;
+          const directUrl = escapeHtmlAttr(sanitizeArticleUrl(n.url));
+          return `<li style="margin:6px 0;"><a href="${directUrl}" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:none;">${n.title}</a> <span style="color:#64748b;font-size:12px;">(${n.source})</span></li>`;
         })
         .join('');
       return `<h3 style="color:#38bdf8;font-size:14px;margin:18px 0 6px;">▸ ${label}</h3><ul style="padding-left:18px;margin:0;color:#cbd5e1;font-size:13px;line-height:1.6;">${li}</ul>`;
