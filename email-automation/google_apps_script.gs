@@ -20,6 +20,7 @@
 
 const BRIEFING_JSON_URL = 'https://sis-sys01.github.io/data/briefing.json';
 const SITE_HOME_URL = 'https://sis-sys01.github.io/';
+const SITE_REDIRECT_URL = 'https://sis-sys01.github.io/go.html';
 const SHEET_NAME = 'Subscribers';
 
 // ★ 자동 구독 해지 기준 설정: 구독자 유형에 맞춰 정확히 '2주(14일)' 연속 미열람 시 자동 해지
@@ -178,7 +179,7 @@ function doGet(e) {
     ).setMimeType(ContentService.MimeType.XML);
   }
 
-  // B. 메일 내 링크 클릭 감지 후 목적지 URL로 즉시 이동
+  // B. (구 메일 호환용) 메일 내 링크 클릭 감지 — Apps Script iframe 보안 차단 방지를 위해 target="_top" 버튼 제공
   if (params.click && params.to) {
     try {
       recordEngagement(params.click);
@@ -188,12 +189,18 @@ function doGet(e) {
     const rawTo = String(params.to || '').trim();
     const safeUrl = /^https?:\/\//i.test(rawTo) ? rawTo : SITE_HOME_URL;
     return HtmlService.createHtmlOutput(
-      '<!DOCTYPE html><html><head><meta charset="utf-8">' +
-      '<meta http-equiv="refresh" content="0;url=' + escapeHtmlAttr(safeUrl) + '">' +
-      '</head><body style="background:#050912;color:#f1f5f9;font-family:sans-serif;text-align:center;padding:48px;">' +
-      '<p>이동 중입니다... <a href="' + escapeHtmlAttr(safeUrl) + '" style="color:#38bdf8;">바로 열기</a></p>' +
-      '<script>window.location.replace(' + JSON.stringify(safeUrl) + ');</script></body></html>'
-    );
+      '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<title>KSIS · 기사 이동</title></head>' +
+      '<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#04070f;color:#f1f5f9;font-family:\'Malgun Gothic\',sans-serif;padding:24px;">' +
+      '<div style="max-width:440px;width:100%;background:#0a1326;border:1px solid #1e3a5f;border-radius:16px;padding:30px 24px;text-align:center;">' +
+      '<div style="font-size:11px;letter-spacing:2px;color:#38bdf8;margin-bottom:10px;">KSIS · ORBITAL LINK</div>' +
+      '<h2 style="margin:0 0 12px;font-size:18px;color:#ffffff;">원문 기사로 이동합니다</h2>' +
+      '<p style="margin:0 0 20px;font-size:13px;color:#94a3b8;line-height:1.6;">자동 이동이 막힌 경우 아래 버튼을 누르면 바로 열립니다.</p>' +
+      '<a href="' + escapeHtmlAttr(safeUrl) + '" target="_top" rel="noopener noreferrer" style="display:inline-block;padding:12px 22px;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold;font-size:14px;">원문 기사 바로 열기 ↗</a>' +
+      '</div>' +
+      '<script>try { window.top.location.href = ' + JSON.stringify(safeUrl) + '; } catch (e) {}</script>' +
+      '</body></html>'
+    ).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
 
   // C. '계속 받아보기 (구독 유지)' 확인 버튼 클릭
@@ -378,8 +385,9 @@ function sendBriefingEmails(slot) {
 }
 
 function wrapTrackedLink(webAppUrl, email, targetUrl) {
-  if (!webAppUrl) return targetUrl;
-  return `${webAppUrl}?click=${encodeURIComponent(email)}&to=${encodeURIComponent(targetUrl)}`;
+  // Google Apps Script iframe 보안 차단을 피해 KSIS 홈페이지의 고속 리다이렉트(go.html)를 경유해 즉시 원문 이동 + 백그라운드 열람 기록!
+  if (!targetUrl) return SITE_HOME_URL;
+  return `${SITE_REDIRECT_URL}?e=${encodeURIComponent(email)}&u=${encodeURIComponent(targetUrl)}`;
 }
 
 function buildAutoUnsubHtml(name, email, webAppUrl, maxStreak) {

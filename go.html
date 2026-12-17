@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>KSIS · 기사로 이동 중</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 20%, rgba(14, 42, 78, 0.45), transparent 55%), #04070f;
+      color: #f1f5f9;
+      font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .card {
+      width: min(100%, 420px);
+      padding: 28px 24px;
+      border-radius: 16px;
+      background: rgba(10, 19, 38, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .code {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: #38bdf8;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 18px; margin-bottom: 10px; color: #ffffff; }
+    p { font-size: 13px; color: #94a3b8; margin-bottom: 18px; line-height: 1.55; }
+    a.btn {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #030712;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="code">KSIS · ORBITAL LINK</div>
+    <h1>원문 기사로 이동하고 있습니다</h1>
+    <p>잠시 후 자동으로 열립니다. 바로 이동하지 않으면 아래 버튼을 눌러주세요.</p>
+    <a id="direct-link" class="btn" href="https://sis-sys01.github.io/" rel="noopener noreferrer">원문 기사 바로 열기 ↗</a>
+  </div>
+
+  <script src="js/data.js?v=20261217k"></script>
+  <script>
+    (function () {
+      var HOME = 'https://sis-sys01.github.io/';
+      var params = new URLSearchParams(window.location.search);
+      var rawTarget = (params.get('u') || params.get('to') || '').trim();
+      var email = (params.get('e') || '').trim();
+      var safeTarget = /^https?:\/\//i.test(rawTarget) ? rawTarget : HOME;
+
+      var linkEl = document.getElementById('direct-link');
+      if (linkEl) linkEl.href = safeTarget;
+
+      // 백그라운드로 열람·클릭 기록(GET ?open=)을 비동기 전송 (이동 속도를 지연시키지 않음)
+      var endpoint = typeof BRIEFING_SUBSCRIBE_ENDPOINT === 'string' ? BRIEFING_SUBSCRIBE_ENDPOINT.trim() : '';
+      if (email && endpoint) {
+        var pingUrl = endpoint + '?open=' + encodeURIComponent(email) + '&t=' + Date.now();
+        try {
+          fetch(pingUrl, { method: 'GET', mode: 'no-cors', keepalive: true }).catch(function () {});
+        } catch (err) {
+          var img = new Image();
+          img.src = pingUrl;
+        }
+      }
+
+      // 최상위 브라우저 창에서 기사 원문으로 즉시 이동 (Google Apps Script iframe 차단 우회!)
+      window.setTimeout(function () {
+        window.location.replace(safeTarget);
+      }, 90);
+    })();
+  </script>
+</body>
+</html>
