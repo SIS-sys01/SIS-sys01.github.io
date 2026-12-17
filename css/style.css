@@ -41,11 +41,8 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-h) + 20px);
-  background: radial-gradient(circle at 75% 15%, rgba(14, 42, 78, 0.38), transparent 48%),
-              radial-gradient(circle at 18% 72%, rgba(49, 46, 129, 0.22), transparent 46%),
-              linear-gradient(180deg, #03050a 0%, #050912 52%, #030409 100%);
+  scrollbar-gutter: stable;
   background-color: var(--bg-void);
-  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-sans);
   line-height: 1.65;
@@ -53,6 +50,19 @@ html {
   -webkit-font-smoothing: antialiased;
   scrollbar-width: thin;
   scrollbar-color: rgba(56, 189, 248, 0.42) #04070f;
+}
+
+/* 고정 배경 그라데이션을 GPU 전용 레이어로 분리 (스크롤 시 화면 전체 재그리기 떨림 제거) */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background: radial-gradient(circle at 75% 15%, rgba(14, 42, 78, 0.38), transparent 48%),
+              radial-gradient(circle at 18% 72%, rgba(49, 46, 129, 0.22), transparent 46%),
+              linear-gradient(180deg, #03050a 0%, #050912 52%, #030409 100%);
+  transform: translateZ(0);
 }
 
 /* KSIS 우주 관제실 커스텀 스크롤바 (메인 화면 + 팝업 내부 공통) */
@@ -173,10 +183,8 @@ input {
   top: 0;
   z-index: 50;
   height: var(--header-h);
-  background: rgba(4, 7, 15, 0.78);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(56, 189, 248, 0.12);
+  background: rgba(4, 8, 17, 0.92);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.16);
 }
 
 .header-inner {
@@ -356,10 +364,8 @@ input {
   padding: 0.48rem 0.85rem;
   margin-bottom: 1.25rem;
   border-radius: 13px;
-  background: rgba(8, 15, 29, 0.78);
-  border: 1px solid rgba(56, 189, 248, 0.22);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(8, 15, 29, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.24);
   font-size: 0.76rem;
   cursor: pointer;
   transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
@@ -446,13 +452,11 @@ input {
   gap: 0.52rem;
   padding: 0.48rem 0.85rem;
   border-radius: 13px;
-  background: rgba(10, 18, 36, 0.82);
-  border: 1px solid rgba(56, 189, 248, 0.32);
+  background: rgba(10, 18, 36, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.34);
   color: #f8fafc;
   cursor: pointer;
   text-align: left;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -925,12 +929,30 @@ input {
 
 .glass-card {
   position: relative;
-  background: var(--bg-panel);
+  background: rgba(9, 15, 29, 0.88);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   transition: border-color 0.25s ease, transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* 고정폭 숫자 + 영역 격리로 실시간 시계·지표·카드 갱신 시 미세 떨림 원천 방지 */
+.mono,
+.ticker-val,
+.ticker-chg,
+.bm-price,
+.bm-pct,
+.bm-diff,
+.mover-price,
+.mover-pct {
+  font-variant-numeric: tabular-nums;
+}
+
+.section,
+.site-card,
+.briefing-news-card,
+.briefing-video-card,
+.bm-card {
+  contain: layout style;
 }
 
 .glass-card:hover {
@@ -3835,9 +3857,7 @@ body.page-sequenced .hero .is-hero-live {
   display: grid;
   place-items: center;
   padding: 1.2rem;
-  background: rgba(2, 6, 16, 0.68);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(2, 6, 16, 0.84);
   animation: modalFade 0.2s ease;
 }
 

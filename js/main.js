@@ -326,14 +326,26 @@
 
     modalAppBody.innerHTML = `<p class="project-desc">${escapeHtml(app.description)}</p>${modesHtml}${highlightsHtml}${releaseHtml}`;
     appModal.hidden = false;
-    document.body.style.overflow = 'hidden';
+    syncModalState();
     if (appModalClose) appModalClose.focus();
+  }
+
+  /* 팝업(모달) 열림 상태에 맞춰 배경 스크롤 잠금 + 우주 배경 캔버스 자동 일시정지/재개 */
+  function syncModalState() {
+    const anyOpen = [appModal, shareModal, briefingModal, readerModal, subscribeModal].some(
+      (m) => m && !m.hidden
+    );
+    document.body.style.overflow = anyOpen ? 'hidden' : '';
+    document.body.classList.toggle('modal-open', anyOpen);
+    if (window.KSIS_ORBITAL_BG && typeof window.KSIS_ORBITAL_BG.setPaused === 'function') {
+      window.KSIS_ORBITAL_BG.setPaused(anyOpen);
+    }
   }
 
   function closeAppModal() {
     if (!appModal || appModal.hidden) return;
     appModal.hidden = true;
-    document.body.style.overflow = '';
+    syncModalState();
   }
 
   if (appModal && appModalClose) {
@@ -401,7 +413,7 @@
     if (siteNav) siteNav.classList.remove('open');
     if (navToggle) navToggle.setAttribute('aria-expanded', 'false');
     shareModal.hidden = false;
-    document.body.style.overflow = 'hidden';
+    syncModalState();
     if (typeof runShareModalFX === 'function') runShareModalFX();
     if (shareModalClose) shareModalClose.focus();
   }
@@ -410,7 +422,7 @@
     if (!shareModal || shareModal.hidden) return;
     if (typeof stopShareModalFX === 'function') stopShareModalFX();
     shareModal.hidden = true;
-    document.body.style.overflow = '';
+    syncModalState();
   }
 
   if (headerShareBtn) headerShareBtn.addEventListener('click', openShareModal);
@@ -1043,6 +1055,7 @@
     if (briefingModal) {
       briefingModal.querySelectorAll('.is-decoding, .is-typing-cursor').forEach((el) => {
         el.classList.remove('is-decoding', 'is-typing-cursor');
+        el.style.minHeight = '';
       });
     }
   }
@@ -1060,12 +1073,13 @@
   const pageFxRafs = new Set();
   const pageFxTimers = new Set();
 
-  /* 암호 문자/숫자가 착착 맞춰지며 실제 데이터로 해독되는 모션 */
+  /* 암호 문자/숫자가 착착 맞춰지며 실제 데이터로 해독되는 모션 (높이 고정 + 한글 폭 보정으로 떨림 제거) */
   function scrambleDecode(el, finalText, opts = {}) {
     if (!el) return;
     const text = String(finalText ?? '');
     if (prefersReducedMotion || !text) {
       el.textContent = text;
+      el.style.minHeight = '';
       return;
     }
     const rafPool = opts.rafPool || activeFxRafs;
@@ -1074,7 +1088,14 @@
     const delay = opts.delay || 0;
     const mode = opts.mode || 'cipher';
     const charset = mode === 'num' ? '0123456789' : '01X#%/<>_ABCDEFGHKMNPRSTVZ';
+    const wideCharset = '◈◇▣▤▦▧▨▪▫▓▒░';
+    const wideRegex = /[\uAC00-\uD7A3\u3131-\u318E]/;
     const keepRegex = mode === 'num' ? /[^0-9]/ : /[\s·/.,:%°()\-+▲▼]/;
+
+    // 최종 문장의 높이를 먼저 측정해 잠가두면 해독 중 아래 요소들이 위아래로 떨리지 않음
+    el.textContent = text;
+    const lockedH = Math.ceil(el.getBoundingClientRect().height);
+    if (lockedH > 0) el.style.minHeight = `${lockedH}px`;
 
     const makeScrambled = (lockedCount) => {
       let out = '';
@@ -1082,6 +1103,8 @@
         const ch = text[i];
         if (i < lockedCount || keepRegex.test(ch)) {
           out += ch;
+        } else if (mode !== 'num' && wideRegex.test(ch)) {
+          out += wideCharset[Math.floor(Math.random() * wideCharset.length)];
         } else {
           out += charset[Math.floor(Math.random() * charset.length)];
         }
@@ -1111,6 +1134,7 @@
           } else {
             el.textContent = text;
             el.classList.remove('is-decoding');
+            el.style.minHeight = '';
           }
         }
 
@@ -1122,18 +1146,23 @@
     );
   }
 
-  /* 통신 수신처럼 빠르게 타자 치듯 적히는 모션 */
+  /* 통신 수신처럼 빠르게 타자 치듯 적히는 모션 (최종 높이 사전 확보로 줄바꿈 밀림·떨림 제거) */
   function typewriterStream(el, finalText, opts = {}) {
     if (!el) return;
     const text = String(finalText ?? '');
     if (prefersReducedMotion || !text) {
       el.textContent = text;
+      el.style.minHeight = '';
       return;
     }
     const rafPool = opts.rafPool || activeFxRafs;
     const timerPool = opts.timerPool || activeFxTimers;
     const duration = opts.duration || 1850;
     const delay = opts.delay || 0;
+
+    el.textContent = text;
+    const lockedH = Math.ceil(el.getBoundingClientRect().height);
+    if (lockedH > 0) el.style.minHeight = `${lockedH}px`;
     el.textContent = '';
 
     scheduleFxTimeout(
@@ -1152,6 +1181,7 @@
           } else {
             el.textContent = text;
             el.classList.remove('is-typing-cursor');
+            el.style.minHeight = '';
           }
         }
 
@@ -1963,7 +1993,7 @@
     }
 
     readerModal.hidden = false;
-    document.body.style.overflow = 'hidden';
+    syncModalState();
     if (readerModalClose) readerModalClose.focus();
   }
 
@@ -1972,9 +2002,7 @@
     readerModal.hidden = true;
     // 유튜브 재생 즉시 중지
     if (readerModalBody) readerModalBody.innerHTML = '';
-    if (!briefingModal || briefingModal.hidden) {
-      document.body.style.overflow = '';
-    }
+    syncModalState();
   }
 
   function openBriefingModal(slot) {
@@ -1986,7 +2014,7 @@
     }
     briefingModal.hidden = false;
     if (briefingScrollBody) briefingScrollBody.scrollTop = 0;
-    document.body.style.overflow = 'hidden';
+    syncModalState();
     renderBriefingModal({ animateBoot: true });
     if (briefingModalCloseBottom) briefingModalCloseBottom.focus();
   }
@@ -1999,7 +2027,7 @@
       dossierShell.querySelectorAll('.is-stage-active').forEach((el) => el.classList.remove('is-stage-active'));
     }
     briefingModal.hidden = true;
-    document.body.style.overflow = '';
+    syncModalState();
   }
 
   /* Tactical Hub 하위 카테고리 / 메일 브리핑 / 공유 팝업 전용 FX 풀 */
@@ -2050,6 +2078,7 @@
     if (rootEl) {
       rootEl.querySelectorAll('.is-decoding, .is-typing-cursor').forEach((el) => {
         el.classList.remove('is-decoding', 'is-typing-cursor');
+        el.style.minHeight = '';
       });
     }
   }
@@ -2122,7 +2151,7 @@
     }
     if (subRegionSelect) subRegionSelect.value = selectedRegionId;
     subscribeModal.hidden = false;
-    document.body.style.overflow = 'hidden';
+    syncModalState();
     runSubscribeModalFX();
     if (subscribeModalClose) subscribeModalClose.focus();
   }
@@ -2132,7 +2161,7 @@
     stopPoolFX(subFxRafs, subFxTimers, subscribeModal);
     if (subscribeModalPanel) subscribeModalPanel.classList.remove('is-booting', 'is-drawing');
     subscribeModal.hidden = true;
-    document.body.style.overflow = '';
+    syncModalState();
   }
 
   if (openActiveBriefBtn) openActiveBriefBtn.addEventListener('click', () => openBriefingModal(getCurrentKstSlot()));
