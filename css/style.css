@@ -3739,6 +3739,19 @@ body.page-sequenced .hero .is-hero-live {
   margin-bottom: 0.75rem;
 }
 
+.sub-field-full {
+  grid-column: 1 / -1;
+}
+
+.sub-field-label {
+  display: block;
+  margin-bottom: 0.32rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--cyan);
+}
+
 .subscribe-form input,
 .subscribe-form select {
   width: 100%;

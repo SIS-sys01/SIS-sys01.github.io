@@ -2203,6 +2203,9 @@
       const regionVal = (subRegionSelect?.value || 'seoul').trim();
       const regionName = subRegionSelect?.options[subRegionSelect.selectedIndex]?.text || '서울';
       const scheduleVal = (document.getElementById('sub-schedule')?.value || 'both').trim();
+      const pressSelect = document.getElementById('sub-press');
+      const pressVal = (pressSelect?.value || 'ksis_default').trim();
+      const pressLabel = (pressSelect?.options[pressSelect.selectedIndex]?.text || 'KSIS 기본 추천').split(' (')[0];
 
       if (!nameVal || !emailVal) return;
 
@@ -2229,11 +2232,13 @@
             email: emailVal,
             regionId: regionVal,
             regionName: regionName,
-            schedule: scheduleVal
+            schedule: scheduleVal,
+            pressPreset: pressVal,
+            pressPresetName: pressLabel
           })
         });
         if (subToast) {
-          subToast.textContent = `✓ ${nameVal}님(${regionName})의 KSIS 브리핑 메일 구독이 등록되었습니다!`;
+          subToast.textContent = `✓ ${nameVal}님(${regionName} · ${pressLabel})의 KSIS 브리핑 설정이 저장되었습니다! (기존 이메일은 중복 없이 자동 변경)`;
           subToast.hidden = false;
         }
         subForm.reset();
@@ -2246,7 +2251,7 @@
       } finally {
         if (subSubmitBtn) {
           subSubmitBtn.disabled = false;
-          subSubmitBtn.textContent = '정기 브리핑 신청하기';
+          subSubmitBtn.textContent = '정기 브리핑 신청 / 설정 변경';
         }
       }
     });

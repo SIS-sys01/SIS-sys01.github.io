@@ -87,6 +87,7 @@ DIRECT_RSS_SOURCES = [
     {"source": "경향신문", "section": "work", "weight": 21, "url": "https://www.khan.co.kr/rss/rssdata/society_news.xml"},
     {"source": "경향신문", "section": "general", "weight": 20, "url": "https://www.khan.co.kr/rss/rssdata/total_news.xml"},
     {"source": "경향신문", "section": "ai", "weight": 20, "url": "https://www.khan.co.kr/rss/rssdata/it_news.xml"},
+    {"source": "한겨레", "section": "general", "weight": 21, "url": "https://www.hani.co.kr/rss/"},
     {"source": "한겨레", "section": "finance", "weight": 21, "url": "https://www.hani.co.kr/rss/economy/"},
     {"source": "한겨레", "section": "work", "weight": 21, "url": "https://www.hani.co.kr/rss/society/"},
     {"source": "한겨레", "section": "ai", "weight": 20, "url": "https://www.hani.co.kr/rss/science/"},
@@ -102,6 +103,58 @@ DIRECT_RSS_SOURCES = [
     {"source": "머니투데이", "section": "finance", "weight": 18, "url": "https://rss.mt.co.kr/mt_news.xml"},
     {"source": "이데일리", "section": "finance", "weight": 18, "url": "http://rss.edaily.co.kr/edaily_news.xml"},
 ]
+
+# 메일 브리핑 구독자 맞춤 언론사 세트 전용 추가 RSS (홈페이지 기본 브리핑에는 절대 혼입되지 않음)
+PRESET_EXTRA_RSS_SOURCES = [
+    {"source": "조선일보", "section": "general", "weight": 22, "url": "https://www.chosun.com/arc/outboundfeeds/rss/?outputType=xml"},
+    {"source": "조선일보", "section": "finance", "weight": 22, "url": "https://www.chosun.com/arc/outboundfeeds/rss/category/economy/?outputType=xml"},
+    {"source": "조선일보", "section": "work", "weight": 21, "url": "https://www.chosun.com/arc/outboundfeeds/rss/category/national/?outputType=xml"},
+    {"source": "조선일보", "section": "global", "weight": 20, "url": "https://www.chosun.com/arc/outboundfeeds/rss/category/international/?outputType=xml"},
+    {"source": "동아일보", "section": "general", "weight": 22, "url": "https://rss.donga.com/total.xml"},
+    {"source": "동아일보", "section": "finance", "weight": 22, "url": "https://rss.donga.com/economy.xml"},
+    {"source": "동아일보", "section": "ai", "weight": 21, "url": "https://rss.donga.com/science.xml"},
+    {"source": "동아일보", "section": "work", "weight": 21, "url": "https://rss.donga.com/national.xml"},
+    {"source": "MBN", "section": "general", "weight": 19, "url": "https://www.mbn.co.kr/rss/"},
+]
+
+# Bing News 한국어 사이트 지정 보강 소스 (직접 RSS 미제공 방송·언론사 전용)
+PRESET_BING_SOURCES = [
+    {"source": "KBS 뉴스", "section": "general", "query": "site:news.kbs.co.kr 뉴스"},
+    {"source": "KBS 뉴스", "section": "finance", "query": "site:news.kbs.co.kr 경제"},
+    {"source": "YTN", "section": "general", "query": "site:ytn.co.kr 뉴스"},
+    {"source": "YTN", "section": "finance", "query": "site:ytn.co.kr 경제"},
+    {"source": "MBC 뉴스", "section": "general", "query": "site:imnews.imbc.com"},
+    {"source": "중앙일보", "section": "general", "query": "site:joongang.co.kr 뉴스"},
+    {"source": "중앙일보", "section": "finance", "query": "site:joongang.co.kr 경제"},
+    {"source": "매일경제", "section": "finance", "query": "site:mk.co.kr 경제"},
+    {"source": "매일경제", "section": "general", "query": "site:mk.co.kr 뉴스"},
+    {"source": "한국경제", "section": "finance", "query": "site:hankyung.com 경제"},
+    {"source": "한국경제", "section": "ai", "query": "site:hankyung.com IT"},
+]
+
+# 메일 브리핑 5종 언론사 세트 정의 (ksis_default는 홈페이지 기본 news 그대로 사용)
+PRESS_PRESET_SPECS = {
+    "econ_it": {
+        "name": "경제 · 금융 · IT 집중형",
+        "desc": "머니투데이·이데일리·전자신문·지디넷·블로터·한국경제·매일경제",
+        "sources": {"머니투데이", "이데일리", "전자신문", "지디넷코리아", "블로터", "한국경제", "매일경제"},
+    },
+    "broadcast": {
+        "name": "공영 · 종합방송 중심",
+        "desc": "KBS·MBC·SBS·YTN·연합뉴스",
+        "sources": {"KBS 뉴스", "MBC 뉴스", "SBS 뉴스", "YTN", "연합뉴스"},
+    },
+    "progressive": {
+        "name": "진보 성향 매체 중심",
+        "desc": "한겨레·경향신문·MBC·오마이뉴스·CBS 노컷뉴스",
+        "sources": {"한겨레", "경향신문", "MBC 뉴스", "오마이뉴스", "CBS 노컷뉴스"},
+    },
+    "conservative": {
+        "name": "보수 성향 매체 중심",
+        "desc": "조선일보·중앙일보·동아일보·매일경제·한국경제",
+        "sources": {"조선일보", "중앙일보", "동아일보", "매일경제", "한국경제", "MBN"},
+    },
+}
 
 # 기본 제외 매체 (조선·중앙·동아 및 유사 보수 성향지 — 불가피한 대체 불가 이슈 제외 시 기본 배제)
 EXCLUDED_OUTLETS = (
@@ -243,6 +296,13 @@ AUTHORITY_SCORE = {
     "머니투데이": 19,
     "이데일리": 19,
     "한국일보": 19,
+    "MBC 뉴스": 23,
+    "조선일보": 22,
+    "중앙일보": 22,
+    "동아일보": 22,
+    "한국경제": 21,
+    "매일경제": 21,
+    "MBN": 19,
 }
 
 
@@ -577,10 +637,11 @@ def tokenize_title(title: str):
     return {t.lower() for t in tokens if t.lower() not in STOPWORDS and not t.isdigit()}
 
 
-def fetch_direct_rss_pool(now_kst: dt.datetime):
+def fetch_direct_rss_pool(now_kst: dt.datetime, sources=None):
+    sources = sources if sources is not None else DIRECT_RSS_SOURCES
     pool = []
     seen_urls = set()
-    for src in DIRECT_RSS_SOURCES:
+    for src in sources:
         try:
             xml_bytes = fetch_bytes(src["url"], timeout=9)
             root = ET.fromstring(xml_bytes)
@@ -592,8 +653,8 @@ def fetch_direct_rss_pool(now_kst: dt.datetime):
                 title = re.sub(r"\s+", " ", html_lib.unescape(raw_title)).strip()
                 if not title or not link or link in seen_urls:
                     continue
-                # 포토/부고/인사/단순 공시 필터
-                if re.search(r"^(\[포토\]|\[사진\]|\[부고\]|\[인사\]|\[게시판\]|\[동정\]|\[알림\])", title):
+                # 포토/부고/인사/운세/단순 공시 필터
+                if re.search(r"^(\[포토\]|\[사진\]|\[부고\]|\[인사\]|\[게시판\]|\[동정\]|\[알림\]|\[오늘의 운세\]|\[사설\]|\[만평\])", title):
                     continue
                 seen_urls.add(link)
                 pub_dt = parse_pub_datetime(pub)
@@ -614,6 +675,47 @@ def fetch_direct_rss_pool(now_kst: dt.datetime):
                 })
         except Exception as exc:
             print(f"[WARN] Direct RSS '{src['source']}/{src['section']}' failed: {exc}")
+    return pool
+
+
+def fetch_preset_bing_pool(now_kst: dt.datetime):
+    """직접 RSS가 막혀 있는 공영방송·주요 일간지용 Bing 한국어 사이트 지정 수집"""
+    pool = []
+    seen_urls = set()
+    for src in PRESET_BING_SOURCES:
+        url = f"https://www.bing.com/news/search?q={urllib.parse.quote(src['query'])}&format=rss&mkt=ko-KR"
+        try:
+            xml_bytes = fetch_bytes(url, timeout=8)
+            root = ET.fromstring(xml_bytes)
+            for el in root.findall(".//item")[:15]:
+                raw_title = (el.findtext("title") or "").strip()
+                link = (el.findtext("link") or "").strip()
+                pub = (el.findtext("pubDate") or "").strip()
+                raw_desc = el.findtext("description") or ""
+                title = re.sub(r"\s+", " ", html_lib.unescape(raw_title)).strip()
+                if not title or not re.search(r"[가-힣]", title):
+                    continue
+                m_real = re.search(r"[?&]url=([^&]+)", link)
+                if m_real:
+                    link = urllib.parse.unquote(m_real.group(1))
+                if not link or link in seen_urls:
+                    continue
+                seen_urls.add(link)
+                pub_dt = parse_pub_datetime(pub)
+                age_hours = max(0.0, (now_kst - pub_dt).total_seconds() / 3600.0) if pub_dt else 12.0
+                pool.append({
+                    "type": "article",
+                    "title": title,
+                    "source": src["source"],
+                    "section": src["section"],
+                    "url": link,
+                    "summary": clean_article_text(raw_desc),
+                    "time": format_pub_time(pub_dt),
+                    "ageHours": round(age_hours, 2),
+                    "tokens": tokenize_title(title),
+                })
+        except Exception as exc:
+            print(f"[WARN] Preset Bing '{src['source']}' failed: {exc}")
     return pool
 
 
@@ -1042,6 +1144,96 @@ def extract_prev_ids(prev_snap):
     return prev_urls, prev_vids
 
 
+def build_press_presets(base_pool, extra_pool, default_news):
+    """메일 브리핑 구독자용 4개 추가 언론사 세트(경제IT/방송/진보/보수) 기사 꾸러미 생성"""
+    combined = list(base_pool) + list(extra_pool)
+    section_map = {
+        "hub": ["hub", "ai"],
+        "ai": ["ai", "hub"],
+        "work": ["work", "general", "finance"],
+        "finance": ["finance", "global"],
+        "headline": ["general", "work", "finance"],
+    }
+    presets_out = {}
+
+    for preset_id, spec in PRESS_PRESET_SPECS.items():
+        allowed_sources = spec["sources"]
+        sub_pool = [it for it in combined if it.get("source") in allowed_sources]
+        used_urls = set()
+        news_by_tab = {}
+
+        for tab_key, tab_spec in TAB_SPECS.items():
+            picked = pick_ranked_articles(
+                sub_pool,
+                keywords=tab_spec["keywords"],
+                exclude=tab_spec["exclude"],
+                limit=6,
+                preferred_sections=section_map.get(tab_key, []),
+                used_global_urls=used_urls,
+            )
+
+            # 주요뉴스/금융/고용은 해당 성향 언론사 풀에서 최신 주요 기사로 우선 보충
+            if len(picked) < 5 and tab_key in ("headline", "finance", "work"):
+                pref_secs = set(section_map.get(tab_key, []))
+                ranked_sub = sorted(
+                    sub_pool,
+                    key=lambda x: (1 if x.get("section") in pref_secs else 0, x.get("importance", 0)),
+                    reverse=True,
+                )
+                for item in ranked_sub:
+                    if item["url"] in used_urls or any(item["url"] == p["url"] for p in picked):
+                        continue
+                    body_low = f"{item['title']} {item['summary']}".lower()
+                    if any(ex.lower() in body_low for ex in tab_spec["exclude"]):
+                        continue
+                    if any(is_similar_story(item["tokens"], p["tokens"]) for p in picked):
+                        continue
+                    picked.append(item)
+                    if len(picked) >= 5:
+                        break
+
+            for p in picked:
+                used_urls.add(p["url"])
+
+            lite_list = [
+                {
+                    "type": "article",
+                    "title": p["title"],
+                    "source": p["source"],
+                    "url": p["url"],
+                    "time": p.get("time", ""),
+                }
+                for p in picked[:6]
+            ]
+
+            # 실무 특화 탭(Tactical Hub / AI·IT 등)에서 기사가 부족할 때만 기본 큐레이션 기사로 자연스럽게 채움
+            if len(lite_list) < 5:
+                existing_urls = {x["url"] for x in lite_list}
+                for fallback in (default_news.get(tab_key) or []):
+                    if fallback.get("type") == "video" or fallback.get("url") in existing_urls:
+                        continue
+                    lite_list.append({
+                        "type": "article",
+                        "title": fallback["title"],
+                        "source": fallback["source"],
+                        "url": fallback["url"],
+                        "time": fallback.get("time", ""),
+                    })
+                    existing_urls.add(fallback["url"])
+                    if len(lite_list) >= 5:
+                        break
+
+            news_by_tab[tab_key] = lite_list
+
+        presets_out[preset_id] = {
+            "name": spec["name"],
+            "desc": spec["desc"],
+            "news": news_by_tab,
+        }
+
+    return presets_out
+
+
 def build_snapshot(slot: str, now_kst: dt.datetime, prev_snap=None):
     is_day = slot == "day"
     prev_urls, prev_vids = extract_prev_ids(prev_snap) if not is_day else (set(), set())
@@ -1054,6 +1246,11 @@ def build_snapshot(slot: str, now_kst: dt.datetime, prev_snap=None):
 
     market_issues = build_asset_market_issues(pool, all_videos, markets, now_kst)
     news_map = build_news_tabs(pool, all_videos, now_kst)
+
+    # 메일 브리핑 구독자용 추가 언론사 세트 수집 (홈페이지 기본 news에는 절대 미혼입)
+    extra_pool = fetch_direct_rss_pool(now_kst, sources=PRESET_EXTRA_RSS_SOURCES) + fetch_preset_bing_pool(now_kst)
+    compute_importance_scores(extra_pool, slot=slot, prev_urls=prev_urls)
+    press_presets = build_press_presets(pool, extra_pool, news_map)
 
     # JSON 직렬화 전 내부 계산용 ageHours 정리
     for arr in news_map.values():
@@ -1076,6 +1273,7 @@ def build_snapshot(slot: str, now_kst: dt.datetime, prev_snap=None):
         "marketMovers": movers,
         "marketIssues": market_issues,
         "news": news_map,
+        "pressPresets": press_presets,
     }
 
 

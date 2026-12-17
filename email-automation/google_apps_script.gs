@@ -61,8 +61,22 @@ const SHEET_HEADERS = [
   '최근발송일시',
   '최근열람일시',
   '연속미열람',
-  '누적열람'
+  '누적열람',
+  '언론사성향'
 ];
+
+const PRESS_PRESET_LABELS = {
+  ksis_default: 'KSIS 기본 추천',
+  econ_it: '경제 · 금융 · IT 집중형',
+  broadcast: '공영 · 종합방송 중심',
+  progressive: '진보 성향 매체 중심',
+  conservative: '보수 성향 매체 중심'
+};
+
+function normalizePressPreset(raw) {
+  const key = String(raw || '').trim();
+  return PRESS_PRESET_LABELS[key] ? key : 'ksis_default';
+}
 
 function nowKstString() {
   return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss');
@@ -140,6 +154,7 @@ function doPost(e) {
     const regionId = String(payload.regionId || 'seoul').trim();
     const regionName = String(payload.regionName || '서울').trim();
     const schedule = String(payload.schedule || 'both').trim();
+    const pressPreset = normalizePressPreset(payload.pressPreset);
 
     if (!name || !email || email.indexOf('@') === -1) {
       return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'invalid' }))
@@ -151,17 +166,17 @@ function doPost(e) {
     const existingRow = findSubscriberRowIndex(sheet, email);
 
     if (existingRow !== -1) {
-      // 기존 구독자 재신청 시 정보 갱신 + ACTIVE 복구 + 연속미열람 0 리셋
+      // 기존 구독자 재신청 시 같은 행만 갱신 (중복 행 생성 불가) + ACTIVE 복구 + 연속미열람 0 리셋
       const prevTotal = Number(sheet.getRange(existingRow, 11).getValue() || 0);
       sheet
-        .getRange(existingRow, 1, 1, 11)
-        .setValues([[nowStr, name, email, regionId, regionName, schedule, 'ACTIVE', '', nowStr, 0, prevTotal]]);
-      return ContentService.createTextOutput(JSON.stringify({ ok: true, updated: true }))
+        .getRange(existingRow, 1, 1, 12)
+        .setValues([[nowStr, name, email, regionId, regionName, schedule, 'ACTIVE', '', nowStr, 0, prevTotal, pressPreset]]);
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, updated: true, pressPreset: pressPreset }))
         .setMimeType(ContentService.MimeType.JSON);
     }
 
-    sheet.appendRow([nowStr, name, email, regionId, regionName, schedule, 'ACTIVE', '', '', 0, 0]);
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, created: true }))
+    sheet.appendRow([nowStr, name, email, regionId, regionName, schedule, 'ACTIVE', '', '', 0, 0, pressPreset]);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, created: true, pressPreset: pressPreset }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
@@ -342,14 +357,19 @@ function sendBriefingEmails(slot) {
   const rows = sheet.getRange(2, 1, lastRow - 1, SHEET_HEADERS.length).getValues();
   const webAppUrl = getActiveWebAppUrl();
   const nowStr = nowKstString();
+  // 혹시 수동 편집으로 시트에 같은 이메일이 중복되어 있더라도 1회차에 2통 발송되는 것을 원천 차단
+  const sentEmails = {};
 
   for (let i = 0; i < rows.length; i++) {
     const rowIdx = i + 2;
-    const [, name, emailRaw, regionId, regionName, schedule, status, , , streakRaw] = rows[i];
+    const [, name, emailRaw, regionId, regionName, schedule, status, , , streakRaw, , pressPresetRaw] = rows[i];
     const email = String(emailRaw || '').trim().toLowerCase();
     if (status !== 'ACTIVE' || !email) continue;
     if (schedule !== 'both' && schedule !== slot) continue;
+    if (sentEmails[email]) continue;
+    sentEmails[email] = true;
 
+    const pressPreset = normalizePressPreset(pressPresetRaw);
     const currentStreak = Number(streakRaw || 0);
     const limits = getUnsubLimits(schedule);
 
@@ -378,7 +398,16 @@ function sendBriefingEmails(slot) {
     const weather = (snap.weather || []).find((w) => w.id === regionId) || (snap.weather && snap.weather[0]);
     const subjectPrefix = slot === 'day' ? '☀ [KSIS Day 07:30]' : '🌙 [KSIS Night 18:00]';
     const subject = `${subjectPrefix} ${name}님의 ${weather ? weather.name : regionName} 맞춤 브리핑 (${snap.dateLabel})`;
-    const htmlBody = buildBriefingHtml(name, snap, weather, email, webAppUrl, showWarningBanner, remainingBeforeAutoUnsub);
+    const htmlBody = buildBriefingHtml(
+      name,
+      snap,
+      weather,
+      email,
+      webAppUrl,
+      showWarningBanner,
+      remainingBeforeAutoUnsub,
+      pressPreset
+    );
 
     try {
       MailApp.sendEmail({
@@ -430,7 +459,12 @@ function buildAutoUnsubHtml(name, email, webAppUrl, maxStreak) {
   `;
 }
 
-function buildBriefingHtml(name, snap, w, email, webAppUrl, showWarningBanner, remainingCount) {
+function buildBriefingHtml(name, snap, w, email, webAppUrl, showWarningBanner, remainingCount, pressPreset) {
+  const presetKey = normalizePressPreset(pressPreset);
+  const presetLabel = PRESS_PRESET_LABELS[presetKey] || 'KSIS 기본 추천';
+  const presetObj = presetKey !== 'ksis_default' && snap.pressPresets ? snap.pressPresets[presetKey] : null;
+  const activeNewsMap = (presetObj && presetObj.news) || snap.news || {};
+
   const keepUrl = webAppUrl ? `${webAppUrl}?keep=${encodeURIComponent(email)}` : SITE_HOME_URL;
   const unsubUrl = webAppUrl ? `${webAppUrl}?unsubscribe=${encodeURIComponent(email)}` : '';
   const openPixel = webAppUrl
@@ -482,7 +516,7 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl, showWarningBanner, r
 
   const newsHtml = sectionLabels
     .map(([key, label]) => {
-      const raw = (snap.news && snap.news[key]) || [];
+      const raw = (activeNewsMap && activeNewsMap[key]) || (snap.news && snap.news[key]) || [];
       const articles = raw.filter((x) => x.type !== 'video').slice(0, 6);
       if (articles.length === 0) return '';
       const li = articles
@@ -509,7 +543,8 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl, showWarningBanner, r
     <div style="max-width:620px;margin:0 auto;background:#050912;color:#f1f5f9;font-family:'Malgun Gothic',sans-serif;padding:24px;border-radius:16px;border:1px solid #1e293b;">
       <div style="font-size:11px;color:#38bdf8;letter-spacing:2px;">KSIS · ORBITAL SITUATION ROOM BRIEFING</div>
       <h2 style="margin:6px 0 4px;color:#ffffff;">${snap.title}</h2>
-      <p style="margin:0 0 12px;color:#94a3b8;font-size:13px;">${name}님, 안녕하세요! ${snap.updatedAt} 기준 브리핑 보고서입니다.</p>
+      <p style="margin:0 0 8px;color:#94a3b8;font-size:13px;">${name}님, 안녕하세요! ${snap.updatedAt} 기준 브리핑 보고서입니다.</p>
+      <div style="display:inline-block;margin:0 0 10px;padding:4px 10px;background:#0f172a;border:1px solid #1e3a5f;border-radius:999px;font-size:11px;color:#7dd3fc;">📰 선택 언론사: ${presetLabel}</div>
       ${warningHtml}
       ${weatherHtml}
       <h3 style="color:#38bdf8;font-size:14px;margin:18px 0 8px;">02 // 금융 지표 · 전일 대비</h3>
@@ -517,11 +552,14 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl, showWarningBanner, r
         ${marketRows}
       </table>
       ${issueHtml ? `<h3 style="color:#38bdf8;font-size:14px;margin:18px 0 8px;">▸ 증시 · 환율 · 국제 금 · S&P500 브리핑</h3>${issueHtml}` : ''}
-      <h3 style="color:#38bdf8;font-size:14px;margin:20px 0 4px;">03 // 분야별 언론사 브리핑</h3>
+      <h3 style="color:#38bdf8;font-size:14px;margin:20px 0 4px;">03 // 분야별 언론사 브리핑 (${presetLabel})</h3>
       ${newsHtml}
       <div style="margin-top:24px;padding-top:16px;border-top:1px solid #1e293b;text-align:center;font-size:12px;color:#64748b;">
         <a href="${homeTrackedUrl}" style="display:inline-block;padding:10px 18px;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;margin:0 4px 10px;">KSIS 관제실 바로 열기</a>
-        <a href="${keepUrl}" style="display:inline-block;padding:10px 14px;background:#0f172a;color:#7dd3fc;border:1px solid #1e3a5f;text-decoration:none;border-radius:8px;font-weight:bold;margin:0 4px 10px;">✓ 잘 보고 있습니다</a><br/>
+        <a href="${keepUrl}" style="display:inline-block;padding:10px 14px;background:#0f172a;color:#7dd3fc;border:1px solid #1e3a5f;text-decoration:none;border-radius:8px;font-weight:bold;margin:0 4px 10px;">✓ 잘 보고 있습니다</a>
+        <div style="margin:8px 0 10px;font-size:11px;color:#94a3b8;line-height:1.5;">
+          지역·시간대·언론사 묶음을 바꾸고 싶으시면 <a href="${SITE_HOME_URL}" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">KSIS 홈페이지</a> [메일 브리핑]에서 같은 이메일로 다시 신청해 주세요.
+        </div>
         ${unsubUrl ? `<a href="${unsubUrl}" style="color:#64748b;">구독 해지하기</a>` : ''}
       </div>
       ${openPixel}

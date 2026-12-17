@@ -31,7 +31,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
-  <link rel="stylesheet" href="css/style.css?v=20261217m" />
+  <link rel="stylesheet" href="css/style.css?v=20261217n" />
 </head>
 <body>
   <!-- 우주 별빛 + 별자리 연결선 + 스크롤 반응형 궤도 캔버스 -->
@@ -616,10 +616,23 @@
                 <option value="night">Night Briefing (저녁 18:00)만</option>
               </select>
             </div>
+            <div class="sub-field-fx sub-field-full" style="--fx-delay: 1620ms;">
+              <label for="sub-press" class="sub-field-label">선호 언론사 묶음 (메일 전용)</label>
+              <select id="sub-press" name="pressPreset" aria-label="선호 언론사 묶음">
+                <option value="ksis_default">KSIS 기본 추천 (연합·SBS·한겨레·경향·IT/경제 균형)</option>
+                <option value="econ_it">경제 · 금융 · IT 집중형 (머니투데이·이데일리·전자신문·지디넷·한경·매경)</option>
+                <option value="broadcast">공영 · 종합방송 중심 (KBS·MBC·SBS·YTN·연합뉴스)</option>
+                <option value="progressive">진보 성향 매체 중심 (한겨레·경향신문·MBC·오마이뉴스·노컷뉴스)</option>
+                <option value="conservative">보수 성향 매체 중심 (조선일보·중앙일보·동아일보·매일경제·한국경제)</option>
+              </select>
+            </div>
           </div>
-          <div class="sub-form-actions sub-field-fx" style="--fx-delay: 1680ms;">
-            <button type="submit" class="btn btn-primary sub-submit-btn" id="sub-submit-btn">정기 브리핑 신청하기</button>
-            <span class="sub-privacy-note">※ 입력 정보는 공개 저장소가 아닌 비공개 시트에만 안전하게 보관됩니다.</span>
+          <div class="sub-form-actions sub-field-fx" style="--fx-delay: 1840ms;">
+            <button type="submit" class="btn btn-primary sub-submit-btn" id="sub-submit-btn">정기 브리핑 신청 / 설정 변경</button>
+            <span class="sub-privacy-note">
+              ※ 이미 구독 중이어도 같은 이메일로 다시 신청하시면 지역·시간대·언론사가 중복 없이 자동 변경됩니다.<br />
+              ※ 입력 정보는 공개 저장소가 아닌 비공개 시트에만 안전하게 보관됩니다.
+            </span>
           </div>
           <div class="share-toast" id="sub-toast" role="status" aria-live="polite" hidden></div>
         </form>
@@ -803,8 +816,8 @@
     </button>
   </div>
 
-  <script src="js/data.js?v=20261217m"></script>
-  <script src="js/orbital-bg.js?v=20261217m"></script>
-  <script src="js/main.js?v=20261217m"></script>
+  <script src="js/data.js?v=20261217n"></script>
+  <script src="js/orbital-bg.js?v=20261217n"></script>
+  <script src="js/main.js?v=20261217n"></script>
 </body>
 </html>
