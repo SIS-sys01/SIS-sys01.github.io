@@ -1284,7 +1284,7 @@
   /* 카드 테두리 레이저 선 드로잉 오버레이 SVG + 실제 픽셀 둘레 정확 계산기 */
   function wireframeSvgHtml(color) {
     const styleAttr = color ? ` style="--wf-color: ${color};"` : '';
-    return `<svg class="wf-frame" aria-hidden="true"${styleAttr}><rect x="1" y="1" width="98" height="98" rx="12" ry="12" /></svg>`;
+    return `<svg class="wf-frame" aria-hidden="true"${styleAttr}><rect x="1" y="1" width="0" height="0" /></svg>`;
   }
 
   /* 모든 .wf-frame SVG를 부모 상자의 실제 픽셀 크기·모서리 반경·정확한 둘레(getTotalLength)에 맞춰 360도 끝까지 그려지게 보정 */
@@ -1319,6 +1319,7 @@
         }
       } catch {}
       rect.style.setProperty('--wf-len', String(perim));
+      svg.setAttribute('data-wf-ready', '1');
     });
   }
 

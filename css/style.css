@@ -2406,9 +2406,9 @@ body.page-sequenced .hero .is-hero-live {
   transform: translateY(0) !important;
 }
 
-/* 메인 페이지 섹션(.reveal.is-visible) 및 히어로(.is-hero-live) 와이어프레임 레이저 선 활성화 */
-.section.is-visible .wf-host > .wf-frame rect,
-.is-hero-live.wf-host > .wf-frame rect {
+/* 메인 페이지 섹션(.reveal.is-visible) 및 히어로(.is-hero-live) 와이어프레임 레이저 선 활성화 (정확 측정 완료 시에만) */
+.section.is-visible .wf-host > .wf-frame[data-wf-ready='1'] rect,
+.is-hero-live.wf-host > .wf-frame[data-wf-ready='1'] rect {
   animation: wireframeTrace 3.2s linear var(--wf-delay, 0ms) forwards;
 }
 
@@ -2493,11 +2493,11 @@ body.page-sequenced .hero .is-hero-live {
 }
 
 /* Tactical Hub 하위 카테고리 펼침 시 외곽/카드 레이저 와이어프레임 스캔 */
-.category-block.is-focused-frame .wf-frame rect {
+.category-block.is-focused-frame .wf-frame[data-wf-ready='1'] rect {
   animation: wireframeTrace 2.8s linear var(--wf-delay, 0ms) forwards;
 }
 
-.site-card.card-deal > .wf-frame rect {
+.site-card.card-deal > .wf-frame[data-wf-ready='1'] rect {
   animation: wireframeTrace 2.5s linear var(--deal-delay, 0ms) forwards;
 }
 
@@ -2558,9 +2558,9 @@ body.page-sequenced .hero .is-hero-live {
   filter: drop-shadow(0 0 8px var(--wf-color, #38bdf8));
 }
 
-.is-stage-active > .wf-frame rect,
-.is-stage-active .wf-host > .wf-frame rect,
-.wf-host.is-drawing > .wf-frame rect {
+.is-stage-active > .wf-frame[data-wf-ready='1'] rect,
+.is-stage-active .wf-host > .wf-frame[data-wf-ready='1'] rect,
+.wf-host.is-drawing > .wf-frame[data-wf-ready='1'] rect {
   animation: wireframeTrace 3.2s linear var(--wf-delay, 0ms) forwards;
 }
 
