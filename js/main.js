@@ -2241,7 +2241,7 @@
       const endpoint = typeof BRIEFING_SUBSCRIBE_ENDPOINT === 'string' ? BRIEFING_SUBSCRIBE_ENDPOINT.trim() : '';
       if (!endpoint) {
         if (subToast) {
-          subToast.textContent = `안내: 아직 이메일 발송 서버(Google Apps Script) 주소가 연결되지 않았습니다. 설정 가이드에 따라 js/data.js의 BRIEFING_SUBSCRIBE_ENDPOINT에 주소를 넣으면 [${nameVal} / ${regionName}] 구독이 바로 활성화됩니다!`;
+          subToast.textContent = '현재 메일 발송 서버가 점검 중입니다. 잠시 후 다시 시도해 주세요.';
           subToast.hidden = false;
         }
         return;
