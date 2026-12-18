@@ -2234,7 +2234,7 @@
       const scheduleVal = (document.getElementById('sub-schedule')?.value || 'both').trim();
       const pressSelect = document.getElementById('sub-press');
       const pressVal = (pressSelect?.value || 'ksis_default').trim();
-      const pressLabel = (pressSelect?.options[pressSelect.selectedIndex]?.text || 'KSIS 기본 추천').split(' (')[0];
+      const pressLabel = (pressSelect?.options[pressSelect.selectedIndex]?.text || '기본 추천').split(' (')[0];
 
       if (!nameVal || !emailVal) return;
 

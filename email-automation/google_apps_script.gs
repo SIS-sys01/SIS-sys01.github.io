@@ -66,7 +66,7 @@ const SHEET_HEADERS = [
 ];
 
 const PRESS_PRESET_LABELS = {
-  ksis_default: 'KSIS 기본 추천',
+  ksis_default: '기본 추천',
   econ_it: '경제 · 금융 · IT 집중형',
   broadcast: '공영 · 종합방송 중심',
   progressive: '진보 성향 매체 중심',
@@ -462,7 +462,7 @@ function buildAutoUnsubHtml(name, email, webAppUrl, maxStreak) {
 function buildBriefingHtml(name, snap, w, email, webAppUrl, showWarningBanner, remainingCount, pressPreset) {
   const presetKey = normalizePressPreset(pressPreset);
   const isDefaultMerit = presetKey === 'ksis_default';
-  const presetLabel = PRESS_PRESET_LABELS[presetKey] || 'KSIS 기본 추천';
+  const presetLabel = PRESS_PRESET_LABELS[presetKey] || '기본 추천';
   const presetObj = !isDefaultMerit && snap.pressPresets ? snap.pressPresets[presetKey] : null;
   const activeNewsMap = (presetObj && presetObj.news) || snap.news || {};
 
@@ -563,7 +563,7 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl, showWarningBanner, r
     ? `<div style="display:inline-block;margin:0 0 10px;padding:5px 11px;background:#0c1e38;border:1px solid #38bdf8;border-radius:999px;font-size:11px;color:#bae6fd;">★ ${presetLabel} · AI 편집장 엄선 + 2줄 핵심 요약 적용 중</div>`
     : `<div style="display:inline-block;margin:0 0 8px;padding:4px 10px;background:#0f172a;border:1px solid #1e3a5f;border-radius:999px;font-size:11px;color:#7dd3fc;">📰 선택 언론사: ${presetLabel}</div>
        <div style="margin:0 0 10px;padding:8px 12px;background:#0b1529;border:1px solid #1e3a5f;border-radius:10px;font-size:11px;line-height:1.5;color:#94a3b8;">
-         💡 <strong style="color:#bae6fd;">KSIS 기본 추천</strong>을 선택하시면 AI 편집장이 엄선한 실용 기사 + <strong style="color:#e2e8f0;">2줄 핵심 요약</strong>까지 메일 본문에서 바로 보실 수 있습니다.
+         💡 <strong style="color:#bae6fd;">기본 추천</strong>을 선택하시면 AI 편집장이 엄선한 실용 기사 + <strong style="color:#e2e8f0;">2줄 핵심 요약</strong>까지 메일 본문에서 바로 보실 수 있습니다.
        </div>`;
 
   const weatherHtml = w
