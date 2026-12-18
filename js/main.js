@@ -93,10 +93,21 @@
   const careerTabsEl = document.getElementById('career-tabs');
   const careerSearchForm = document.getElementById('career-search-form');
   const careerQueryInput = document.getElementById('career-query-input');
-  const careerRegionSelect = document.getElementById('career-region-select');
-  const careerExpSelect = document.getElementById('career-exp-select');
+  const careerRegionWrap = document.getElementById('career-region-wrap');
+  const careerRegionTrigger = document.getElementById('career-region-trigger');
+  const careerRegionLabel = document.getElementById('career-region-label');
+  const careerRegionPanel = document.getElementById('career-region-panel');
+  const careerRegionChecks = document.getElementById('career-region-checks');
+  const careerRegionReset = document.getElementById('career-region-reset');
+  const careerRegionDone = document.getElementById('career-region-done');
+  const careerExpWrap = document.getElementById('career-exp-wrap');
+  const careerExpTrigger = document.getElementById('career-exp-trigger');
+  const careerExpLabel = document.getElementById('career-exp-label');
+  const careerExpPanel = document.getElementById('career-exp-panel');
+  const careerExpChecks = document.getElementById('career-exp-checks');
+  const careerExpReset = document.getElementById('career-exp-reset');
+  const careerExpDone = document.getElementById('career-exp-done');
   const careerQuickChips = document.getElementById('career-quick-chips');
-  const careerOpenTop3Btn = document.getElementById('career-open-top3');
   const careerSummaryBar = document.getElementById('career-summary-bar');
   const careerRecentRow = document.getElementById('career-recent-row');
   const careerTableWrap = document.getElementById('career-table-wrap');
@@ -2353,33 +2364,53 @@
     } catch {}
   }
 
+  function getCheckedValues(container) {
+    if (!container) return [];
+    return Array.from(container.querySelectorAll('input[type="checkbox"]:checked')).map((el) => el.value);
+  }
+
+  function formatMultiLabel(list, emptyText) {
+    if (!list.length) return emptyText;
+    if (list.length <= 2) return list.join('·');
+    return `${list.slice(0, 2).join('·')} 외 ${list.length - 2}`;
+  }
+
+  function closeCareerDropdowns() {
+    if (careerRegionPanel) careerRegionPanel.hidden = true;
+    if (careerRegionTrigger) careerRegionTrigger.setAttribute('aria-expanded', 'false');
+    if (careerExpPanel) careerExpPanel.hidden = true;
+    if (careerExpTrigger) careerExpTrigger.setAttribute('aria-expanded', 'false');
+  }
+
   function buildCareerSearchTerms() {
     const rawQ = (careerQueryInput ? careerQueryInput.value : '').trim();
-    const region = (careerRegionSelect ? careerRegionSelect.value : '').trim();
-    const exp = (careerExpSelect ? careerExpSelect.value : '').trim();
-    const regionForText = region === '온라인' ? '재택 온라인' : region;
-    const combinedJob = [regionForText, rawQ, exp].filter(Boolean).join(' ').trim();
-    const combinedTrain = [region, rawQ].filter(Boolean).join(' ').trim();
+    const regions = getCheckedValues(careerRegionChecks);
+    const exps = getCheckedValues(careerExpChecks);
+    const regionJoined = regions.map((r) => (r === '온라인' ? '재택 온라인' : r)).join(' ');
+    const expJoined = exps.join(' ');
+    const combinedJob = [regionJoined, rawQ, expJoined].filter(Boolean).join(' ').trim();
+    const combinedTrain = [regions.join(' '), rawQ].filter(Boolean).join(' ').trim();
     return {
       rawQ,
-      region,
-      exp,
+      regions,
+      exps,
       combinedJob,
       combinedTrain,
       displayKeyword: rawQ || '전체 직무 · 과정',
-      displayRegion: region || '전국 전체',
-      displayExp: exp || '조건 전체'
+      displayRegion: regions.length ? regions.join(' · ') : '전국 전체',
+      displayExp: exps.length ? exps.join(' · ') : '조건 전체'
     };
   }
 
   function getJobRadarChannels(t) {
     const qFull = t.combinedJob || '채용';
-    const qBase = [t.region && t.region !== '온라인' ? t.region : '', t.rawQ].filter(Boolean).join(' ').trim() || t.rawQ;
+    const physicalRegions = t.regions.filter((r) => r !== '온라인');
+    const qBase = [physicalRegions.join(' '), t.rawQ].filter(Boolean).join(' ').trim() || t.rawQ;
     const encFull = encodeURIComponent(qFull);
     const encBase = encodeURIComponent(qBase);
     const encRaw = encodeURIComponent(t.rawQ || '');
-    const encLoc = encodeURIComponent(t.region && t.region !== '온라인' ? t.region : '대한민국');
-    const saraminExp = t.exp === '신입' ? '&exp_cd=1' : '';
+    const encLoc = encodeURIComponent(physicalRegions[0] || '대한민국');
+    const saraminExp = t.exps.includes('신입') ? '&exp_cd=1' : '';
 
     return [
       {
@@ -2389,32 +2420,28 @@
         url: qBase
           ? `https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do?keyword=${encBase}`
           : 'https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do',
-        memo: '고용노동부·한국고용정보원 공식 통합 채용망입니다. 구인인증번호가 부여된 검증 공고 비중이 가장 높습니다.',
-        top3: true
+        memo: '고용노동부·한국고용정보원 공식 통합 채용망입니다. 구인인증번호가 부여된 검증 공고 비중이 가장 높습니다.'
       },
       {
         name: '사람인 (Saramin)',
         badge: '민간 최대',
         queryPreview: qFull,
         url: `https://www.saramin.co.kr/zf_user/search?searchword=${encFull}${saraminExp}`,
-        memo: '국내 민간 채용 공고량이 가장 많으며, 연봉·경력·학력무관·기업 평점을 상세 필터로 비교하기 좋습니다.',
-        top3: true
+        memo: '국내 민간 채용 공고량이 가장 많으며, 복수 지역·연봉·경력·학력무관·기업 평점을 상세 필터로 비교하기 좋습니다.'
       },
       {
         name: '잡코리아 (JobKorea)',
         badge: '민간 대형',
         queryPreview: qFull,
         url: `https://www.jobkorea.co.kr/Search/?stext=${encFull}`,
-        memo: '신입·경력 공채와 직무별 세부 채용 공고가 풍부하며, 기업별 면접·연봉 데이터를 함께 확인하기 유리합니다.',
-        top3: true
+        memo: '신입·경력 공채와 직무별 세부 채용 공고가 풍부하며, 기업별 면접·연봉 데이터를 함께 확인하기 유리합니다.'
       },
       {
         name: '인크루트 (Incruit)',
         badge: '공채·대기업',
         queryPreview: qFull,
         url: `https://search.incruit.com/list/search.asp?col=job&kw=${encFull}`,
-        memo: '대기업·중견기업·공공기관 공채 일정과 직무 채용 공고를 한눈에 정리해 확인하기 좋습니다.',
-        top3: false
+        memo: '대기업·중견기업·공공기관 공채 일정과 직무 채용 공고를 한눈에 정리해 확인하기 좋습니다.'
       },
       {
         name: '원티드 (Wanted)',
@@ -2423,16 +2450,14 @@
         url: t.rawQ
           ? `https://www.wanted.co.kr/search?query=${encRaw}&tab=position`
           : 'https://www.wanted.co.kr/wdlist',
-        memo: 'IT·개발·디자인·마케팅·기획·HR 등 전문 직군 중심의 포지션 탐색에 특화되어 있습니다.',
-        top3: false
+        memo: 'IT·개발·디자인·마케팅·기획·HR 등 전문 직군 중심의 포지션 탐색에 특화되어 있습니다.'
       },
       {
         name: '인디드 (Indeed Korea)',
         badge: '글로벌 통합',
         queryPreview: `${t.displayRegion} · ${t.rawQ || '전체'}`,
-        url: `https://kr.indeed.com/jobs?q=${encodeURIComponent([t.rawQ, t.exp].filter(Boolean).join(' ') || '채용')}&l=${encLoc}`,
-        memo: '국내외 여러 기업 홈페이지와 채용 포털에 흩어진 공고를 지역별로 한꺼번에 모아 검색합니다.',
-        top3: false
+        url: `https://kr.indeed.com/jobs?q=${encodeURIComponent([t.rawQ, ...t.exps].filter(Boolean).join(' ') || '채용')}&l=${encLoc}`,
+        memo: '국내외 여러 기업 홈페이지와 채용 포털에 흩어진 공고를 지역별로 한꺼번에 모아 검색합니다.'
       },
       {
         name: '나라일터 (인사혁신처)',
@@ -2441,8 +2466,7 @@
         url: t.rawQ
           ? `https://www.google.com/search?q=${encodeURIComponent(`site:gojobs.go.kr ${qBase}`)}`
           : 'https://www.gojobs.go.kr/apmList.do?menuNo=401',
-        memo: '중앙부처·지자체·공공기관의 임기제·공무직·경력경쟁채용 공식 공고를 가장 정확하게 확인할 수 있습니다.',
-        top3: false
+        memo: '중앙부처·지자체·공공기관의 임기제·공무직·경력경쟁채용 공식 공고를 가장 정확하게 확인할 수 있습니다.'
       },
       {
         name: '잡알리오 (공공기관)',
@@ -2451,8 +2475,7 @@
         url: t.rawQ
           ? `https://www.google.com/search?q=${encodeURIComponent(`site:job.alio.go.kr ${qBase}`)}`
           : 'https://job.alio.go.kr/recruit.do',
-        memo: '기획재정부 운영 공공기관 채용정보 시스템으로, 전국 공기업·준정부기관 정규직 및 체험형 인턴 공고가 올라옵니다.',
-        top3: false
+        memo: '기획재정부 운영 공공기관 채용정보 시스템으로, 전국 공기업·준정부기관 정규직 및 체험형 인턴 공고가 올라옵니다.'
       }
     ];
   }
@@ -2460,7 +2483,6 @@
   function getTrainingRadarChannels(t) {
     const qTrain = t.combinedTrain || t.rawQ;
     const encRaw = encodeURIComponent(t.rawQ || '');
-    const encTrain = encodeURIComponent(qTrain || '국민내일배움카드');
     return [
       {
         name: '고용24 국민내일배움카드 (전체 국비훈련)',
@@ -2469,24 +2491,21 @@
         url: t.rawQ
           ? `https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do?srchTraProcessNm=${encRaw}`
           : 'https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do',
-        memo: '전국 모든 국비지원 학원·온라인 훈련과정의 모집 회차, 자비부담액, 수강 후기를 실시간 조회합니다.',
-        top3: true
+        memo: '전국 모든 국비지원 학원·온라인 훈련과정의 모집 회차, 자비부담액, 수강 후기를 실시간 조회합니다.'
       },
       {
         name: 'K-디지털 기초역량훈련 (100% 온라인)',
         badge: '온라인 국비',
         queryPreview: t.rawQ ? `K-디지털 · ${t.rawQ}` : 'AI·SW·데이터 온라인',
         url: `https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do?srchTraProcessNm=${encodeURIComponent(t.rawQ || 'AI')}&crseTracseSe=C0105`,
-        memo: '통근 부담 없이 집에서 수강하는 K-디지털 온라인 국비과정입니다. 자비부담이 낮고 수료 시 환급 혜택도 큽니다.',
-        top3: true
+        memo: '통근 부담 없이 집에서 수강하는 K-디지털 온라인 국비과정입니다. 자비부담이 낮고 수료 시 환급 혜택도 큽니다.'
       },
       {
         name: '고용24 산업구조변화대응 특화훈련 (산대특)',
         badge: '취업 연계',
         queryPreview: qTrain || '산대특 실무과정',
         url: `https://www.google.com/search?q=${encodeURIComponent(`site:work24.go.kr 산대특 ${qTrain}`)}`,
-        memo: '지역·산업 수요에 맞춘 집중 실무 과정으로, 최신 AI·자동화·전문 기술 교육 비중이 높습니다.',
-        top3: true
+        memo: '지역·산업 수요에 맞춘 집중 실무 과정으로, 최신 AI·자동화·전문 기술 교육 비중이 높습니다.'
       },
       {
         name: '큐넷 (Q-Net) 국가기술자격 통합조회',
@@ -2495,8 +2514,7 @@
         url: t.rawQ
           ? `https://www.google.com/search?q=${encodeURIComponent(`site:q-net.or.kr ${t.rawQ}`)}`
           : 'https://www.q-net.or.kr/',
-        memo: '한국산업인력공단 공식 국가자격 포털로, 시험 일정·응시자격·출제기준·원서접수를 한 번에 확인합니다.',
-        top3: false
+        memo: '한국산업인력공단 공식 국가자격 포털로, 시험 일정·응시자격·출제기준·원서접수를 한 번에 확인합니다.'
       },
       {
         name: 'NCS 국가직무능력표준 학습모듈',
@@ -2505,16 +2523,14 @@
         url: t.rawQ
           ? `https://www.google.com/search?q=${encodeURIComponent(`site:ncs.go.kr ${t.rawQ}`)}`
           : 'https://www.ncs.go.kr/',
-        memo: '직무별 공식 NCS 학습모듈 PDF와 능력단위 기준을 무료로 열람해 자격·실무 준비에 바로 활용할 수 있습니다.',
-        top3: false
+        memo: '직무별 공식 NCS 학습모듈 PDF와 능력단위 기준을 무료로 열람해 자격·실무 준비에 바로 활용할 수 있습니다.'
       },
       {
         name: '국비훈련 수강후기 · 최신 모집 교차검색',
         badge: '후기·비교',
         queryPreview: `${t.displayRegion} · ${t.rawQ || '국비지원'} 후기`,
-        url: `https://www.google.com/search?q=${encodeURIComponent(`${encTrain ? qTrain : ''} 국민내일배움카드 국비지원 추천 후기`.trim())}`,
-        memo: '선택한 지역과 검색어를 조합해 실제 수강생 후기와 최신 개강 정보를 빠르게 교차 확인합니다.',
-        top3: false
+        url: `https://www.google.com/search?q=${encodeURIComponent(`${qTrain} 국민내일배움카드 국비지원 추천 후기`.trim())}`,
+        memo: '선택한 복수 지역과 검색어를 조합해 실제 수강생 후기와 최신 개강 정보를 빠르게 교차 확인합니다.'
       }
     ];
   }
@@ -2524,13 +2540,21 @@
     const t = buildCareerSearchTerms();
     const channels = activeCareerTab === 'jobs' ? getJobRadarChannels(t) : getTrainingRadarChannels(t);
 
-    if (careerUpdatedMeta) {
-      careerUpdatedMeta.textContent = `${t.displayRegion} // ${activeCareerTab === 'jobs' ? '8 JOB CHANNELS' : '6 TRAINING CHANNELS'}`;
+    if (careerRegionLabel) {
+      careerRegionLabel.textContent = formatMultiLabel(t.regions, '전국 전체');
+    }
+    if (careerRegionTrigger) {
+      careerRegionTrigger.classList.toggle('has-selection', t.regions.length > 0);
+    }
+    if (careerExpLabel) {
+      careerExpLabel.textContent = formatMultiLabel(t.exps, '조건 전체');
+    }
+    if (careerExpTrigger) {
+      careerExpTrigger.classList.toggle('has-selection', t.exps.length > 0);
     }
 
-    if (careerOpenTop3Btn) {
-      careerOpenTop3Btn.textContent =
-        activeCareerTab === 'jobs' ? '⚡ 핵심 3곳 동시 열기' : '⚡ 국비 핵심 3곳 열기';
+    if (careerUpdatedMeta) {
+      careerUpdatedMeta.textContent = `${formatMultiLabel(t.regions, '전국 전체')} // ${activeCareerTab === 'jobs' ? '8 JOB CHANNELS' : '6 TRAINING CHANNELS'}`;
     }
 
     if (careerSummaryBar) {
@@ -2538,14 +2562,14 @@
         <span class="career-stat-chip is-new">🎯 검색어 <strong>${escapeHtml(t.displayKeyword)}</strong></span>
         <span class="career-stat-chip is-train">📍 지역 <strong>${escapeHtml(t.displayRegion)}</strong></span>
         <span class="career-stat-chip">⚙ 조건 <strong>${escapeHtml(t.displayExp)}</strong></span>
-        <span class="career-stat-chip">📡 연동 채널 <strong>${channels.length}곳</strong></span>
+        <span class="career-stat-chip">📡 채널 <strong>${channels.length}곳</strong></span>
       `;
     }
 
     if (careerRecentRow) {
       if (recentCareerQueries.length > 0) {
         careerRecentRow.innerHTML =
-          `<span class="career-quick-label mono">RECENT</span>` +
+          `<span class="career-quick-label mono">내 최근</span>` +
           recentCareerQueries
             .map(
               (rq) =>
@@ -2608,6 +2632,7 @@
 
   function openCareerModal() {
     if (!careerModal) return;
+    closeCareerDropdowns();
     careerModal.hidden = false;
     if (careerScrollBody) careerScrollBody.scrollTop = 0;
     syncModalState();
@@ -2628,6 +2653,7 @@
 
   function closeCareerModal() {
     if (!careerModal || careerModal.hidden) return;
+    closeCareerDropdowns();
     if (careerModalShell) careerModalShell.classList.remove('is-booting', 'is-drawing');
     careerModal.hidden = true;
     syncModalState();
@@ -2648,6 +2674,7 @@
   if (careerSearchForm) {
     careerSearchForm.addEventListener('submit', (e) => {
       e.preventDefault();
+      closeCareerDropdowns();
       if (careerQueryInput && careerQueryInput.value.trim()) {
         saveRecentCareerQuery(careerQueryInput.value.trim());
       }
@@ -2657,8 +2684,54 @@
   if (careerQueryInput) {
     careerQueryInput.addEventListener('input', renderCareerModal);
   }
-  if (careerRegionSelect) careerRegionSelect.addEventListener('change', renderCareerModal);
-  if (careerExpSelect) careerExpSelect.addEventListener('change', renderCareerModal);
+  if (careerRegionTrigger && careerRegionPanel) {
+    careerRegionTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = careerRegionPanel.hidden;
+      closeCareerDropdowns();
+      careerRegionPanel.hidden = !willOpen;
+      careerRegionTrigger.setAttribute('aria-expanded', String(willOpen));
+    });
+  }
+  if (careerExpTrigger && careerExpPanel) {
+    careerExpTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = careerExpPanel.hidden;
+      closeCareerDropdowns();
+      careerExpPanel.hidden = !willOpen;
+      careerExpTrigger.setAttribute('aria-expanded', String(willOpen));
+    });
+  }
+  if (careerRegionChecks) careerRegionChecks.addEventListener('change', renderCareerModal);
+  if (careerExpChecks) careerExpChecks.addEventListener('change', renderCareerModal);
+  if (careerRegionReset && careerRegionChecks) {
+    careerRegionReset.addEventListener('click', () => {
+      careerRegionChecks.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.checked = false;
+      });
+      renderCareerModal();
+    });
+  }
+  if (careerExpReset && careerExpChecks) {
+    careerExpReset.addEventListener('click', () => {
+      careerExpChecks.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.checked = false;
+      });
+      renderCareerModal();
+    });
+  }
+  if (careerRegionDone) careerRegionDone.addEventListener('click', closeCareerDropdowns);
+  if (careerExpDone) careerExpDone.addEventListener('click', closeCareerDropdowns);
+  document.addEventListener('click', (e) => {
+    if (careerRegionWrap && !careerRegionWrap.contains(e.target) && careerRegionPanel && !careerRegionPanel.hidden) {
+      careerRegionPanel.hidden = true;
+      if (careerRegionTrigger) careerRegionTrigger.setAttribute('aria-expanded', 'false');
+    }
+    if (careerExpWrap && !careerExpWrap.contains(e.target) && careerExpPanel && !careerExpPanel.hidden) {
+      careerExpPanel.hidden = true;
+      if (careerExpTrigger) careerExpTrigger.setAttribute('aria-expanded', 'false');
+    }
+  });
   if (careerQuickChips) {
     careerQuickChips.querySelectorAll('[data-q]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2667,19 +2740,6 @@
         saveRecentCareerQuery(q);
         renderCareerModal();
       });
-    });
-  }
-  if (careerOpenTop3Btn) {
-    careerOpenTop3Btn.addEventListener('click', () => {
-      const t = buildCareerSearchTerms();
-      if (t.rawQ) saveRecentCareerQuery(t.rawQ);
-      const list = (activeCareerTab === 'jobs' ? getJobRadarChannels(t) : getTrainingRadarChannels(t)).filter(
-        (c) => c.top3
-      );
-      list.forEach((c) => {
-        window.open(c.url, '_blank', 'noopener,noreferrer');
-      });
-      renderCareerModal();
     });
   }
   if (careerTabsEl) {

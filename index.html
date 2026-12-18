@@ -31,7 +31,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
-  <link rel="stylesheet" href="css/style.css?v=20261218d" />
+  <link rel="stylesheet" href="css/style.css?v=20261218e" />
 </head>
 <body>
   <!-- 우주 별빛 + 별자리 연결선 + 스크롤 반응형 궤도 캔버스 -->
@@ -798,37 +798,66 @@
               maxlength="50"
               autocomplete="off"
             />
-            <select id="career-region-select" class="career-select" aria-label="전국 시·도 지역 선택">
-              <option value="">전국 전체</option>
-              <option value="서울">서울</option>
-              <option value="경기">경기</option>
-              <option value="인천">인천</option>
-              <option value="부산">부산</option>
-              <option value="대구">대구</option>
-              <option value="대전">대전</option>
-              <option value="광주">광주</option>
-              <option value="울산">울산</option>
-              <option value="세종">세종</option>
-              <option value="강원">강원</option>
-              <option value="충북">충북</option>
-              <option value="충남">충남</option>
-              <option value="전북">전북</option>
-              <option value="전남">전남</option>
-              <option value="경북">경북</option>
-              <option value="경남">경남</option>
-              <option value="제주">제주</option>
-              <option value="온라인">온라인 (비대면)</option>
-            </select>
-            <select id="career-exp-select" class="career-select" aria-label="경력·조건 선택">
-              <option value="">조건 전체</option>
-              <option value="신입">신입 · 경력무관</option>
-              <option value="학력무관">학력무관</option>
-              <option value="정규직">정규직</option>
-            </select>
+
+            <!-- 지역 복수 선택 드롭다운 -->
+            <div class="career-multi-wrap" id="career-region-wrap">
+              <button type="button" class="career-multi-trigger" id="career-region-trigger" aria-expanded="false" aria-controls="career-region-panel">
+                <span class="career-multi-text" id="career-region-label">전국 전체</span>
+                <span class="career-multi-caret" aria-hidden="true">▾</span>
+              </button>
+              <div class="career-multi-panel" id="career-region-panel" hidden>
+                <div class="career-multi-grid" id="career-region-checks">
+                  <label class="career-chk-item"><input type="checkbox" value="서울" /><span>서울</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="경기" /><span>경기</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="인천" /><span>인천</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="부산" /><span>부산</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="대구" /><span>대구</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="대전" /><span>대전</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="광주" /><span>광주</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="울산" /><span>울산</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="세종" /><span>세종</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="강원" /><span>강원</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="충북" /><span>충북</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="충남" /><span>충남</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="전북" /><span>전북</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="전남" /><span>전남</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="경북" /><span>경북</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="경남" /><span>경남</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="제주" /><span>제주</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="온라인" /><span>온라인</span></label>
+                </div>
+                <div class="career-multi-foot">
+                  <button type="button" class="career-mini-btn" id="career-region-reset">전체(초기화)</button>
+                  <button type="button" class="career-mini-btn is-apply" id="career-region-done">선택 완료</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 조건 복수 선택 드롭다운 -->
+            <div class="career-multi-wrap" id="career-exp-wrap">
+              <button type="button" class="career-multi-trigger" id="career-exp-trigger" aria-expanded="false" aria-controls="career-exp-panel">
+                <span class="career-multi-text" id="career-exp-label">조건 전체</span>
+                <span class="career-multi-caret" aria-hidden="true">▾</span>
+              </button>
+              <div class="career-multi-panel career-multi-panel-sm" id="career-exp-panel" hidden>
+                <div class="career-multi-list" id="career-exp-checks">
+                  <label class="career-chk-item"><input type="checkbox" value="신입" /><span>신입 · 경력무관</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="학력무관" /><span>학력무관</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="정규직" /><span>정규직</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="계약직" /><span>계약직 · 단기</span></label>
+                  <label class="career-chk-item"><input type="checkbox" value="재택" /><span>재택 · 유연근무</span></label>
+                </div>
+                <div class="career-multi-foot">
+                  <button type="button" class="career-mini-btn" id="career-exp-reset">전체(초기화)</button>
+                  <button type="button" class="career-mini-btn is-apply" id="career-exp-done">선택 완료</button>
+                </div>
+              </div>
+            </div>
+
             <button type="submit" class="btn btn-primary career-scan-btn">🔍 스캔</button>
           </div>
-          <div class="career-quick-row" id="career-quick-chips" aria-label="범용 인기 검색어">
-            <span class="career-quick-label mono">QUICK</span>
+          <div class="career-quick-row" id="career-quick-chips" aria-label="추천 검색어">
+            <span class="career-quick-label mono" title="기본 추천 키워드">추천</span>
             <button type="button" class="career-quick-chip" data-q="생성형 AI">생성형 AI</button>
             <button type="button" class="career-quick-chip" data-q="파이썬 데이터">파이썬·데이터</button>
             <button type="button" class="career-quick-chip" data-q="회계 사무">회계·사무</button>
@@ -844,9 +873,6 @@
           <div class="career-tabs" id="career-tabs" role="tablist">
             <button type="button" class="bnews-tab active" data-career-tab="jobs" role="tab" aria-selected="true">📋 채용 통합 레이더 (8곳)</button>
             <button type="button" class="bnews-tab" data-career-tab="trainings" role="tab" aria-selected="false">🎓 국비훈련 · 자격 레이더 (6곳)</button>
-          </div>
-          <div class="career-controls">
-            <button type="button" class="career-multi-btn" id="career-open-top3" title="고용24 · 사람인 · 잡코리아 3곳을 새 탭으로 한 번에 열기">⚡ 핵심 3곳 동시 열기</button>
           </div>
         </div>
       </header>
@@ -931,8 +957,8 @@
     </button>
   </div>
 
-  <script src="js/data.js?v=20261218d"></script>
-  <script src="js/orbital-bg.js?v=20261218d"></script>
-  <script src="js/main.js?v=20261218d"></script>
+  <script src="js/data.js?v=20261218e"></script>
+  <script src="js/orbital-bg.js?v=20261218e"></script>
+  <script src="js/main.js?v=20261218e"></script>
 </body>
 </html>
