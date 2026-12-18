@@ -263,13 +263,42 @@ TAB_SPECS = {
             "정부", "발표", "확정", "시행", "개편", "예산", "정책", "지원금", "복지", "세금", "연말정산",
             "물가", "생활", "교통", "지하철", "철도", "항공", "부동산", "아파트", "전세", "건강", "의료",
             "질병", "치매", "기상", "날씨", "한파", "폭설", "미세먼지", "소비자", "요금", "전기", "가스",
-            "대한항공", "아시아나", "국회", "법안", "의무화", "단속", "주의보",
+            "국회", "법안", "의무화", "단속", "주의보", "신청", "혜택", "환급",
         ],
         "exclude": ["불륜", "열애", "화보", "시구", "트로트", "예능", "드라마", "아이돌", "팬미팅"],
         "gnews_query": "생활경제 OR 물가 OR 지원금 OR 복지정책 OR 세금 OR 교통 OR 건강",
         "video_quota": 6,
     },
 }
+
+# 전 탭 공통 가십·클릭베이트·소모성 비난 기사 제외 (개최·협약·MOU는 중요 소식이 있을 수 있으므로 절대 일괄 금지하지 않음)
+GLOBAL_GOSSIP_EXCLUDE = (
+    "조롱", "역겹", "시끌", "발끈", "막말", "탄핵 규탄", "성토", "설전",
+    "불륜", "열애", "화보", "시구", "트로트", "예능", "아이돌", "팬미팅",
+    "살인", "폭행", "성폭행", "음주운전", "마약",
+)
+
+# 단순 행사 자축·홍보성 보도자료 가벼운 감점 (완전 차단이 아닌 후순위 배치)
+SOFT_PR_PENALTY = (
+    "성료", "성과보고회", "베타 오픈", "출격", "전담직", "브랜드 대상", "수상 영예", "선봬",
+)
+
+# 실생활·재테크·업무에 바로 도움이 되는 실용 핵심 키워드 (가산점)
+PRACTICAL_UTILITY_KEYWORDS = (
+    "신청", "지원금", "무료", "환급", "혜택", "인하", "요금", "개편", "시행", "의무화",
+    "공고", "모집", "인턴", "채용", "자격증", "연말정산", "세금", "청약", "대출", "금리",
+    "아파트값", "물가", "할인", "업데이트", "신규 기능", "출시", "보안", "주의보", "예방", "정책", "예산",
+)
+
+# 대한민국 공식 정책브리핑 보강 쿼리 (2026.07 직접 RSS 종료에 따른 Bing 공식 사이트 지정 수집)
+POLICY_BRIEFING_QUERIES = [
+    {"source": "정책브리핑", "section": "work", "query": "site:korea.kr 정책"},
+    {"source": "정책브리핑", "section": "general", "query": "site:korea.kr 지원"},
+]
+
+# 무료 Gemini AI 편집장 설정 (Interactions API v1 — 하루 2회 호출로 무료 한도 내 안정 운영)
+GEMINI_INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1/interactions"
+GEMINI_EDITOR_MODELS = ["gemini-4-hydrogen", "gemini-3.5-flash-lite"]
 
 # 중요도(필독) 가산 키워드
 HIGH_IMPACT_KEYWORDS = [
@@ -279,6 +308,7 @@ HIGH_IMPACT_KEYWORDS = [
 ]
 
 AUTHORITY_SCORE = {
+    "정책브리핑": 25,
     "연합뉴스": 25,
     "KBS 뉴스": 24,
     "KBS": 24,
@@ -632,9 +662,69 @@ def format_pub_time(pub_dt) -> str:
     return pub_dt.strftime("%m/%d %H:%M")
 
 
+TOKEN_SYNONYMS = {
+    "한국은행": "한은",
+    "미증시": "뉴욕증시",
+    "미국증시": "뉴욕증시",
+    "월가": "뉴욕증시",
+    "코스피지수": "코스피",
+    "인공지능": "ai",
+    "원달러": "환율",
+    "원·달러": "환율",
+    "에이아이": "ai",
+}
+
+
 def tokenize_title(title: str):
     tokens = re.findall(r"[가-힣A-Za-z0-9]{2,}", title or "")
-    return {t.lower() for t in tokens if t.lower() not in STOPWORDS and not t.isdigit()}
+    out = set()
+    for t in tokens:
+        low = t.lower()
+        low = TOKEN_SYNONYMS.get(low, low)
+        if low not in STOPWORDS and not low.isdigit():
+            out.add(low)
+    return out
+
+
+def fetch_policy_briefing_pool(now_kst: dt.datetime):
+    """대한민국 정책브리핑(korea.kr) 공식 정부 지원·제도 변경 소식 수집"""
+    pool = []
+    seen_urls = set()
+    for src in POLICY_BRIEFING_QUERIES:
+        url = f"https://www.bing.com/news/search?q={urllib.parse.quote(src['query'])}&format=rss&mkt=ko-KR"
+        try:
+            xml_bytes = fetch_bytes(url, timeout=8)
+            root = ET.fromstring(xml_bytes)
+            for el in root.findall(".//item")[:12]:
+                raw_title = (el.findtext("title") or "").strip()
+                link = (el.findtext("link") or "").strip()
+                pub = (el.findtext("pubDate") or "").strip()
+                raw_desc = el.findtext("description") or ""
+                title = re.sub(r"\s+", " ", html_lib.unescape(raw_title)).strip()
+                if not title or not re.search(r"[가-힣]", title):
+                    continue
+                m_real = re.search(r"[?&]url=([^&]+)", link)
+                if m_real:
+                    link = urllib.parse.unquote(m_real.group(1))
+                if not link or link in seen_urls:
+                    continue
+                seen_urls.add(link)
+                pub_dt = parse_pub_datetime(pub)
+                age_hours = max(0.0, (now_kst - pub_dt).total_seconds() / 3600.0) if pub_dt else 12.0
+                pool.append({
+                    "type": "article",
+                    "title": title,
+                    "source": src["source"],
+                    "section": src["section"],
+                    "url": link,
+                    "summary": clean_article_text(raw_desc),
+                    "time": format_pub_time(pub_dt),
+                    "ageHours": round(age_hours, 2),
+                    "tokens": tokenize_title(title),
+                })
+        except Exception as exc:
+            print(f"[WARN] Policy Briefing '{src['query']}' failed: {exc}")
+    return pool
 
 
 def fetch_direct_rss_pool(now_kst: dt.datetime, sources=None):
@@ -834,10 +924,16 @@ def compute_importance_scores(pool, slot: str = "day", prev_urls=None):
         hot_tokens = sum(1 for tok in item["tokens"] if len(token_sources.get(tok, set())) >= 2)
         very_hot = sum(1 for tok in item["tokens"] if len(token_sources.get(tok, set())) >= 3)
         score += min(hot_tokens * 4.5, 22.0) + min(very_hot * 5.0, 15.0)
-        # 3) 임팩트 키워드
+        # 3) 임팩트 & 실생활 실용성 키워드 가산 + 단순 홍보성 가벼운 감점
         t_text = f"{item['title']} {item['summary']}"
         impact_hits = sum(1 for kw in HIGH_IMPACT_KEYWORDS if kw in t_text)
-        score += min(impact_hits * 5.0, 25.0)
+        score += min(impact_hits * 4.5, 22.0)
+
+        utility_hits = sum(1 for kw in PRACTICAL_UTILITY_KEYWORDS if kw in t_text)
+        score += min(utility_hits * 6.0, 24.0)
+
+        if any(pr in item["title"] for pr in SOFT_PR_PENALTY):
+            score -= 10.0
 
         # 4) 시간대별 맞춤 최신성 가중치
         age = item.get("ageHours", 18.0)
@@ -874,14 +970,33 @@ def compute_importance_scores(pool, slot: str = "day", prev_urls=None):
 def is_similar_story(toks_a, toks_b) -> bool:
     if not toks_a or not toks_b:
         return False
-    inter = len(toks_a & toks_b)
+    shared = toks_a & toks_b
+    inter = len(shared)
     min_len = min(len(toks_a), len(toks_b))
-    return inter >= 3 or (min_len > 0 and (inter / min_len) >= 0.55)
+    if inter >= 3:
+        return True
+    if inter >= 2 and min_len > 0:
+        if (inter / min_len) >= 0.42:
+            return True
+        # 핵심 고유명사/주제어(2글자 이상 2개)가 겹치면 같은 사건으로 압축 (예: 한은+이전, 뉴욕증시+급등)
+        if sum(1 for tok in shared if len(tok) >= 2) >= 2 and any(len(tok) >= 3 for tok in shared):
+            return True
+    return False
 
 
-def pick_ranked_articles(pool, keywords, exclude, limit: int, preferred_sections=None, used_global_urls=None):
+def pick_ranked_articles(
+    pool,
+    keywords,
+    exclude,
+    limit: int,
+    preferred_sections=None,
+    used_global_urls=None,
+    used_story_tokens=None,
+):
     preferred_sections = set(preferred_sections or [])
     used_global_urls = used_global_urls if used_global_urls is not None else set()
+    used_story_tokens = list(used_story_tokens or [])
+    all_exclude = list(exclude or []) + list(GLOBAL_GOSSIP_EXCLUDE)
     candidates = []
 
     for item in pool:
@@ -889,7 +1004,7 @@ def pick_ranked_articles(pool, keywords, exclude, limit: int, preferred_sections
             continue
         title_low = item["title"].lower()
         body_low = f"{item['title']} {item['summary']}".lower()
-        if any(ex.lower() in body_low for ex in exclude):
+        if any(ex.lower() in body_low for ex in all_exclude):
             continue
         kw_hits_title = sum(1 for k in keywords if k.lower() in title_low)
         kw_hits_body = sum(1 for k in keywords if k.lower() in body_low)
@@ -905,6 +1020,8 @@ def pick_ranked_articles(pool, keywords, exclude, limit: int, preferred_sections
     picked = []
     for _, item in candidates:
         if any(is_similar_story(item["tokens"], p["tokens"]) for p in picked):
+            continue
+        if any(is_similar_story(item["tokens"], prev_t) for prev_t in used_story_tokens):
             continue
         picked.append(item)
         if len(picked) >= limit:
@@ -1077,10 +1194,164 @@ def build_asset_market_issues(pool, all_videos, markets, now_kst: dt.datetime):
     return issues
 
 
-def build_news_tabs(pool, all_videos, now_kst: dt.datetime):
-    """5대 탭별: 기사 5~10건(목표 7건) + 영상 4~10편(목표 4~6편) 독립 구성"""
-    news_out = {}
+def load_gemini_api_key() -> str:
+    """GitHub Secrets 환경변수 또는 로컬 안전 보관함(D:\\Agent\\01_개인정보_및_설정\\studio.env)에서 API 키 로드"""
+    env_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if env_key:
+        return env_key
+    vault_env = r"D:\Agent\01_개인정보_및_설정\studio.env"
+    if os.path.exists(vault_env):
+        try:
+            with open(vault_env, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if line.startswith("GEMINI_API_KEY="):
+                        val = line.split("=", 1)[1].strip().strip('"').strip("'")
+                        if val:
+                            return val
+        except Exception:
+            pass
+    return ""
+
+
+def call_gemini_interactions_json(api_key: str, system_prompt: str, user_prompt: str, schema: dict):
+    """Gemini Interactions API v1 (표준 라이브러리만 사용) — 구조화 JSON 출력 호출"""
+    for model_name in GEMINI_EDITOR_MODELS:
+        payload = {
+            "model": model_name,
+            "store": False,
+            "system_instruction": system_prompt,
+            "input": user_prompt,
+            "response_format": {
+                "type": "text",
+                "mime_type": "application/json",
+                "schema": schema,
+            },
+        }
+        req = urllib.request.Request(
+            GEMINI_INTERACTIONS_URL,
+            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": api_key,
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=45) as resp:
+                raw = json.loads(resp.read().decode("utf-8"))
+            # Interactions API v1: steps[*].content[*].text 추출
+            text_out = ""
+            for step in raw.get("steps") or []:
+                if step.get("type") == "model_output":
+                    for part in step.get("content") or []:
+                        if part.get("type") == "text" and part.get("text"):
+                            text_out += part["text"]
+            if not text_out and raw.get("outputs"):
+                for out_item in raw.get("outputs") or []:
+                    if out_item.get("type") == "text" and out_item.get("text"):
+                        text_out += out_item["text"]
+            if text_out:
+                return json.loads(text_out), model_name
+        except Exception as exc:
+            print(f"[WARN] Gemini AI Editor ({model_name}) failed: {exc}")
+    return None, None
+
+
+def curate_tabs_with_gemini(candidates_by_tab: dict, slot: str):
+    """무료 Gemini AI 편집장: 5대 탭 후보 기사 중 가장 실용·중요·비중복 7건씩 엄선 + 2줄 실전 요약"""
+    api_key = load_gemini_api_key()
+    if not api_key:
+        return None, None
+
+    id_to_item = {}
+    prompt_lines = [
+        f"브리핑 시간대: {'오전 07:30 Day (간밤+전날 종합)' if slot == 'day' else '저녁 18:00 Night (오늘 낮 핵심 종합)'}",
+        "아래 5개 탭 후보 기사 목록에서 각 탭당 정확히 7건(후보가 적으면 가능한 최대 건수)을 엄선해 JSON으로 반환하세요.",
+        "",
+    ]
+
+    cid = 1
+    for tab_key, spec in TAB_SPECS.items():
+        cands = candidates_by_tab.get(tab_key) or []
+        prompt_lines.append(f"### [{tab_key}] {spec['label']}")
+        for item in cands[:14]:
+            tag = f"C{cid}"
+            cid += 1
+            id_to_item[tag] = item
+            snip = (item.get("summary") or "")[:140].replace("\n", " ")
+            prompt_lines.append(f"- {tag} | ({item['source']}) {item['title']} :: {snip}")
+        prompt_lines.append("")
+
+    system_prompt = (
+        "당신은 한국 직장인·투자자·실무자를 위한 'KSIS 전략 브리핑' 수석 편집장입니다.\n"
+        "선별 원칙:\n"
+        "1. 실용성·중요도·효율성 최우선: 내 지갑(금융·세금·부동산·물가), 업무·커리어(고용·채용·자격·정책), 일상 활용(AI·플랫폼 업데이트·보안)에 실질적으로 도움되는 기사를 최우선으로 고르세요.\n"
+        "2. 단순 기업 홍보, 행사 성료 자랑, 가십·말싸움·정치 공방 기사는 과감히 제외하세요.\n"
+        "3. 단, '개최·협약·MOU' 기사라도 정부 정책 발표, 대규모 채용/교육 박람회, 대형 AI·산업 협력처럼 독자가 알아둬야 할 실질적 가치가 있는 소식은 적극 채택하세요.\n"
+        "4. 중복 완전 금지: 같은 탭 안은 물론 5개 탭 전체에 걸쳐 동일한 사건·이슈는 가장 충실한 딱 1건만 선택하세요.\n"
+        "5. 각 선택 기사마다 한국어 2문장 요약(points)을 작성하세요:\n"
+        "   - 1번 문장: 핵심 사실·수치·일정 요약 (110자 이내)\n"
+        "   - 2번 문장: 독자에게 어떤 영향이나 활용 포인트가 있는지 실용적 시사점 (110자 이내)\n"
+        "   - 반드시 제공된 제목과 요약 내용에 근거해서만 쓰고, 없는 사실을 지어내지 마세요."
+    )
+
+    tab_item_schema = {
+        "type": "array",
+        "items": {
+            "type": "object",
+            "properties": {
+                "id": {"type": "string", "description": "후보 기사 ID (예: C1)"},
+                "points": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "한국어 핵심 요약 2문장 [핵심 사실, 실용 포인트]",
+                },
+            },
+            "required": ["id", "points"],
+        },
+    }
+    response_schema = {
+        "type": "object",
+        "properties": {k: tab_item_schema for k in TAB_SPECS.keys()},
+        "required": list(TAB_SPECS.keys()),
+    }
+
+    parsed, used_model = call_gemini_interactions_json(
+        api_key=api_key,
+        system_prompt=system_prompt,
+        user_prompt="\n".join(prompt_lines),
+        schema=response_schema,
+    )
+    if not isinstance(parsed, dict):
+        return None, None
+
+    curated = {}
     used_global_urls = set()
+    for tab_key in TAB_SPECS.keys():
+        picks = []
+        for entry in parsed.get(tab_key) or []:
+            tag = str(entry.get("id") or "").strip()
+            item = id_to_item.get(tag)
+            if not item or item["url"] in used_global_urls:
+                continue
+            used_global_urls.add(item["url"])
+            cloned = dict(item)
+            ai_pts = [str(p).strip()[:160] for p in (entry.get("points") or []) if str(p).strip()][:2]
+            if ai_pts:
+                cloned["aiSummaryPoints"] = ai_pts
+            picks.append(cloned)
+            if len(picks) >= 7:
+                break
+        curated[tab_key] = picks
+
+    print(f"[INFO] Gemini AI Chief Editor ({used_model}) curated: " + str({k: len(v) for k, v in curated.items()}))
+    return curated, used_model
+
+
+def build_news_tabs(pool, all_videos, now_kst: dt.datetime, slot: str = "day", market_issue_tokens=None):
+    """5대 탭별: 1차 정밀 거름망 후보 생성 -> (가능 시) Gemini AI 편집장 엄선 + 3초 실전 요약 -> 영상 결합"""
+    news_out = {}
     section_map = {
         "hub": ["hub", "ai"],
         "ai": ["ai", "hub"],
@@ -1089,42 +1360,91 @@ def build_news_tabs(pool, all_videos, now_kst: dt.datetime):
         "headline": ["general", "work", "finance"],
     }
 
+    # 1단계: 탭별 정밀 1차 후보군 확보 (최대 14건씩 — AI 편집장 검토용 & 폴백용)
+    candidates_by_tab = {}
+    cand_used_urls = set()
     for key, spec in TAB_SPECS.items():
-        vids = pick_videos_for_tab(all_videos, key, min_count=4, max_count=spec.get("video_quota", 6))
-        article_target = 7  # 기사 5~10건 범위 내 7건 목표
-
-        picked = pick_ranked_articles(
+        cands = pick_ranked_articles(
             pool,
             keywords=spec["keywords"],
             exclude=spec["exclude"],
-            limit=article_target,
+            limit=14,
             preferred_sections=section_map.get(key, []),
-            used_global_urls=used_global_urls,
+            used_global_urls=cand_used_urls,
         )
-
-        # 기사가 5건 미만이면 Bing/Google 보조 검색으로 보충 (기본 제외 매체 자동 필터 적용)
-        if len(picked) < 5:
-            time.sleep(0.8)
+        if len(cands) < 6:
+            time.sleep(0.6)
             g_extra = fetch_gnews_query(spec["gnews_query"], max_items=8, now_kst=now_kst)
             for g in g_extra:
-                if any(is_similar_story(g["tokens"], p["tokens"]) for p in picked):
+                if g["url"] in cand_used_urls:
                     continue
-                picked.append(g)
+                if any(is_similar_story(g["tokens"], p["tokens"]) for p in cands):
+                    continue
+                cands.append(g)
+                if len(cands) >= 10:
+                    break
+        candidates_by_tab[key] = cands
+        for c in cands[:4]:
+            cand_used_urls.add(c["url"])
+
+    # 2단계: Gemini AI 편집장 호출 (API 키가 있을 때만 작동, 실패 시 자동 폴백)
+    ai_curated, ai_model = curate_tabs_with_gemini(candidates_by_tab, slot=slot)
+
+    # 3단계: 최종 5대 탭 조립 (전역 중복 완전 제거 + 기사 5~10건 & 영상 4~10편 보장)
+    used_global_urls = set()
+    used_story_tokens = list(market_issue_tokens or [])
+
+    for key, spec in TAB_SPECS.items():
+        vids = pick_videos_for_tab(all_videos, key, min_count=4, max_count=spec.get("video_quota", 6))
+        article_target = 7
+
+        picked = []
+        if ai_curated and ai_curated.get(key):
+            for item in ai_curated[key]:
+                if item["url"] in used_global_urls:
+                    continue
+                if any(is_similar_story(item["tokens"], prev_t) for prev_t in used_story_tokens):
+                    continue
+                picked.append(item)
+                used_global_urls.add(item["url"])
+                used_story_tokens.append(item["tokens"])
                 if len(picked) >= article_target:
                     break
 
-        for p in picked:
-            used_global_urls.add(p["url"])
+        # AI 미사용 또는 7건 미만 시 1차 정밀 거름망 후보로 자연스럽게 보충
+        if len(picked) < article_target:
+            for item in candidates_by_tab.get(key) or []:
+                if item["url"] in used_global_urls:
+                    continue
+                if any(is_similar_story(item["tokens"], p["tokens"]) for p in picked):
+                    continue
+                if any(is_similar_story(item["tokens"], prev_t) for prev_t in used_story_tokens):
+                    continue
+                picked.append(item)
+                used_global_urls.add(item["url"])
+                used_story_tokens.append(item["tokens"])
+                if len(picked) >= article_target:
+                    break
 
-        serialized_articles = [
-            serialize_article(p, must_read=False)
-            for p in picked[:10]
-        ]
+        serialized_articles = []
+        for p in picked[:10]:
+            if p.get("aiSummaryPoints"):
+                serialized_articles.append({
+                    "type": "article",
+                    "title": p["title"],
+                    "source": p["source"],
+                    "url": p["url"],
+                    "summary": " ".join(p["aiSummaryPoints"]),
+                    "summaryPoints": p["aiSummaryPoints"],
+                    "time": p.get("time", ""),
+                    "mustRead": False,
+                })
+            else:
+                serialized_articles.append(serialize_article(p, must_read=False))
 
-        # 기사(5~10건) + 영상(4~10편) 모두 잘리지 않도록 전체 보존
         news_out[key] = serialized_articles + vids[:10]
 
-    return news_out
+    return news_out, bool(ai_curated), ai_model
 
 
 def extract_prev_ids(prev_snap):
@@ -1184,7 +1504,7 @@ def build_press_presets(base_pool, extra_pool, default_news):
                     if item["url"] in used_urls or any(item["url"] == p["url"] for p in picked):
                         continue
                     body_low = f"{item['title']} {item['summary']}".lower()
-                    if any(ex.lower() in body_low for ex in tab_spec["exclude"]):
+                    if any(ex.lower() in body_low for ex in (list(tab_spec["exclude"]) + list(GLOBAL_GOSSIP_EXCLUDE))):
                         continue
                     if any(is_similar_story(item["tokens"], p["tokens"]) for p in picked):
                         continue
@@ -1240,12 +1560,19 @@ def build_snapshot(slot: str, now_kst: dt.datetime, prev_snap=None):
 
     markets = fetch_markets()
     movers = fetch_kr_stock_movers()
-    pool = fetch_direct_rss_pool(now_kst)
+    pool = fetch_direct_rss_pool(now_kst) + fetch_policy_briefing_pool(now_kst)
     compute_importance_scores(pool, slot=slot, prev_urls=prev_urls)
     all_videos = rank_videos_for_slot(fetch_trusted_youtube_videos(now_kst), slot=slot, prev_video_ids=prev_vids)
 
     market_issues = build_asset_market_issues(pool, all_videos, markets, now_kst)
-    news_map = build_news_tabs(pool, all_videos, now_kst)
+    market_issue_tokens = [tokenize_title(m.get("title", "")) for m in market_issues]
+    news_map, ai_curated, ai_model = build_news_tabs(
+        pool,
+        all_videos,
+        now_kst,
+        slot=slot,
+        market_issue_tokens=market_issue_tokens,
+    )
 
     # 메일 브리핑 구독자용 추가 언론사 세트 수집 (홈페이지 기본 news에는 절대 미혼입)
     extra_pool = fetch_direct_rss_pool(now_kst, sources=PRESET_EXTRA_RSS_SOURCES) + fetch_preset_bing_pool(now_kst)
@@ -1261,6 +1588,8 @@ def build_snapshot(slot: str, now_kst: dt.datetime, prev_snap=None):
         "slot": slot,
         "label": "Day Briefing · 07:30" if is_day else "Night Briefing · 18:00",
         "title": "오전 07:30 브리핑" if is_day else "저녁 18:00 브리핑",
+        "aiCurated": ai_curated,
+        "aiModel": ai_model or "",
         "summary": (
             "간밤의 글로벌 시장 흐름과 전날부터 이어진 소식, 오늘의 한국 날씨를 종합해 정리했습니다."
             if is_day
