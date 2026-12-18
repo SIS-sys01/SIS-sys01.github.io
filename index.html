@@ -31,7 +31,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
-  <link rel="stylesheet" href="css/style.css?v=20261218a" />
+  <link rel="stylesheet" href="css/style.css?v=20261218b" />
 </head>
 <body>
   <!-- 우주 별빛 + 별자리 연결선 + 스크롤 반응형 궤도 캔버스 -->
@@ -143,16 +143,16 @@
             <span class="ticker-loading mono">BRIEFING FEED LOADING...</span>
           </div>
 
-          <!-- KSIS 제목 + 우측 시간대 자동 브리핑(07:30~18:00 Day / 18:00~07:30 Night) + 메일 신청 버튼 -->
+          <!-- KSIS 제목 + 바로 아래 3개 핵심 관제 버튼 (데이/나이트 브리핑 · 메일 브리핑 · 취업·훈련 레이더) -->
           <div class="hero-title-row">
             <h1 id="hero-title" class="hero-title">
               <span class="title-glow" id="hero-title-glow">KSIS</span>
             </h1>
-            <div class="briefing-triggers" aria-label="일일 브리핑 및 메일 구독">
+            <div class="briefing-triggers" aria-label="일일 브리핑, 메일 구독 및 취업·훈련 레이더">
               <button type="button" class="briefing-pill is-day" id="open-active-briefing" title="현재 시간대 KSIS 브리핑 상세 보기">
                 <span class="briefing-icon" id="active-briefing-icon" aria-hidden="true">☀</span>
                 <span class="briefing-label">
-                  <strong id="active-briefing-title">Day Briefing</strong>
+                  <strong id="active-briefing-title">데이 브리핑</strong>
                   <small class="mono" id="active-briefing-sub">07:30 KST</small>
                 </span>
               </button>
@@ -161,6 +161,13 @@
                 <span class="briefing-label">
                   <strong>메일 브리핑</strong>
                   <small class="mono">07:30 · 18:00 신청</small>
+                </span>
+              </button>
+              <button type="button" class="briefing-pill is-career" id="open-career-modal" title="마감 검증 채용 공고 및 국민내일배움카드 국비훈련 레이더 열기">
+                <span class="briefing-icon" aria-hidden="true">🎯</span>
+                <span class="briefing-label">
+                  <strong>취업 · 훈련 레이더</strong>
+                  <small class="mono">검증 채용 · 국비훈련</small>
                 </span>
               </button>
             </div>
@@ -755,6 +762,75 @@
     </div>
   </div>
 
+  <!-- KSIS 취업 · 훈련 레이더 전용 팝업 (공개용 · 개인정보 0% · 표 형식 관제판) -->
+  <div class="app-modal-backdrop" id="career-modal" role="dialog" aria-modal="true" aria-labelledby="career-modal-title" hidden>
+    <div class="dossier-shell career-modal-shell wf-host" id="career-modal-shell">
+      <div class="dossier-scan-beam" aria-hidden="true"></div>
+      <svg class="wf-frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="0.4" y="0.4" width="99.2" height="99.2" rx="2.2" ry="2.2" pathLength="100" /></svg>
+      <div class="card-corner tl"></div>
+      <div class="card-corner br"></div>
+
+      <header class="dossier-masthead">
+        <div class="dossier-meta-bar">
+          <div class="dossier-meta-left">
+            <span class="dossier-live-dot" aria-hidden="true"></span>
+            <span class="dossier-tag mono">KSIS CAREER RADAR</span>
+            <span class="dossier-divider" aria-hidden="true">//</span>
+            <span class="dossier-docid mono" id="career-updated-meta">VERIFIED LIVE FEED</span>
+          </div>
+          <div class="dossier-meta-right">
+            <span class="dossier-stamp mono">PUBLIC · NO PII</span>
+          </div>
+        </div>
+
+        <div class="dossier-head-main">
+          <div class="dossier-title-group">
+            <h3 class="dossier-title" id="career-modal-title">취업 · 국비훈련 레이더</h3>
+            <p class="dossier-subtitle" id="career-modal-subtitle">마감 검증된 직업상담·HR·행정 채용 공고와 국민내일배움카드 국비훈련 과정을 표 형식으로 한눈에 확인하세요</p>
+          </div>
+        </div>
+
+        <div class="career-filter-row" aria-label="채용·훈련 조건 필터">
+          <div class="career-tabs" id="career-tabs" role="tablist">
+            <button type="button" class="bnews-tab active" data-career-tab="jobs" role="tab" aria-selected="true">📋 검증 채용 공고</button>
+            <button type="button" class="bnews-tab" data-career-tab="trainings" role="tab" aria-selected="false">🎓 국비훈련 (국민내일배움카드)</button>
+          </div>
+          <div class="career-controls">
+            <label class="briefing-region-wrap">
+              <span class="mono">REGION</span>
+              <select id="career-region-select" aria-label="희망 지역 필터">
+                <option value="all">전체 지역</option>
+                <option value="seoul">서울</option>
+                <option value="incheon">인천</option>
+                <option value="gyeonggi">경기 (수원·부천·김포 등)</option>
+                <option value="sejong">세종</option>
+                <option value="online">100% 온라인</option>
+              </select>
+            </label>
+            <label class="career-check-pill" id="career-entry-wrap">
+              <input type="checkbox" id="career-entry-only" />
+              <span>학력·경력무관만</span>
+            </label>
+          </div>
+        </div>
+      </header>
+
+      <div class="dossier-scroll-body" id="career-scroll-body">
+        <div class="career-summary-bar" id="career-summary-bar"></div>
+        <div id="career-theme-banner" class="career-theme-banner" hidden></div>
+        <div class="career-table-wrap" id="career-table-wrap"></div>
+      </div>
+
+      <footer class="dossier-footer">
+        <span class="dossier-footer-meta mono">KSIS CAREER RADAR · VERIFIED PUBLIC FEED</span>
+        <div class="dossier-footer-actions">
+          <button type="button" class="btn btn-ghost dossier-top-btn" id="career-scroll-top">↑ 맨 위로</button>
+          <button type="button" class="btn btn-primary dossier-close-btn" id="career-modal-close">✕ 취업 · 훈련 레이더 닫기</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
   <!-- 우하단 스크롤 추종 원형 퀵 메뉴: TOP -> KSIS -> HUB -> APP -->
   <div class="fab-nav" id="fab-nav">
     <div class="fab-menu" id="fab-menu" role="menu" aria-label="빠른 섹션 이동" hidden>
@@ -819,8 +895,8 @@
     </button>
   </div>
 
-  <script src="js/data.js?v=20261218a"></script>
-  <script src="js/orbital-bg.js?v=20261218a"></script>
-  <script src="js/main.js?v=20261218a"></script>
+  <script src="js/data.js?v=20261218b"></script>
+  <script src="js/orbital-bg.js?v=20261218b"></script>
+  <script src="js/main.js?v=20261218b"></script>
 </body>
 </html>

@@ -84,6 +84,20 @@
   const subRegionSelect = document.getElementById('sub-region');
   const subSubmitBtn = document.getElementById('sub-submit-btn');
   const subToast = document.getElementById('sub-toast');
+  const openCareerBtn = document.getElementById('open-career-modal');
+  const careerModal = document.getElementById('career-modal');
+  const careerModalShell = document.getElementById('career-modal-shell');
+  const careerModalClose = document.getElementById('career-modal-close');
+  const careerScrollBody = document.getElementById('career-scroll-body');
+  const careerScrollTop = document.getElementById('career-scroll-top');
+  const careerTabsEl = document.getElementById('career-tabs');
+  const careerRegionSelect = document.getElementById('career-region-select');
+  const careerEntryOnly = document.getElementById('career-entry-only');
+  const careerEntryWrap = document.getElementById('career-entry-wrap');
+  const careerSummaryBar = document.getElementById('career-summary-bar');
+  const careerThemeBanner = document.getElementById('career-theme-banner');
+  const careerTableWrap = document.getElementById('career-table-wrap');
+  const careerUpdatedMeta = document.getElementById('career-updated-meta');
 
   let briefingData = null;
   let activeBriefingSlot = getCurrentKstSlot();
@@ -114,9 +128,9 @@
     openActiveBriefBtn.classList.toggle('is-day', isDay);
     openActiveBriefBtn.classList.toggle('is-night', !isDay);
     if (activeBriefIcon) activeBriefIcon.textContent = isDay ? '☀' : '🌙';
-    if (activeBriefTitle) activeBriefTitle.textContent = isDay ? 'Day Briefing' : 'Night Briefing';
+    if (activeBriefTitle) activeBriefTitle.textContent = isDay ? '데이 브리핑' : '나이트 브리핑';
     if (activeBriefSub) activeBriefSub.textContent = isDay ? '07:30 KST' : '18:00 KST';
-    openActiveBriefBtn.title = isDay ? '오전 07:30 Day Briefing 상세 보기' : '저녁 18:00 Night Briefing 상세 보기';
+    openActiveBriefBtn.title = isDay ? '오전 07:30 데이 브리핑 상세 보기' : '저녁 18:00 나이트 브리핑 상세 보기';
   }
   syncActiveBriefingButton();
   window.setInterval(syncActiveBriefingButton, 30000);
@@ -175,11 +189,20 @@
             </div>
             <div class="project-header">
               <div class="project-emblem" aria-hidden="true">
-                <svg viewBox="0 0 28 28" fill="none">
-                  <circle cx="14" cy="15.5" r="8.5" stroke="currentColor" stroke-width="1.8" />
-                  <path d="M14 15.5V10.5M14 15.5L17.5 17.5" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" />
-                  <path d="M11 4.5h6M14 4.5V7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-                </svg>
+                ${
+                  app.actionModal === 'career'
+                    ? `<svg viewBox="0 0 28 28" fill="none">
+                         <circle cx="14" cy="14" r="9" stroke="currentColor" stroke-width="1.6" opacity="0.7" />
+                         <circle cx="14" cy="14" r="4.5" stroke="#34d399" stroke-width="1.6" />
+                         <path d="M14 14L20.5 7.5" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" />
+                         <circle cx="14" cy="14" r="1.5" fill="#34d399" />
+                       </svg>`
+                    : `<svg viewBox="0 0 28 28" fill="none">
+                         <circle cx="14" cy="15.5" r="8.5" stroke="currentColor" stroke-width="1.8" />
+                         <path d="M14 15.5V10.5M14 15.5L17.5 17.5" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" />
+                         <path d="M11 4.5h6M14 4.5V7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                       </svg>`
+                }
               </div>
               <div>
                 <h3 class="project-title">${escapeHtml(app.name)}</h3>
@@ -189,7 +212,7 @@
             <p class="project-desc">${escapeHtml(app.description)}</p>
             <div class="tag-row">${tagsHtml}</div>
             <div class="project-card-foot">
-              <span>상세 사용법 보기</span>
+              <span>${app.actionModal === 'career' ? '레이더 바로 열기' : '상세 사용법 보기'}</span>
               <span aria-hidden="true">↗</span>
             </div>
           </article>
@@ -201,7 +224,12 @@
       const openHandler = () => {
         const appId = card.getAttribute('data-app-id');
         const found = MADE_BY_SIS.find((item) => item.id === appId);
-        if (found) openAppModal(found);
+        if (!found) return;
+        if (found.actionModal === 'career') {
+          openCareerModal();
+        } else {
+          openAppModal(found);
+        }
       };
       card.addEventListener('click', openHandler);
       card.addEventListener('keydown', (e) => {
@@ -332,7 +360,7 @@
 
   /* 팝업(모달) 열림 상태에 맞춰 배경 스크롤 잠금 + 우주 배경 캔버스 자동 일시정지/재개 */
   function syncModalState() {
-    const anyOpen = [appModal, shareModal, briefingModal, readerModal, subscribeModal].some(
+    const anyOpen = [appModal, shareModal, briefingModal, readerModal, subscribeModal, careerModal].some(
       (m) => m && !m.hidden
     );
     document.body.style.overflow = anyOpen ? 'hidden' : '';
@@ -903,6 +931,7 @@
         closeShareModal();
         closeBriefingModal();
         closeSubscribeModal();
+        closeCareerModal();
         if (document.activeElement === searchInput && searchInput) {
           searchInput.blur();
         }
@@ -1597,8 +1626,8 @@
       briefingSlotBadge.classList.toggle('is-day', isDaySlot);
       briefingSlotBadge.classList.toggle('is-night', !isDaySlot);
       briefingSlotBadge.innerHTML = isDaySlot
-        ? `<span class="slot-badge-icon" aria-hidden="true">☀</span><span class="slot-badge-text">Day Briefing · 07:30 KST</span>`
-        : `<span class="slot-badge-icon" aria-hidden="true">🌙</span><span class="slot-badge-text">Night Briefing · 18:00 KST</span>`;
+        ? `<span class="slot-badge-icon" aria-hidden="true">☀</span><span class="slot-badge-text">데이 브리핑 · 07:30 KST</span>`
+        : `<span class="slot-badge-icon" aria-hidden="true">🌙</span><span class="slot-badge-text">나이트 브리핑 · 18:00 KST</span>`;
     }
 
     // 1. 선택 지역 날씨 렌더링 (+ 와이어프레임 선 드로잉)
@@ -2301,6 +2330,256 @@
       }
     }
   }
+
+  /* ======================================================================
+     10. KSIS 취업 · 훈련 레이더 (공개용 · 개인정보 0% · 마감 자동 검증 표)
+     ====================================================================== */
+  let careerData = null;
+  let activeCareerTab = 'jobs';
+
+  function getKstWeekdayKey() {
+    const kstNow = new Date(Date.now() + 9 * 3600 * 1000);
+    const day = kstNow.getUTCDay();
+    const keys = ['fri', 'mon', 'tue', 'wed', 'thu', 'fri', 'fri'];
+    return keys[day] || 'fri';
+  }
+
+  function getDeadlineStatus(deadlineIso, fallbackLabel) {
+    if (!deadlineIso) {
+      return { expired: false, badge: fallbackLabel || '상시 채용', cls: 'is-open', isUrgent: false };
+    }
+    const targetMs = Date.parse(deadlineIso);
+    if (Number.isNaN(targetMs)) {
+      return { expired: false, badge: fallbackLabel || '확인 필요', cls: 'is-open', isUrgent: false };
+    }
+    const diffMs = targetMs - Date.now();
+    if (diffMs <= 0) {
+      return { expired: true, badge: '마감', cls: 'is-d0', isUrgent: false };
+    }
+    const diffHours = diffMs / 3600000;
+    if (diffHours < 24) {
+      return { expired: false, badge: fallbackLabel || 'D-0 마감임박', cls: 'is-d0', isUrgent: true };
+    }
+    const days = Math.ceil(diffHours / 24);
+    if (days <= 3) {
+      return { expired: false, badge: `D-${days} · ${fallbackLabel || ''}`.trim(), cls: 'is-soon', isUrgent: true };
+    }
+    return { expired: false, badge: `D-${days}`, cls: 'is-open', isUrgent: false };
+  }
+
+  function renderCareerModal() {
+    if (!careerData || !careerTableWrap) return;
+    if (careerUpdatedMeta) {
+      careerUpdatedMeta.textContent = `UPDATED ${careerData.updatedAt || ''}`;
+    }
+
+    const regionFilter = careerRegionSelect ? careerRegionSelect.value : 'all';
+    const entryOnly = careerEntryOnly ? careerEntryOnly.checked : false;
+    if (careerEntryWrap) {
+      careerEntryWrap.hidden = activeCareerTab !== 'jobs';
+    }
+
+    const openJobs = (careerData.jobs || []).filter((j) => !getDeadlineStatus(j.deadlineIso, j.deadlineLabel).expired);
+    const urgentCount = openJobs.filter((j) => getDeadlineStatus(j.deadlineIso, j.deadlineLabel).isUrgent).length;
+    const newJobCount = openJobs.filter((j) => j.isNew).length;
+    const openTrainings = (careerData.trainings || []).filter((t) => {
+      if (!t.startIso) return true;
+      return Date.parse(t.startIso) > Date.now();
+    });
+
+    if (careerSummaryBar) {
+      careerSummaryBar.innerHTML = `
+        <span class="career-stat-chip is-urgent">⚡ 마감 임박 <strong>${urgentCount}건</strong></span>
+        <span class="career-stat-chip is-new">🆕 신규 공고 <strong>${newJobCount}건</strong></span>
+        <span class="career-stat-chip">📋 접수 중 공고 <strong>${openJobs.length}건</strong></span>
+        <span class="career-stat-chip is-train">🎓 모집 중 국비훈련 <strong>${openTrainings.length}건</strong></span>
+      `;
+    }
+
+    if (careerThemeBanner) {
+      if (activeCareerTab === 'trainings') {
+        const wk = getKstWeekdayKey();
+        const themeText = (careerData.weekdayTheme && careerData.weekdayTheme[wk]) || '국민내일배움카드 추천 실무 과정';
+        careerThemeBanner.innerHTML = `<strong>📅 오늘의 심층 훈련 테마:</strong> ${escapeHtml(themeText)}`;
+        careerThemeBanner.hidden = false;
+      } else {
+        careerThemeBanner.hidden = true;
+      }
+    }
+
+    if (activeCareerTab === 'jobs') {
+      const filtered = openJobs.filter((j) => {
+        if (regionFilter !== 'all' && j.regionGroup !== regionFilter) return false;
+        if (entryOnly && !j.isEntryFriendly) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        careerTableWrap.innerHTML = `<div class="career-empty">선택하신 조건에 맞는 접수 중 공고가 없습니다. 지역 필터를 '전체 지역'으로 변경해 보세요.</div>`;
+        return;
+      }
+
+      const rowsHtml = filtered
+        .map((j) => {
+          const dInfo = getDeadlineStatus(j.deadlineIso, j.deadlineLabel);
+          const newBadge = j.isNew ? `<span class="career-new-badge">신규</span>` : '';
+          const authStr = j.authNo ? ` · 인증번호 ${escapeHtml(j.authNo)}` : '';
+          return `
+            <tr class="career-main-row">
+              <td>
+                <div class="career-org">${newBadge}<span>${escapeHtml(j.org)}</span><span class="career-source-tag">${escapeHtml(j.source)}</span></div>
+                <div class="career-job-title">${escapeHtml(j.title)}</div>
+              </td>
+              <td>${escapeHtml(j.regionLabel)}</td>
+              <td>
+                <div>${escapeHtml(j.condition)}</div>
+                <div style="color:#7dd3fc;font-weight:600;margin-top:2px;">${escapeHtml(j.salary)}</div>
+              </td>
+              <td>
+                <span class="career-dday-pill ${dInfo.cls}">${escapeHtml(dInfo.badge)}</span>
+                <div style="font-size:0.71rem;color:#94a3b8;margin-top:3px;">${escapeHtml(j.deadlineLabel || '')}</div>
+              </td>
+              <td>
+                <a href="${escapeHtml(j.url)}" target="_blank" rel="noopener noreferrer" class="career-link-btn">상세 ↗</a>
+              </td>
+            </tr>
+            <tr class="career-memo-row">
+              <td colspan="5">💡 ${escapeHtml(j.memo || '')}${authStr}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      careerTableWrap.innerHTML = `
+        <table class="career-table">
+          <thead>
+            <tr>
+              <th>기관명 · 공고명</th>
+              <th>근무 지역</th>
+              <th>조건 · 급여</th>
+              <th>마감 현황</th>
+              <th>원문</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    } else {
+      const filtered = openTrainings.filter((t) => {
+        if (regionFilter !== 'all' && t.regionGroup !== regionFilter) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        careerTableWrap.innerHTML = `<div class="career-empty">선택하신 지역의 모집 중 국비훈련 과정이 없습니다. '전체 지역' 또는 '100% 온라인'을 선택해 보세요.</div>`;
+        return;
+      }
+
+      const rowsHtml = filtered
+        .map((t) => {
+          const newBadge = t.isNew ? `<span class="career-new-badge">신규</span>` : '';
+          return `
+            <tr class="career-main-row">
+              <td>
+                <div class="career-org">${newBadge}<span>${escapeHtml(t.title)}</span></div>
+                <div class="career-job-title">${escapeHtml(t.org)} · <span class="career-source-tag">${escapeHtml(t.category)}</span></div>
+              </td>
+              <td>
+                <div>${escapeHtml(t.regionLabel)}</div>
+                <div style="font-size:0.74rem;color:#94a3b8;margin-top:2px;">${escapeHtml(t.period)}</div>
+              </td>
+              <td style="color:#a7f3d0;font-weight:600;">${escapeHtml(t.cost)}</td>
+              <td>
+                <a href="${escapeHtml(t.url)}" target="_blank" rel="noopener noreferrer" class="career-link-btn">고용24 ↗</a>
+              </td>
+            </tr>
+            <tr class="career-memo-row">
+              <td colspan="4">🎓 ${escapeHtml(t.memo || '')}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      careerTableWrap.innerHTML = `
+        <table class="career-table">
+          <thead>
+            <tr>
+              <th>훈련과정명 · 기관</th>
+              <th>지역 · 일정</th>
+              <th>수강료 (국비/자비)</th>
+              <th>상세</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+  }
+
+  async function loadCareerData() {
+    if (careerData) return careerData;
+    try {
+      const bucket = Math.floor(Date.now() / 600000);
+      const resp = await fetch(`data/career.json?t=${bucket}`);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      careerData = await resp.json();
+    } catch {
+      careerData = { updatedAt: '대기 중', jobs: [], trainings: [], weekdayTheme: {} };
+    }
+    return careerData;
+  }
+
+  async function openCareerModal() {
+    if (!careerModal) return;
+    careerModal.hidden = false;
+    if (careerScrollBody) careerScrollBody.scrollTop = 0;
+    syncModalState();
+    await loadCareerData();
+    renderCareerModal();
+    if (careerModalShell) {
+      careerModalShell.classList.remove('is-booting', 'is-drawing');
+      syncWireframes(careerModalShell);
+      window.requestAnimationFrame(() => {
+        careerModalShell.classList.add('is-booting', 'is-drawing');
+      });
+    }
+    if (careerModalClose) careerModalClose.focus();
+  }
+
+  function closeCareerModal() {
+    if (!careerModal || careerModal.hidden) return;
+    if (careerModalShell) careerModalShell.classList.remove('is-booting', 'is-drawing');
+    careerModal.hidden = true;
+    syncModalState();
+  }
+
+  if (openCareerBtn) openCareerBtn.addEventListener('click', openCareerModal);
+  if (careerModal && careerModalClose) {
+    careerModalClose.addEventListener('click', closeCareerModal);
+    careerModal.addEventListener('click', (e) => {
+      if (e.target === careerModal) closeCareerModal();
+    });
+  }
+  if (careerScrollTop && careerScrollBody) {
+    careerScrollTop.addEventListener('click', () => {
+      careerScrollBody.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+  if (careerTabsEl) {
+    careerTabsEl.querySelectorAll('[data-career-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCareerTab = btn.dataset.careerTab || 'jobs';
+        careerTabsEl.querySelectorAll('[data-career-tab]').forEach((b) => {
+          const isAct = b === btn;
+          b.classList.toggle('active', isAct);
+          b.setAttribute('aria-selected', String(isAct));
+        });
+        renderCareerModal();
+      });
+    });
+  }
+  if (careerRegionSelect) careerRegionSelect.addEventListener('change', renderCareerModal);
+  if (careerEntryOnly) careerEntryOnly.addEventListener('change', renderCareerModal);
 
   function escapeHtml(value) {
     return String(value)
