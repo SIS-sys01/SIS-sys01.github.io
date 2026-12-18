@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex,nofollow" />
-  <title>KSIS · 기사로 이동 중</title>
+  <title>KSIS · 브리핑 확인</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -17,11 +17,11 @@
       font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
     }
     .card {
-      width: min(100%, 420px);
-      padding: 28px 24px;
+      width: min(100%, 460px);
+      padding: 30px 26px;
       border-radius: 16px;
-      background: rgba(10, 19, 38, 0.92);
-      border: 1px solid rgba(56, 189, 248, 0.36);
+      background: rgba(10, 19, 38, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.38);
       text-align: center;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
@@ -32,11 +32,11 @@
       color: #38bdf8;
       margin-bottom: 10px;
     }
-    h1 { font-size: 18px; margin-bottom: 10px; color: #ffffff; }
-    p { font-size: 13px; color: #94a3b8; margin-bottom: 18px; line-height: 1.55; }
+    h1 { font-size: 19px; margin-bottom: 12px; color: #ffffff; line-height: 1.4; }
+    p { font-size: 13.5px; color: #94a3b8; margin-bottom: 22px; line-height: 1.65; }
     a.btn {
       display: inline-block;
-      padding: 10px 18px;
+      padding: 11px 22px;
       border-radius: 10px;
       background: linear-gradient(135deg, #38bdf8, #0284c7);
       color: #030712;
@@ -48,28 +48,30 @@
 </head>
 <body>
   <div class="card">
-    <div class="code">KSIS · ORBITAL LINK</div>
-    <h1>원문 기사로 이동하고 있습니다</h1>
-    <p>잠시 후 자동으로 열립니다. 바로 이동하지 않으면 아래 버튼을 눌러주세요.</p>
-    <a id="direct-link" class="btn" href="https://sis-sys01.github.io/" rel="noopener noreferrer">원문 기사 바로 열기 ↗</a>
+    <div class="code" id="status-code">KSIS · ORBITAL BRIEFING</div>
+    <h1 id="status-title">이동하고 있습니다</h1>
+    <p id="status-desc">잠시 후 자동으로 열립니다. 바로 이동하지 않으면 아래 버튼을 눌러주세요.</p>
+    <a id="direct-link" class="btn" href="https://sis-sys01.github.io/" rel="noopener noreferrer">KSIS 홈페이지로 이동 ↗</a>
   </div>
 
-  <script src="js/data.js?v=20261217k"></script>
+  <script src="js/data.js?v=20261218b"></script>
   <script>
     (function () {
       var HOME = 'https://sis-sys01.github.io/';
       var params = new URLSearchParams(window.location.search);
+      var action = (params.get('action') || '').trim().toLowerCase();
       var rawTarget = (params.get('u') || params.get('to') || '').trim();
       var email = (params.get('e') || '').trim();
       var safeTarget = /^https?:\/\//i.test(rawTarget) ? rawTarget : HOME;
 
+      var titleEl = document.getElementById('status-title');
+      var descEl = document.getElementById('status-desc');
       var linkEl = document.getElementById('direct-link');
-      if (linkEl) linkEl.href = safeTarget;
-
-      // 백그라운드로 열람·클릭 기록(GET ?open=)을 비동기 전송 (이동 속도를 지연시키지 않음)
       var endpoint = typeof BRIEFING_SUBSCRIBE_ENDPOINT === 'string' ? BRIEFING_SUBSCRIBE_ENDPOINT.trim() : '';
-      if (email && endpoint) {
-        var pingUrl = endpoint + '?open=' + encodeURIComponent(email) + '&t=' + Date.now();
+
+      function fireEndpoint(queryParam, value) {
+        if (!value || !endpoint) return;
+        var pingUrl = endpoint + '?' + queryParam + '=' + encodeURIComponent(value) + '&t=' + Date.now();
         try {
           fetch(pingUrl, { method: 'GET', mode: 'no-cors', keepalive: true }).catch(function () {});
         } catch (err) {
@@ -78,7 +80,60 @@
         }
       }
 
-      // 최상위 브라우저 창에서 기사 원문으로 즉시 이동 (Google Apps Script iframe 차단 우회!)
+      // 1) '잘 보고 있습니다(구독 유지)' 확인 모드
+      if (action === 'keep') {
+        document.title = 'KSIS · 구독 유지 확인';
+        fireEndpoint('keep', email);
+        if (titleEl) titleEl.textContent = '✓ 잘 보고 계신 것이 확인되었습니다!';
+        if (descEl) {
+          descEl.textContent =
+            '열람 기록이 정상 반영되었습니다. 앞으로도 매일 오전 07:30 · 저녁 18:00에 맞춤 브리핑을 계속 보내드리겠습니다.';
+        }
+        if (linkEl) {
+          linkEl.href = HOME;
+          linkEl.textContent = 'KSIS 홈페이지로 이동 ↗';
+        }
+        return;
+      }
+
+      // 2) '구독 해지하기' 모드
+      if (action === 'unsubscribe') {
+        document.title = 'KSIS · 구독 해지 완료';
+        fireEndpoint('unsubscribe', email);
+        if (titleEl) titleEl.textContent = 'KSIS 브리핑 메일 구독이 해지되었습니다.';
+        if (descEl) {
+          descEl.textContent =
+            '그동안 이용해 주셔서 감사합니다. 언제든 KSIS 홈페이지 [메일 브리핑]에서 다시 신청하실 수 있습니다.';
+        }
+        if (linkEl) {
+          linkEl.href = HOME;
+          linkEl.textContent = 'KSIS 홈페이지로 이동 ↗';
+        }
+        return;
+      }
+
+      // 3) '다시 구독하기' 모드
+      if (action === 'resubscribe') {
+        document.title = 'KSIS · 재구독 완료';
+        fireEndpoint('resubscribe', email);
+        if (titleEl) titleEl.textContent = '🎉 KSIS 브리핑 재구독이 완료되었습니다!';
+        if (descEl) {
+          descEl.textContent = '다음 브리핑 시간(오전 07:30 / 저녁 18:00)부터 다시 정상 발송됩니다.';
+        }
+        if (linkEl) {
+          linkEl.href = HOME;
+          linkEl.textContent = 'KSIS 홈페이지로 이동 ↗';
+        }
+        return;
+      }
+
+      // 4) 기본 리다이렉트 모드 (관제실 열기 등)
+      if (titleEl) titleEl.textContent = 'KSIS 관제실로 이동하고 있습니다';
+      if (linkEl) {
+        linkEl.href = safeTarget;
+        linkEl.textContent = '바로 열기 ↗';
+      }
+      fireEndpoint('open', email);
       window.setTimeout(function () {
         window.location.replace(safeTarget);
       }, 90);

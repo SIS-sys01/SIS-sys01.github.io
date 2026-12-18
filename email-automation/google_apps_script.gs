@@ -437,7 +437,7 @@ function wrapTrackedLink(webAppUrl, email, targetUrl) {
 }
 
 function buildAutoUnsubHtml(name, email, webAppUrl, maxStreak) {
-  const resubUrl = webAppUrl ? `${webAppUrl}?resubscribe=${encodeURIComponent(email)}` : SITE_HOME_URL;
+  const resubUrl = `${SITE_REDIRECT_URL}?action=resubscribe&e=${encodeURIComponent(email)}`;
   return `
     <div style="max-width:560px;margin:0 auto;background:#050912;color:#f1f5f9;font-family:'Malgun Gothic',sans-serif;padding:28px 24px;border-radius:16px;border:1px solid #1e293b;">
       <div style="font-size:11px;color:#38bdf8;letter-spacing:2px;">KSIS · ORBITAL BRIEFING</div>
@@ -466,8 +466,9 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl, showWarningBanner, r
   const presetObj = !isDefaultMerit && snap.pressPresets ? snap.pressPresets[presetKey] : null;
   const activeNewsMap = (presetObj && presetObj.news) || snap.news || {};
 
-  const keepUrl = webAppUrl ? `${webAppUrl}?keep=${encodeURIComponent(email)}` : SITE_HOME_URL;
-  const unsubUrl = webAppUrl ? `${webAppUrl}?unsubscribe=${encodeURIComponent(email)}` : '';
+  // 메일 내 확인·해지 버튼도 Apps Script 보안 차단 없이 100% 열리도록 KSIS 전용 go.html 경유
+  const keepUrl = `${SITE_REDIRECT_URL}?action=keep&e=${encodeURIComponent(email)}`;
+  const unsubUrl = `${SITE_REDIRECT_URL}?action=unsubscribe&e=${encodeURIComponent(email)}`;
   const openPixel = webAppUrl
     ? `<img src="${webAppUrl}?open=${encodeURIComponent(email)}&t=${Date.now()}" width="1" height="1" alt="" style="display:block;width:1px;height:1px;opacity:0;border:0;" />`
     : '';
@@ -592,12 +593,12 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl, showWarningBanner, r
       <h3 style="color:#38bdf8;font-size:14px;margin:20px 0 4px;">03 // 분야별 언론사 브리핑 (${presetLabel})</h3>
       ${newsHtml}
       <div style="margin-top:24px;padding-top:16px;border-top:1px solid #1e293b;text-align:center;font-size:12px;color:#64748b;">
-        <a href="${homeTrackedUrl}" style="display:inline-block;padding:10px 18px;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;margin:0 4px 10px;">KSIS 관제실 바로 열기</a>
-        <a href="${keepUrl}" style="display:inline-block;padding:10px 14px;background:#0f172a;color:#7dd3fc;border:1px solid #1e3a5f;text-decoration:none;border-radius:8px;font-weight:bold;margin:0 4px 10px;">✓ 잘 보고 있습니다</a>
+        <a href="${homeTrackedUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px 18px;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;margin:0 4px 10px;">KSIS 관제실 바로 열기</a>
+        <a href="${keepUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px 14px;background:#0f172a;color:#7dd3fc;border:1px solid #1e3a5f;text-decoration:none;border-radius:8px;font-weight:bold;margin:0 4px 10px;">✓ 잘 보고 있습니다</a>
         <div style="margin:8px 0 10px;font-size:11px;color:#94a3b8;line-height:1.5;">
           지역·시간대·언론사 묶음을 바꾸고 싶으시면 <a href="${SITE_HOME_URL}" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:underline;">KSIS 홈페이지</a> [메일 브리핑]에서 같은 이메일로 다시 신청해 주세요.
         </div>
-        ${unsubUrl ? `<a href="${unsubUrl}" style="color:#64748b;">구독 해지하기</a>` : ''}
+        ${unsubUrl ? `<a href="${unsubUrl}" target="_blank" rel="noopener noreferrer" style="color:#64748b;">구독 해지하기</a>` : ''}
       </div>
       ${openPixel}
     </div>
