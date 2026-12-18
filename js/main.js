@@ -2612,9 +2612,9 @@
         badge: '정부 공식',
         queryPreview: rawQ || '전체 국비과정',
         url: rawQ
-          ? `https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do?srchTraProcessNm=${encRaw}`
+          ? `https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do?keyword=${encRaw}&keywordType=1`
           : 'https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do',
-        memo: '전국 국민내일배움카드 국비지원 학원·산대특 훈련과정 정보를 실시간 조회합니다.'
+        memo: '전국 국민내일배움카드 국비지원 학원·산대특 훈련과정(기관·회차·기간·자비부담액)을 실시간 조회합니다.'
       },
       {
         id: 'K-디지털 온라인',
@@ -2623,20 +2623,20 @@
         live: true,
         badge: '100% 온라인',
         queryPreview: rawQ ? `K-디지털 · ${rawQ}` : 'AI·SW 온라인',
-        url: `https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do?srchTraProcessNm=${encodeURIComponent(rawQ || 'AI')}&crseTracseSe=C0105`,
+        url: `https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do?keyword=${encodeURIComponent(rawQ || '')}&keywordType=1&crseTracseSe=C0105&traingMthCd=M1002`,
         memo: '집에서 수강하는 K-디지털 기초역량 온라인 국비지원 과정을 실시간 조회합니다.'
       },
       {
         id: '큐넷 자격',
         name: '큐넷 자격',
-        label: '🎓 큐넷 자격',
-        live: true,
+        label: '🎓 큐넷 자격 ↗',
+        live: false,
         badge: '국가자격',
         queryPreview: rawQ ? `자격 · ${rawQ}` : '국가기술자격',
         url: rawQ
           ? `https://www.google.com/search?q=${encodeURIComponent(`site:q-net.or.kr ${rawQ}`)}`
           : 'https://www.q-net.or.kr/',
-        memo: '한국산업인력공단 큐넷(Q-Net) 국가기술자격 시험 일정·응시자격 정보를 실시간 조회합니다.'
+        memo: '한국산업인력공단 큐넷(Q-Net) 국가기술자격 시험 일정·응시자격·출제기준 화면으로 즉시 연결합니다.'
       },
       {
         id: 'NCS 학습모듈',

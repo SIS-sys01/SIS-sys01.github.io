@@ -627,9 +627,9 @@ function scoreLiveJobItem(item, cleanQ, regions, exps) {
     if (titleLow.indexOf(qTokens[i]) !== -1) sc += 12;
     else if (bodyLow.indexOf(qTokens[i]) !== -1) sc += 5;
   }
-  // 2) 공신력 및 실용 정보 명시(급여·근무조건)
-  if (item.source === '고용24') sc += 16;
-  else if (item.source === '나라일터' || item.source === '잡알리오') sc += 14;
+  // 2) 공신력 및 실용 정보 명시(급여·근무조건) — 공공·민간 균형 정렬
+  if (item.source === '고용24') sc += 22;
+  else if (item.source === '나라일터' || item.source === '잡알리오') sc += 19;
   else sc += 10;
 
   if (/(연봉|월급|만원|시급|원)/.test(item.condition || '')) sc += 14;
@@ -707,76 +707,103 @@ function searchLiveJobs(query, regions, exps) {
   };
 }
 
-function fetchBingTrainingChannel(searchQuery, sourceLabel, orgLabel, limit) {
+function fetchWork24HrdCourses(cleanQ, regions, onlineOnly, limit) {
   const items = [];
-  const rssUrl = 'https://www.bing.com/news/search?q=' + encodeURIComponent(searchQuery) + '&format=rss&mkt=ko-KR';
   try {
-    const resp = UrlFetchApp.fetch(rssUrl, {
+    const parts = ['keywordType=1'];
+    if (cleanQ) parts.push('keyword=' + encodeURIComponent(cleanQ));
+    if (onlineOnly) {
+      parts.push('crseTracseSe=C0105');
+      parts.push('traingMthCd=M1002');
+    }
+    const url = 'https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do?' + parts.join('&');
+    const resp = UrlFetchApp.fetch(url, {
       muteHttpExceptions: true,
-      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0.0.0' }
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
+        'Accept-Language': 'ko-KR,ko;q=0.9'
+      }
     });
     if (resp.getResponseCode() !== 200) return items;
-    const xml = XmlService.parse(resp.getContentText('UTF-8'));
-    const channel = xml.getRootElement().getChild('channel');
-    const entries = channel ? channel.getChildren('item') : [];
-    for (let i = 0; i < entries.length && items.length < limit; i++) {
-      const el = entries[i];
-      const title = decodeHtmlEntities(el.getChildText('title') || '');
-      let link = String(el.getChildText('link') || '').trim();
-      const mReal = link.match(/[?&]url=([^&]+)/);
-      if (mReal) link = decodeURIComponent(mReal[1]);
-      const desc = decodeHtmlEntities(el.getChildText('description') || '');
-      if (!title || !link) continue;
+
+    const html = resp.getContentText('UTF-8');
+    const physRegions = (regions || []).filter((r) => r !== '온라인');
+    const blocks = html.split('data-tracseid="').slice(1);
+    const seen = {};
+
+    for (let i = 0; i < blocks.length && items.length < limit; i++) {
+      const b = blocks[i];
+      const id = b.slice(0, b.indexOf('"'));
+      if (!/^AIG\d+/.test(id)) continue;
+      const mTme = b.match(/data-tracsetme="(\d+)"/);
+      const tme = mTme ? mTme[1] : '1';
+      const uniq = id + '_' + tme;
+      if (seen[uniq]) continue;
+
+      const mFn = b.match(/fn_viewTrainstInfo\('([^']+)','([^']+)','([^']+)','([^']+)'\)/);
+      const mOrg = b.match(/fn_viewTrainstInfo[^>]+>([\s\S]*?)<\/a>/);
+      const mTitle = b.match(/fn_viewTracseDetail[^>]+>([\s\S]*?)<\/a>|class="t3_sb[^"]*"[^>]*>([\s\S]*?)<\/a>/);
+      if (!mTitle) continue;
+
+      const org = mOrg ? decodeHtmlEntities(mOrg[1]) : '국민내일배움카드 기관';
+      const title = decodeHtmlEntities(mTitle[1] || mTitle[2]);
+      const mDate = b.match(/(\d{4}-\d{2}-\d{2})\s*~\s*(\d{4}-\d{2}-\d{2})/);
+      const period = mDate ? mDate[1] + ' ~ ' + mDate[2] : '일정 상세확인';
+      const mWon = b.match(/([0-9,]+원)/);
+      const costStr = mWon ? ' · 자비/수강료 ' + mWon[1] : '';
+
+      // 오프라인 지역 필터(선택 시 해당 지역 포함 우선)
+      const hay = org + ' ' + title + ' ' + b.slice(0, 1200);
+      if (!onlineOnly && physRegions.length > 0 && !physRegions.some((r) => hay.indexOf(r) !== -1)) {
+        continue;
+      }
+
+      const instId = mFn ? mFn[3] : '';
+      const crsSe = mFn ? mFn[4] : (onlineOnly ? 'C0105' : 'C0061');
+      const detUrl =
+        'https://www.work24.go.kr/hr/a/a/3100/selectTracseDetl.do?tracseId=' +
+        encodeURIComponent(id) +
+        '&tracseTme=' +
+        encodeURIComponent(tme) +
+        '&crseTracseSe=' +
+        encodeURIComponent(crsSe) +
+        (instId ? '&trainstCstmrId=' + encodeURIComponent(instId) : '');
+
+      seen[uniq] = true;
       items.push({
-        source: sourceLabel,
-        company: orgLabel,
+        source: onlineOnly ? 'K-디지털 온라인' : '고용24 국비',
+        company: org + ' (' + tme + '회차)',
         title: title,
-        condition: desc.slice(0, 115),
-        deadline: '상세 확인',
-        url: link
+        condition: period + costStr,
+        deadline: mDate ? '개강 ' + mDate[1].slice(5) : '모집중',
+        url: detUrl
       });
     }
   } catch (err) {
-    Logger.log('Training channel fetch error (' + sourceLabel + '): ' + err);
+    Logger.log('Work24 HRD fetch error: ' + err);
   }
   return items;
 }
 
 /**
- * 실시간 국비훈련 · 자격 3대 채널 통합 스캔 (고용24 국비 / K-디지털 온라인 / 큐넷 자격)
+ * 실시간 국비훈련 · 자격 통합 스캔 (고용24 국민내일배움카드 실시간 + K-디지털 온라인 실시간)
  */
 function searchLiveTrainings(query, regions) {
-  const cleanQ = String(query || '').trim() || 'AI';
-  const regionStr = (regions || []).filter((r) => r !== '온라인').join(' ');
+  const cleanQ = String(query || '').trim();
+  const hrdItems = fetchWork24HrdCourses(cleanQ, regions, false, 15);
+  const kdigItems = fetchWork24HrdCourses(cleanQ, [], true, 12);
 
-  const hrdItems = fetchBingTrainingChannel(
-    ['site:work24.go.kr', cleanQ, regionStr, '국민내일배움카드'].filter(Boolean).join(' '),
-    '고용24 국비',
-    '국민내일배움카드',
-    12
-  );
-  const kdigItems = fetchBingTrainingChannel(
-    ['site:work24.go.kr', cleanQ, 'K-디지털'].filter(Boolean).join(' '),
-    'K-디지털 온라인',
-    'K-디지털 기초역량',
-    10
-  );
-  const qnetItems = fetchBingTrainingChannel(
-    ['site:q-net.or.kr', cleanQ].filter(Boolean).join(' '),
-    '큐넷 자격',
-    '한국산업인력공단',
-    10
-  );
+  // 지역 필터로 오프라인 결과가 적으면 전국 기준으로 자동 완화해 빈 화면 방지
+  const finalHrd = hrdItems.length > 0 ? hrdItems : fetchWork24HrdCourses(cleanQ, [], false, 12);
 
   const bySource = {
-    '고용24 국비': hrdItems,
-    'K-디지털 온라인': kdigItems,
-    '큐넷 자격': qnetItems
+    '고용24 국비': finalHrd,
+    'K-디지털 온라인': kdigItems
   };
 
   const merged = [];
   const seen = {};
-  const allArrs = [hrdItems, kdigItems, qnetItems];
+  const allArrs = [finalHrd, kdigItems];
   for (let a = 0; a < allArrs.length; a++) {
     for (let i = 0; i < allArrs[a].length; i++) {
       const it = allArrs[a][i];
@@ -800,9 +827,8 @@ function searchLiveTrainings(query, regions) {
     query: cleanQ,
     count: rankedAll.length,
     sourceCounts: {
-      '고용24 국비': hrdItems.length,
-      'K-디지털 온라인': kdigItems.length,
-      '큐넷 자격': qnetItems.length
+      '고용24 국비': finalHrd.length,
+      'K-디지털 온라인': kdigItems.length
     },
     items: rankedAll,
     bySource: bySource
