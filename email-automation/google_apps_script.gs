@@ -330,6 +330,46 @@ function decodeHtmlEntities(str) {
     .trim();
 }
 
+const WORK24_REGION_CODES = {
+  '서울': '11000',
+  '부산': '26000',
+  '대구': '27000',
+  '인천': '28000',
+  '광주': '29000',
+  '대전': '30000',
+  '울산': '31000',
+  '세종': '36110',
+  '경기': '41000',
+  '강원': '51000',
+  '충북': '43000',
+  '충남': '44000',
+  '전북': '52000',
+  '전남': '46000',
+  '경북': '47000',
+  '경남': '48000',
+  '제주': '50000'
+};
+
+const JOBKOREA_REGION_CODES = {
+  '서울': 'I000',
+  '경기': 'B000',
+  '인천': 'K000',
+  '대전': 'G000',
+  '세종': '1000',
+  '충남': 'O000',
+  '충북': 'P000',
+  '광주': 'E000',
+  '전남': 'L000',
+  '전북': 'M000',
+  '대구': 'F000',
+  '경북': 'D000',
+  '부산': 'H000',
+  '울산': 'J000',
+  '경남': 'C000',
+  '강원': 'A000',
+  '제주': 'N000'
+};
+
 const SARAMIN_REGION_CODES = {
   '서울': '101000',
   '경기': '102000',
@@ -350,74 +390,217 @@ const SARAMIN_REGION_CODES = {
   '세종': '118000'
 };
 
-/**
- * 실시간 채용 공고 통합 스캔 (사람인 공식 지역·조건 필터 실시간 조회)
- */
-function searchLiveJobs(query, regions, exps) {
-  const cleanQ = String(query || '').trim();
-  const locCodes = (regions || [])
-    .map((r) => SARAMIN_REGION_CODES[r])
-    .filter(Boolean);
-  const parts = ['searchType=search'];
-  if (cleanQ) parts.push('searchword=' + encodeURIComponent(cleanQ));
-  if (locCodes.length > 0) parts.push('loc_mcd=' + locCodes.join(','));
-  if ((exps || []).indexOf('신입') !== -1) parts.push('exp_cd=1');
-  if ((exps || []).indexOf('학력무관') !== -1) parts.push('edu_none=y');
-  const jobTypes = [];
-  if ((exps || []).indexOf('정규직') !== -1) jobTypes.push('1');
-  if ((exps || []).indexOf('계약직') !== -1) jobTypes.push('2');
-  if (jobTypes.length > 0) parts.push('job_type=' + jobTypes.join(','));
-  if ((regions || []).indexOf('온라인') !== -1 || (exps || []).indexOf('재택') !== -1) {
-    parts.push('is_remote=y');
-  }
-
-  const targetUrl = 'https://www.saramin.co.kr/zf_user/search/recruit?' + parts.join('&');
-  const resp = UrlFetchApp.fetch(targetUrl, {
-    muteHttpExceptions: true,
-    headers: {
-      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
-      'Accept-Language': 'ko-KR,ko;q=0.9'
-    }
-  });
-
+function fetchWork24Jobs(cleanQ, regions, exps, limit) {
   const items = [];
-  if (resp.getResponseCode() === 200) {
+  try {
+    const parts = [
+      'keywordWantedTitle=Y',
+      'keywordBusiNm=Y',
+      'keywordJobCont=Y',
+      'keywordStaAreaNm=Y'
+    ];
+    if (cleanQ) {
+      parts.push('srcKeyword=' + encodeURIComponent(cleanQ));
+      parts.push('keyword=' + encodeURIComponent(cleanQ));
+    }
+    const wLocs = (regions || []).map((r) => WORK24_REGION_CODES[r]).filter(Boolean);
+    if (wLocs.length > 0) parts.push('region=' + wLocs.join(','));
+    if ((exps || []).indexOf('신입') !== -1) parts.push('careerTypes=N');
+    if ((exps || []).indexOf('학력무관') !== -1) parts.push('education=00');
+    if ((exps || []).indexOf('정규직') !== -1) parts.push('empTpGbcd=10');
+
+    const url = 'https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do?' + parts.join('&');
+    const resp = UrlFetchApp.fetch(url, {
+      muteHttpExceptions: true,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
+        'Accept-Language': 'ko-KR,ko;q=0.9'
+      }
+    });
+    if (resp.getResponseCode() !== 200) return items;
+
     const html = resp.getContentText('UTF-8');
-    const blocks = html.split('class="item_recruit"').slice(1, 22);
-    for (let i = 0; i < blocks.length; i++) {
+    const chunks = html.split(/id="list\d+"/).slice(1, limit + 6);
+    for (let i = 0; i < chunks.length && items.length < limit; i++) {
+      const row = chunks[i].split('</tr>')[0] || '';
+      const mAuth = row.match(/href="(\/wk\/a\/b\/1500\/empDetailAuthView\.do[^"]+)"[^>]*>([\s\S]*?)<\/a>/);
+      const mCorp = row.match(/title="새창 열림">([\s\S]*?)<\/a>/);
+      if (!mAuth) continue;
+
+      const noScript = row.replace(/<script[\s\S]*?<\/script>/gi, '');
+      const tds = [];
+      const tdRegex = /<td[^>]*>([\s\S]*?)<\/td>/gi;
+      let mTd;
+      while ((mTd = tdRegex.exec(noScript)) !== null) {
+        tds.push(decodeHtmlEntities(mTd[1]));
+      }
+
+      const company = mCorp ? decodeHtmlEntities(mCorp[1]) : '고용24 구인기업';
+      const title = decodeHtmlEntities(mAuth[2]);
+      const fullUrl = 'https://www.work24.go.kr' + mAuth[1].replace(/&amp;/g, '&');
+      const condRaw = tds.length >= 2 ? tds[1] : '';
+      const dateRaw = tds.length >= 3 ? tds[2] : '';
+      const mClose = dateRaw.match(/마감일\s*:\s*([0-9\-채용시까지\s]+)/);
+      const deadline = mClose ? mClose[1].trim() : (dateRaw.indexOf('채용시') !== -1 ? '채용 시까지' : '상세 확인');
+
+      items.push({
+        source: '고용24',
+        company: company,
+        title: title,
+        condition: condRaw.slice(0, 120),
+        deadline: deadline,
+        url: fullUrl
+      });
+    }
+  } catch (err) {
+    Logger.log('Work24 fetch error: ' + err);
+  }
+  return items;
+}
+
+function fetchJobKoreaJobs(cleanQ, regions, exps, limit) {
+  const items = [];
+  try {
+    const parts = ['tabType=recruit'];
+    if (cleanQ) parts.push('stext=' + encodeURIComponent(cleanQ));
+    const jkLocs = (regions || []).map((r) => JOBKOREA_REGION_CODES[r]).filter(Boolean);
+    if (jkLocs.length > 0) parts.push('local=' + jkLocs.join(','));
+    if ((exps || []).indexOf('신입') !== -1) parts.push('careerType=1');
+
+    const url = 'https://www.jobkorea.co.kr/Search/?' + parts.join('&');
+    const resp = UrlFetchApp.fetch(url, {
+      muteHttpExceptions: true,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
+        'Accept-Language': 'ko-KR,ko;q=0.9'
+      }
+    });
+    if (resp.getResponseCode() !== 200) return items;
+
+    const html = resp.getContentText('UTF-8');
+    const cards = html.split('data-sentry-component="CardJob"').slice(1, limit + 6);
+    for (let i = 0; i < cards.length && items.length < limit; i++) {
+      const c = cards[i];
+      const mUrl = c.match(/href="(https:\/\/www\.jobkorea\.co\.kr\/Recruit\/GI_Read\/\d+[^"]*)"/);
+      if (!mUrl) continue;
+      const texts = [];
+      const tRegex = />([^<>]{2,100})</g;
+      let mt;
+      while ((mt = tRegex.exec(c)) !== null) {
+        const s = decodeHtmlEntities(mt[1]);
+        if (s && s !== '스크랩' && s !== '즉시 지원' && s !== '홈페이지 지원' && s !== '신입 지원 가능' && !/^[\s·|]+$/.test(s)) {
+          if (texts.indexOf(s) === -1) texts.push(s);
+        }
+      }
+      if (texts.length < 2) continue;
+      const title = texts[0];
+      const company = texts[1];
+      const condParts = texts.slice(2, 6).filter((x) => x.length <= 45);
+      const mDate = c.match(/(~\s*\d{2}\/\d{2}[^<]*|상시채용|채용시)/);
+      items.push({
+        source: '잡코리아',
+        company: company,
+        title: title,
+        condition: condParts.join(' · ').slice(0, 110),
+        deadline: mDate ? decodeHtmlEntities(mDate[1]) : '상세 확인',
+        url: mUrl[1].split('?')[0]
+      });
+    }
+  } catch (err) {
+    Logger.log('JobKorea fetch error: ' + err);
+  }
+  return items;
+}
+
+function fetchSaraminJobs(cleanQ, regions, exps, limit) {
+  const items = [];
+  try {
+    const locCodes = (regions || []).map((r) => SARAMIN_REGION_CODES[r]).filter(Boolean);
+    const parts = ['searchType=search'];
+    if (cleanQ) parts.push('searchword=' + encodeURIComponent(cleanQ));
+    if (locCodes.length > 0) parts.push('loc_mcd=' + locCodes.join(','));
+    if ((exps || []).indexOf('신입') !== -1) parts.push('exp_cd=1');
+    if ((exps || []).indexOf('학력무관') !== -1) parts.push('edu_none=y');
+    const jobTypes = [];
+    if ((exps || []).indexOf('정규직') !== -1) jobTypes.push('1');
+    if ((exps || []).indexOf('계약직') !== -1) jobTypes.push('2');
+    if (jobTypes.length > 0) parts.push('job_type=' + jobTypes.join(','));
+    if ((regions || []).indexOf('온라인') !== -1 || (exps || []).indexOf('재택') !== -1) {
+      parts.push('is_remote=y');
+    }
+
+    const url = 'https://www.saramin.co.kr/zf_user/search/recruit?' + parts.join('&');
+    const resp = UrlFetchApp.fetch(url, {
+      muteHttpExceptions: true,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
+        'Accept-Language': 'ko-KR,ko;q=0.9'
+      }
+    });
+    if (resp.getResponseCode() !== 200) return items;
+
+    const html = resp.getContentText('UTF-8');
+    const blocks = html.split('class="item_recruit"').slice(1, limit + 6);
+    for (let i = 0; i < blocks.length && items.length < limit; i++) {
       const b = blocks[i];
       const mTitle = b.match(/job_tit[\s\S]*?<a[^>]*title="([^"]+)"[^>]*href="([^"]+)"/);
       const mCorp = b.match(/corp_name[\s\S]*?<a[^>]*>([\s\S]*?)<\/a>/);
       const mCond = b.match(/job_condition">([\s\S]*?)<\/div>/);
       const mDate = b.match(/class="date">([^<]+)</);
       if (!mTitle) continue;
-
-      const title = decodeHtmlEntities(mTitle[1]);
       const rawHref = mTitle[2] || '';
-      const fullUrl = rawHref.indexOf('http') === 0 ? rawHref : 'https://www.saramin.co.kr' + rawHref;
-      const company = mCorp ? decodeHtmlEntities(mCorp[1]) : '기업명 확인';
-      const condition = mCond ? decodeHtmlEntities(mCond[1]) : '';
-      const deadline = mDate ? decodeHtmlEntities(mDate[1]) : '채용 시';
-
       items.push({
         source: '사람인',
-        company: company,
-        title: title,
-        condition: condition,
-        deadline: deadline,
-        url: fullUrl
+        company: mCorp ? decodeHtmlEntities(mCorp[1]) : '기업명 확인',
+        title: decodeHtmlEntities(mTitle[1]),
+        condition: mCond ? decodeHtmlEntities(mCond[1]).slice(0, 110) : '',
+        deadline: mDate ? decodeHtmlEntities(mDate[1]) : '채용 시',
+        url: rawHref.indexOf('http') === 0 ? rawHref : 'https://www.saramin.co.kr' + rawHref
       });
-      if (items.length >= 16) break;
     }
+  } catch (err) {
+    Logger.log('Saramin fetch error: ' + err);
   }
+  return items;
+}
+
+/**
+ * 실시간 채용 공고 3대 통합 스캔: 1순위 고용24(국가 공인 최상단) -> 2순위 잡코리아 -> 3순위 사람인 (중복 제거)
+ */
+function searchLiveJobs(query, regions, exps) {
+  const cleanQ = String(query || '').trim();
+  const w24 = fetchWork24Jobs(cleanQ, regions, exps, 8);
+  const jk = fetchJobKoreaJobs(cleanQ, regions, exps, 5);
+  const sr = fetchSaraminJobs(cleanQ, regions, exps, 5);
+
+  const merged = [];
+  const seenKeys = {};
+  const addUnique = (arr) => {
+    for (let i = 0; i < arr.length; i++) {
+      const it = arr[i];
+      const key = (it.company + '|' + it.title).replace(/[^가-힣a-zA-Z0-9]/g, '').toLowerCase().slice(0, 28);
+      if (seenKeys[key]) continue;
+      seenKeys[key] = true;
+      merged.push(it);
+    }
+  };
+
+  // 국가 공식 고용24 최우선 배치 -> 잡코리아 -> 사람인
+  addUnique(w24);
+  addUnique(jk);
+  addUnique(sr);
 
   return {
     ok: true,
     mode: 'jobs',
     query: cleanQ,
-    count: items.length,
-    searchUrl: targetUrl,
-    items: items
+    count: merged.length,
+    sourceCounts: {
+      '고용24': merged.filter((x) => x.source === '고용24').length,
+      '잡코리아': merged.filter((x) => x.source === '잡코리아').length,
+      '사람인': merged.filter((x) => x.source === '사람인').length
+    },
+    items: merged
   };
 }
 

@@ -4368,6 +4368,29 @@ body.page-sequenced .hero .is-hero-live {
   border: 1px solid rgba(56, 189, 248, 0.25);
 }
 
+.career-source-tag.is-work24 {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.45);
+  font-weight: 700;
+}
+
+.career-source-tag.is-jobkorea {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.4);
+}
+
+.career-source-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.46rem 0.72rem;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+  background: rgba(9, 19, 40, 0.9);
+}
+
 .career-new-badge {
   font-size: 0.63rem;
   font-weight: 700;
