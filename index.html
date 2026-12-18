@@ -31,7 +31,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
-  <link rel="stylesheet" href="css/style.css?v=20261218c" />
+  <link rel="stylesheet" href="css/style.css?v=20261218d" />
 </head>
 <body>
   <!-- 우주 별빛 + 별자리 연결선 + 스크롤 반응형 궤도 캔버스 -->
@@ -163,11 +163,11 @@
                   <small class="mono">07:30 · 18:00 신청</small>
                 </span>
               </button>
-              <button type="button" class="briefing-pill is-career" id="open-career-modal" title="마감 검증 채용 공고 및 국민내일배움카드 국비훈련 레이더 열기">
+              <button type="button" class="briefing-pill is-career" id="open-career-modal" title="전국 17개 시·도 자유 검색어 통합 채용·국비훈련 레이더 열기">
                 <span class="briefing-icon" aria-hidden="true">🎯</span>
                 <span class="briefing-label">
                   <strong>취업 · 훈련 레이더</strong>
-                  <small class="mono">검증 채용 · 국비훈련</small>
+                  <small class="mono">전국 통합 검색</small>
                 </span>
               </button>
             </div>
@@ -762,7 +762,7 @@
     </div>
   </div>
 
-  <!-- KSIS 취업 · 훈련 레이더 전용 팝업 (공개용 · 개인정보 0% · 표 형식 관제판) -->
+  <!-- KSIS 범용 통합 취업 · 훈련 레이더 팝업 (전국 17개 시·도 · 자유 검색어 통합 스캔) -->
   <div class="app-modal-backdrop" id="career-modal" role="dialog" aria-modal="true" aria-labelledby="career-modal-title" hidden>
     <div class="dossier-shell career-modal-shell wf-host" id="career-modal-shell">
       <div class="dossier-scan-beam" aria-hidden="true"></div>
@@ -774,53 +774,91 @@
         <div class="dossier-meta-bar">
           <div class="dossier-meta-left">
             <span class="dossier-live-dot" aria-hidden="true"></span>
-            <span class="dossier-tag mono">KSIS CAREER RADAR</span>
+            <span class="dossier-tag mono">KSIS INTEGRATED RADAR</span>
             <span class="dossier-divider" aria-hidden="true">//</span>
-            <span class="dossier-docid mono" id="career-updated-meta">VERIFIED LIVE FEED</span>
+            <span class="dossier-docid mono" id="career-updated-meta">NATIONWIDE · 14 CHANNELS</span>
           </div>
           <div class="dossier-meta-right">
-            <span class="dossier-stamp mono">PUBLIC · VERIFIED</span>
+            <span class="dossier-stamp mono">UNIVERSAL SEARCH</span>
           </div>
         </div>
 
         <div class="career-head-compact">
-          <h3 class="career-title" id="career-modal-title">취업 · 국비훈련 레이더</h3>
-          <p class="career-subtitle" id="career-modal-subtitle">마감 검증된 채용 공고와 국민내일배움카드 국비훈련</p>
+          <h3 class="career-title" id="career-modal-title">통합 취업 · 국비훈련 레이더</h3>
+          <p class="career-subtitle" id="career-modal-subtitle">원하는 직무·자격증·훈련 검색어와 지역을 입력하면 전국 주요 채용·국비교육 플랫폼을 한 번에 스캔합니다</p>
         </div>
 
-        <div class="career-filter-row" aria-label="채용·훈련 조건 필터">
+        <form class="career-search-form" id="career-search-form">
+          <div class="career-search-inputs">
+            <input
+              type="text"
+              id="career-query-input"
+              class="career-query-input"
+              placeholder="직무·자격·교육 검색어 입력 (예: 파이썬, 회계, 간호조무사, 전기기능사...)"
+              maxlength="50"
+              autocomplete="off"
+            />
+            <select id="career-region-select" class="career-select" aria-label="전국 시·도 지역 선택">
+              <option value="">전국 전체</option>
+              <option value="서울">서울</option>
+              <option value="경기">경기</option>
+              <option value="인천">인천</option>
+              <option value="부산">부산</option>
+              <option value="대구">대구</option>
+              <option value="대전">대전</option>
+              <option value="광주">광주</option>
+              <option value="울산">울산</option>
+              <option value="세종">세종</option>
+              <option value="강원">강원</option>
+              <option value="충북">충북</option>
+              <option value="충남">충남</option>
+              <option value="전북">전북</option>
+              <option value="전남">전남</option>
+              <option value="경북">경북</option>
+              <option value="경남">경남</option>
+              <option value="제주">제주</option>
+              <option value="온라인">온라인 (비대면)</option>
+            </select>
+            <select id="career-exp-select" class="career-select" aria-label="경력·조건 선택">
+              <option value="">조건 전체</option>
+              <option value="신입">신입 · 경력무관</option>
+              <option value="학력무관">학력무관</option>
+              <option value="정규직">정규직</option>
+            </select>
+            <button type="submit" class="btn btn-primary career-scan-btn">🔍 스캔</button>
+          </div>
+          <div class="career-quick-row" id="career-quick-chips" aria-label="범용 인기 검색어">
+            <span class="career-quick-label mono">QUICK</span>
+            <button type="button" class="career-quick-chip" data-q="생성형 AI">생성형 AI</button>
+            <button type="button" class="career-quick-chip" data-q="파이썬 데이터">파이썬·데이터</button>
+            <button type="button" class="career-quick-chip" data-q="회계 사무">회계·사무</button>
+            <button type="button" class="career-quick-chip" data-q="영상 디자인">영상·디자인</button>
+            <button type="button" class="career-quick-chip" data-q="간호 보건">간호·보건</button>
+            <button type="button" class="career-quick-chip" data-q="사회복지 상담">사회복지·상담</button>
+            <button type="button" class="career-quick-chip" data-q="전기 설비">전기·설비</button>
+            <button type="button" class="career-quick-chip" data-q="공공기관 채용">공공기관</button>
+          </div>
+        </form>
+
+        <div class="career-filter-row" aria-label="채용·훈련 전환 탭">
           <div class="career-tabs" id="career-tabs" role="tablist">
-            <button type="button" class="bnews-tab active" data-career-tab="jobs" role="tab" aria-selected="true">📋 검증 채용 공고</button>
-            <button type="button" class="bnews-tab" data-career-tab="trainings" role="tab" aria-selected="false">🎓 국비훈련 (국민내일배움카드)</button>
+            <button type="button" class="bnews-tab active" data-career-tab="jobs" role="tab" aria-selected="true">📋 채용 통합 레이더 (8곳)</button>
+            <button type="button" class="bnews-tab" data-career-tab="trainings" role="tab" aria-selected="false">🎓 국비훈련 · 자격 레이더 (6곳)</button>
           </div>
           <div class="career-controls">
-            <label class="briefing-region-wrap">
-              <span class="mono">REGION</span>
-              <select id="career-region-select" aria-label="희망 지역 필터">
-                <option value="all">전체 지역</option>
-                <option value="seoul">서울</option>
-                <option value="incheon">인천</option>
-                <option value="gyeonggi">경기 (수원·부천·김포 등)</option>
-                <option value="sejong">세종</option>
-                <option value="online">100% 온라인</option>
-              </select>
-            </label>
-            <label class="career-check-pill" id="career-entry-wrap">
-              <input type="checkbox" id="career-entry-only" />
-              <span>학력·경력무관만</span>
-            </label>
+            <button type="button" class="career-multi-btn" id="career-open-top3" title="고용24 · 사람인 · 잡코리아 3곳을 새 탭으로 한 번에 열기">⚡ 핵심 3곳 동시 열기</button>
           </div>
         </div>
       </header>
 
       <div class="dossier-scroll-body" id="career-scroll-body">
         <div class="career-summary-bar" id="career-summary-bar"></div>
-        <div id="career-theme-banner" class="career-theme-banner" hidden></div>
+        <div class="career-recent-row" id="career-recent-row" hidden></div>
         <div class="career-table-wrap" id="career-table-wrap"></div>
       </div>
 
       <footer class="dossier-footer">
-        <span class="dossier-footer-meta mono">KSIS CAREER RADAR · VERIFIED PUBLIC FEED</span>
+        <span class="dossier-footer-meta mono">KSIS INTEGRATED CAREER &amp; TRAINING RADAR</span>
         <div class="dossier-footer-actions">
           <button type="button" class="btn btn-ghost dossier-top-btn" id="career-scroll-top">↑ 맨 위로</button>
           <button type="button" class="btn btn-primary dossier-close-btn" id="career-modal-close">✕ 취업 · 훈련 레이더 닫기</button>
@@ -893,8 +931,8 @@
     </button>
   </div>
 
-  <script src="js/data.js?v=20261218c"></script>
-  <script src="js/orbital-bg.js?v=20261218c"></script>
-  <script src="js/main.js?v=20261218c"></script>
+  <script src="js/data.js?v=20261218d"></script>
+  <script src="js/orbital-bg.js?v=20261218d"></script>
+  <script src="js/main.js?v=20261218d"></script>
 </body>
 </html>
