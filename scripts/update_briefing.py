@@ -296,9 +296,9 @@ POLICY_BRIEFING_QUERIES = [
     {"source": "정책브리핑", "section": "general", "query": "site:korea.kr 지원"},
 ]
 
-# 무료 Gemini AI 편집장 설정 (Interactions API v1 — 하루 2회 호출로 무료 한도 내 안정 운영)
+# 무료 Gemini AI 편집장 설정 (Interactions API v1 — 하루 2회 호출로 무료 한도 내 초고속 안정 운영)
 GEMINI_INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1/interactions"
-GEMINI_EDITOR_MODELS = ["gemini-4-hydrogen", "gemini-3.5-flash-lite"]
+GEMINI_EDITOR_MODELS = ["gemini-3.5-flash-lite", "gemini-4-hydrogen"]
 
 # 중요도(필독) 가산 키워드
 HIGH_IMPACT_KEYWORDS = [
@@ -307,32 +307,33 @@ HIGH_IMPACT_KEYWORDS = [
     "역대", "대규모", "출시", "공개", "의무화", "지원금", "예산", "유출", "경고", "전망", "추진", "통합", "중단", "인상", "인하",
 ]
 
+# KSIS 기본 추천 우선 가중치: 진보 성향(한겨레·경향·MBC·노컷·오마이) + 정부 정책브리핑 최우선
 AUTHORITY_SCORE = {
-    "정책브리핑": 25,
-    "연합뉴스": 25,
-    "KBS 뉴스": 24,
-    "KBS": 24,
-    "SBS 뉴스": 23,
-    "SBS": 23,
-    "MBC": 23,
-    "YTN": 23,
-    "경향신문": 22,
-    "한겨레": 22,
-    "CBS 노컷뉴스": 21,
-    "오마이뉴스": 20,
+    "정책브리핑": 26,
+    "한겨레": 26,
+    "경향신문": 26,
+    "MBC 뉴스": 25,
+    "MBC": 25,
+    "CBS 노컷뉴스": 24,
+    "오마이뉴스": 24,
+    "연합뉴스": 23,
+    "KBS 뉴스": 23,
+    "KBS": 23,
+    "YTN": 22,
+    "SBS 뉴스": 21,
+    "SBS": 21,
     "전자신문": 21,
     "지디넷코리아": 21,
     "블로터": 20,
-    "머니투데이": 19,
-    "이데일리": 19,
+    "머니투데이": 18,
+    "이데일리": 18,
     "한국일보": 19,
-    "MBC 뉴스": 23,
-    "조선일보": 22,
-    "중앙일보": 22,
-    "동아일보": 22,
-    "한국경제": 21,
-    "매일경제": 21,
-    "MBN": 19,
+    "조선일보": 20,
+    "중앙일보": 20,
+    "동아일보": 20,
+    "한국경제": 19,
+    "매일경제": 19,
+    "MBN": 18,
 }
 
 
@@ -1238,7 +1239,7 @@ def call_gemini_interactions_json(api_key: str, system_prompt: str, user_prompt:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=45) as resp:
+            with urllib.request.urlopen(req, timeout=60) as resp:
                 raw = json.loads(resp.read().decode("utf-8"))
             # Interactions API v1: steps[*].content[*].text 추출
             text_out = ""
@@ -1275,20 +1276,23 @@ def curate_tabs_with_gemini(candidates_by_tab: dict, slot: str):
     for tab_key, spec in TAB_SPECS.items():
         cands = candidates_by_tab.get(tab_key) or []
         prompt_lines.append(f"### [{tab_key}] {spec['label']}")
-        for item in cands[:14]:
+        for item in cands[:16]:
             tag = f"C{cid}"
             cid += 1
             id_to_item[tag] = item
             snip = (item.get("summary") or "")[:140].replace("\n", " ")
-            prompt_lines.append(f"- {tag} | ({item['source']}) {item['title']} :: {snip}")
+            tier_tag = "[보수·예외참고] " if item.get("isConservativeException") else ""
+            prompt_lines.append(f"- {tag} | {tier_tag}({item['source']}) {item['title']} :: {snip}")
         prompt_lines.append("")
 
     system_prompt = (
         "당신은 한국 직장인·투자자·실무자를 위한 'KSIS 전략 브리핑' 수석 편집장입니다.\n"
         "선별 원칙:\n"
-        "1. 실용성·중요도·효율성 최우선: 내 지갑(금융·세금·부동산·물가), 업무·커리어(고용·채용·자격·정책), 일상 활용(AI·플랫폼 업데이트·보안)에 실질적으로 도움되는 기사를 최우선으로 고르세요.\n"
-        "2. 단순 기업 홍보, 행사 성료 자랑, 가십·말싸움·정치 공방 기사는 과감히 제외하세요.\n"
-        "3. 단, '개최·협약·MOU' 기사라도 정부 정책 발표, 대규모 채용/교육 박람회, 대형 AI·산업 협력처럼 독자가 알아둬야 할 실질적 가치가 있는 소식은 적극 채택하세요.\n"
+        "1. 매체 성향 원칙: 기본적으로 한겨레·경향신문·MBC·CBS 노컷뉴스·오마이뉴스 등 진보 성향 매체와 정책브리핑·연합뉴스·IT전문지 기사를 최우선으로 채택하세요.\n"
+        "   - 단, '[보수·예외참고]' 표시가 붙은 보수·경제지 기사라도 선호 매체에 전혀 없는 매우 실용적이거나 꼭 알아야 할 핵심 정보일 때만 예외적으로 탭당 최대 1건 이내로 채택할 수 있습니다.\n"
+        "   - 같은 이슈가 선호 매체에도 있다면 무조건 선호 매체 기사를 고르세요.\n"
+        "2. 실용성·중요도·효율성 최우선: 내 지갑(금융·세금·부동산·물가), 업무·커리어(고용·채용·자격·정책), 일상 활용(AI·플랫폼 업데이트·보안)에 실질적으로 도움되는 기사를 최우선으로 고르세요.\n"
+        "3. 단순 기업 홍보, 행사 성료 자랑, 가십·말싸움·정치 공방 기사는 과감히 제외하세요. 단, '개최·협약·MOU' 기사라도 정부 정책 발표, 대규모 채용/교육 박람회, 대형 AI·산업 협력처럼 알아둬야 할 실질적 가치가 있으면 적극 채택하세요.\n"
         "4. 중복 완전 금지: 같은 탭 안은 물론 5개 탭 전체에 걸쳐 동일한 사건·이슈는 가장 충실한 딱 1건만 선택하세요.\n"
         "5. 각 선택 기사마다 한국어 2문장 요약(points)을 작성하세요:\n"
         "   - 1번 문장: 핵심 사실·수치·일정 요약 (110자 이내)\n"
@@ -1330,11 +1334,17 @@ def curate_tabs_with_gemini(candidates_by_tab: dict, slot: str):
     used_global_urls = set()
     for tab_key in TAB_SPECS.keys():
         picks = []
+        conservative_count = 0
         for entry in parsed.get(tab_key) or []:
             tag = str(entry.get("id") or "").strip()
             item = id_to_item.get(tag)
             if not item or item["url"] in used_global_urls:
                 continue
+            # 보수·예외참고 기사는 탭당 최대 1건까지만 허용 (진보·공영 중심 원칙 유지)
+            if item.get("isConservativeException"):
+                if conservative_count >= 1:
+                    continue
+                conservative_count += 1
             used_global_urls.add(item["url"])
             cloned = dict(item)
             ai_pts = [str(p).strip()[:160] for p in (entry.get("points") or []) if str(p).strip()][:2]
@@ -1349,8 +1359,15 @@ def curate_tabs_with_gemini(candidates_by_tab: dict, slot: str):
     return curated, used_model
 
 
-def build_news_tabs(pool, all_videos, now_kst: dt.datetime, slot: str = "day", market_issue_tokens=None):
-    """5대 탭별: 1차 정밀 거름망 후보 생성 -> (가능 시) Gemini AI 편집장 엄선 + 3초 실전 요약 -> 영상 결합"""
+def build_news_tabs(
+    pool,
+    all_videos,
+    now_kst: dt.datetime,
+    slot: str = "day",
+    market_issue_tokens=None,
+    extra_pool=None,
+):
+    """5대 탭별: 진보·공영·정책 중심 1차 후보 + 보수 예외참고 2건(AI 판단 전용) -> AI 편집장 엄선 -> 영상 결합"""
     news_out = {}
     section_map = {
         "hub": ["hub", "ai"],
@@ -1360,8 +1377,14 @@ def build_news_tabs(pool, all_videos, now_kst: dt.datetime, slot: str = "day", m
         "headline": ["general", "work", "finance"],
     }
 
-    # 1단계: 탭별 정밀 1차 후보군 확보 (최대 14건씩 — AI 편집장 검토용 & 폴백용)
+    conservative_pool = [
+        it for it in (extra_pool or [])
+        if it.get("source") in PRESS_PRESET_SPECS["conservative"]["sources"]
+    ]
+
+    # 1단계: 탭별 진보·공영 중심 후보군 확보 + AI 참고용 보수 예외 후보 최대 2건 별도 첨부
     candidates_by_tab = {}
+    ai_candidates_by_tab = {}
     cand_used_urls = set()
     for key, spec in TAB_SPECS.items():
         cands = pick_ranked_articles(
@@ -1387,8 +1410,26 @@ def build_news_tabs(pool, all_videos, now_kst: dt.datetime, slot: str = "day", m
         for c in cands[:4]:
             cand_used_urls.add(c["url"])
 
+        # 보수 예외 참고 후보 (선호 매체와 주제가 겹치지 않는 상위 2건만 AI 편집장에게 제공)
+        ai_list = list(cands[:13])
+        if conservative_pool:
+            exc_cands = pick_ranked_articles(
+                conservative_pool,
+                keywords=spec["keywords"],
+                exclude=spec["exclude"],
+                limit=2,
+                preferred_sections=section_map.get(key, []),
+                used_global_urls=cand_used_urls,
+                used_story_tokens=[c["tokens"] for c in cands],
+            )
+            for ex_item in exc_cands:
+                flagged = dict(ex_item)
+                flagged["isConservativeException"] = True
+                ai_list.append(flagged)
+        ai_candidates_by_tab[key] = ai_list
+
     # 2단계: Gemini AI 편집장 호출 (API 키가 있을 때만 작동, 실패 시 자동 폴백)
-    ai_curated, ai_model = curate_tabs_with_gemini(candidates_by_tab, slot=slot)
+    ai_curated, ai_model = curate_tabs_with_gemini(ai_candidates_by_tab, slot=slot)
 
     # 3단계: 최종 5대 탭 조립 (전역 중복 완전 제거 + 기사 5~10건 & 영상 4~10편 보장)
     used_global_urls = set()
@@ -1564,6 +1605,10 @@ def build_snapshot(slot: str, now_kst: dt.datetime, prev_snap=None):
     compute_importance_scores(pool, slot=slot, prev_urls=prev_urls)
     all_videos = rank_videos_for_slot(fetch_trusted_youtube_videos(now_kst), slot=slot, prev_video_ids=prev_vids)
 
+    # 메일 브리핑 구독자용 추가 언론사 세트 + AI 예외 참고용 풀 먼저 수집
+    extra_pool = fetch_direct_rss_pool(now_kst, sources=PRESET_EXTRA_RSS_SOURCES) + fetch_preset_bing_pool(now_kst)
+    compute_importance_scores(extra_pool, slot=slot, prev_urls=prev_urls)
+
     market_issues = build_asset_market_issues(pool, all_videos, markets, now_kst)
     market_issue_tokens = [tokenize_title(m.get("title", "")) for m in market_issues]
     news_map, ai_curated, ai_model = build_news_tabs(
@@ -1572,11 +1617,9 @@ def build_snapshot(slot: str, now_kst: dt.datetime, prev_snap=None):
         now_kst,
         slot=slot,
         market_issue_tokens=market_issue_tokens,
+        extra_pool=extra_pool,
     )
 
-    # 메일 브리핑 구독자용 추가 언론사 세트 수집 (홈페이지 기본 news에는 절대 미혼입)
-    extra_pool = fetch_direct_rss_pool(now_kst, sources=PRESET_EXTRA_RSS_SOURCES) + fetch_preset_bing_pool(now_kst)
-    compute_importance_scores(extra_pool, slot=slot, prev_urls=prev_urls)
     press_presets = build_press_presets(pool, extra_pool, news_map)
 
     # JSON 직렬화 전 내부 계산용 ageHours 정리
