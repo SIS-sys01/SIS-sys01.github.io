@@ -195,6 +195,24 @@ function doPost(e) {
 function doGet(e) {
   const params = (e && e.parameter) || {};
 
+  // A-0. KSIS 통합 취업·훈련 레이더 실시간 검색 API (?radar=jobs|trainings&q=...&regions=...&exps=...)
+  if (params.radar) {
+    try {
+      const mode = String(params.radar || 'jobs').trim().toLowerCase();
+      const q = String(params.q || '').trim().slice(0, 60);
+      const regions = String(params.regions || '').split(',').map((s) => s.trim()).filter(Boolean);
+      const exps = String(params.exps || '').split(',').map((s) => s.trim()).filter(Boolean);
+      const result = mode === 'trainings'
+        ? searchLiveTrainings(q, regions)
+        : searchLiveJobs(q, regions, exps);
+      return ContentService.createTextOutput(JSON.stringify(result))
+        .setMimeType(ContentService.MimeType.JSON);
+    } catch (err) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err), items: [] }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+  }
+
   // A. 메일 열람 자동 감지 (1x1 투명 픽셀)
   if (params.open) {
     try {
@@ -297,6 +315,161 @@ function escapeHtmlAttr(str) {
     .replace(/"/g, '&quot;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
+}
+
+function decodeHtmlEntities(str) {
+  return String(str || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const SARAMIN_REGION_CODES = {
+  '서울': '101000',
+  '경기': '102000',
+  '광주': '103000',
+  '대구': '104000',
+  '대전': '105000',
+  '부산': '106000',
+  '울산': '107000',
+  '인천': '108000',
+  '강원': '109000',
+  '경남': '110000',
+  '경북': '111000',
+  '전남': '112000',
+  '전북': '113000',
+  '충북': '114000',
+  '충남': '115000',
+  '제주': '116000',
+  '세종': '118000'
+};
+
+/**
+ * 실시간 채용 공고 통합 스캔 (사람인 공식 지역·조건 필터 실시간 조회)
+ */
+function searchLiveJobs(query, regions, exps) {
+  const cleanQ = String(query || '').trim();
+  const locCodes = (regions || [])
+    .map((r) => SARAMIN_REGION_CODES[r])
+    .filter(Boolean);
+  const parts = ['searchType=search'];
+  if (cleanQ) parts.push('searchword=' + encodeURIComponent(cleanQ));
+  if (locCodes.length > 0) parts.push('loc_mcd=' + locCodes.join(','));
+  if ((exps || []).indexOf('신입') !== -1) parts.push('exp_cd=1');
+  if ((exps || []).indexOf('학력무관') !== -1) parts.push('edu_none=y');
+  const jobTypes = [];
+  if ((exps || []).indexOf('정규직') !== -1) jobTypes.push('1');
+  if ((exps || []).indexOf('계약직') !== -1) jobTypes.push('2');
+  if (jobTypes.length > 0) parts.push('job_type=' + jobTypes.join(','));
+  if ((regions || []).indexOf('온라인') !== -1 || (exps || []).indexOf('재택') !== -1) {
+    parts.push('is_remote=y');
+  }
+
+  const targetUrl = 'https://www.saramin.co.kr/zf_user/search/recruit?' + parts.join('&');
+  const resp = UrlFetchApp.fetch(targetUrl, {
+    muteHttpExceptions: true,
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
+      'Accept-Language': 'ko-KR,ko;q=0.9'
+    }
+  });
+
+  const items = [];
+  if (resp.getResponseCode() === 200) {
+    const html = resp.getContentText('UTF-8');
+    const blocks = html.split('class="item_recruit"').slice(1, 22);
+    for (let i = 0; i < blocks.length; i++) {
+      const b = blocks[i];
+      const mTitle = b.match(/job_tit[\s\S]*?<a[^>]*title="([^"]+)"[^>]*href="([^"]+)"/);
+      const mCorp = b.match(/corp_name[\s\S]*?<a[^>]*>([\s\S]*?)<\/a>/);
+      const mCond = b.match(/job_condition">([\s\S]*?)<\/div>/);
+      const mDate = b.match(/class="date">([^<]+)</);
+      if (!mTitle) continue;
+
+      const title = decodeHtmlEntities(mTitle[1]);
+      const rawHref = mTitle[2] || '';
+      const fullUrl = rawHref.indexOf('http') === 0 ? rawHref : 'https://www.saramin.co.kr' + rawHref;
+      const company = mCorp ? decodeHtmlEntities(mCorp[1]) : '기업명 확인';
+      const condition = mCond ? decodeHtmlEntities(mCond[1]) : '';
+      const deadline = mDate ? decodeHtmlEntities(mDate[1]) : '채용 시';
+
+      items.push({
+        source: '사람인',
+        company: company,
+        title: title,
+        condition: condition,
+        deadline: deadline,
+        url: fullUrl
+      });
+      if (items.length >= 16) break;
+    }
+  }
+
+  return {
+    ok: true,
+    mode: 'jobs',
+    query: cleanQ,
+    count: items.length,
+    searchUrl: targetUrl,
+    items: items
+  };
+}
+
+/**
+ * 실시간 국비훈련 · 국민내일배움카드 과정 스캔 (고용24 공식 과정 Bing RSS 실시간 색인 조회)
+ */
+function searchLiveTrainings(query, regions) {
+  const cleanQ = String(query || '').trim() || 'AI';
+  const regionStr = (regions || []).filter((r) => r !== '온라인').join(' ');
+  const onlineHint = (regions || []).indexOf('온라인') !== -1 ? '온라인 K-디지털' : '';
+  const searchQuery = ['site:work24.go.kr', cleanQ, regionStr, onlineHint, '훈련'].filter(Boolean).join(' ');
+  const rssUrl = 'https://www.bing.com/news/search?q=' + encodeURIComponent(searchQuery) + '&format=rss&mkt=ko-KR';
+
+  const items = [];
+  try {
+    const resp = UrlFetchApp.fetch(rssUrl, {
+      muteHttpExceptions: true,
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0.0.0' }
+    });
+    if (resp.getResponseCode() === 200) {
+      const xml = XmlService.parse(resp.getContentText('UTF-8'));
+      const channel = xml.getRootElement().getChild('channel');
+      const entries = channel ? channel.getChildren('item') : [];
+      for (let i = 0; i < entries.length && items.length < 12; i++) {
+        const el = entries[i];
+        const title = decodeHtmlEntities(el.getChildText('title') || '');
+        let link = String(el.getChildText('link') || '').trim();
+        const mReal = link.match(/[?&]url=([^&]+)/);
+        if (mReal) link = decodeURIComponent(mReal[1]);
+        const desc = decodeHtmlEntities(el.getChildText('description') || '');
+        if (!title || !link) continue;
+        items.push({
+          source: '고용24 · 국비',
+          company: '국민내일배움카드',
+          title: title,
+          condition: desc.slice(0, 110),
+          deadline: '모집 확인',
+          url: link
+        });
+      }
+    }
+  } catch (err) {
+    Logger.log('Training search error: ' + err);
+  }
+
+  return {
+    ok: true,
+    mode: 'trainings',
+    query: cleanQ,
+    count: items.length,
+    items: items
+  };
 }
 
 /**

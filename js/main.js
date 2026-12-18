@@ -2402,137 +2402,345 @@
     };
   }
 
+  const SARAMIN_LOC_MAP = {
+    서울: '101000',
+    경기: '102000',
+    광주: '103000',
+    대구: '104000',
+    대전: '105000',
+    부산: '106000',
+    울산: '107000',
+    인천: '108000',
+    강원: '109000',
+    경남: '110000',
+    경북: '111000',
+    전남: '112000',
+    전북: '113000',
+    충북: '114000',
+    충남: '115000',
+    제주: '116000',
+    세종: '118000'
+  };
+
+  const JOBKOREA_LOC_MAP = {
+    서울: 'I000',
+    경기: 'B000',
+    인천: 'K000',
+    대전: 'G000',
+    세종: '1000',
+    충남: 'O000',
+    충북: 'P000',
+    광주: 'E000',
+    전남: 'L000',
+    전북: 'M000',
+    대구: 'F000',
+    경북: 'D000',
+    부산: 'H000',
+    울산: 'J000',
+    경남: 'C000',
+    강원: 'A000',
+    제주: 'N000'
+  };
+
   function getJobRadarChannels(t) {
-    const qFull = t.combinedJob || '채용';
+    const rawQ = t.rawQ;
     const physicalRegions = t.regions.filter((r) => r !== '온라인');
-    const qBase = [physicalRegions.join(' '), t.rawQ].filter(Boolean).join(' ').trim() || t.rawQ;
-    const encFull = encodeURIComponent(qFull);
-    const encBase = encodeURIComponent(qBase);
-    const encRaw = encodeURIComponent(t.rawQ || '');
-    const encLoc = encodeURIComponent(physicalRegions[0] || '대한민국');
-    const saraminExp = t.exps.includes('신입') ? '&exp_cd=1' : '';
+    const encRaw = encodeURIComponent(rawQ);
+
+    // 1) 사람인: 순수 키워드 + 공식 다중 지역코드(loc_mcd) + 조건 코드
+    const sParts = ['searchType=search'];
+    if (rawQ) sParts.push(`searchword=${encRaw}`);
+    const sLocs = physicalRegions.map((r) => SARAMIN_LOC_MAP[r]).filter(Boolean);
+    if (sLocs.length) sParts.push(`loc_mcd=${sLocs.join(',')}`);
+    if (t.exps.includes('신입')) sParts.push('exp_cd=1');
+    if (t.exps.includes('학력무관')) sParts.push('edu_none=y');
+    const sTypes = [];
+    if (t.exps.includes('정규직')) sTypes.push('1');
+    if (t.exps.includes('계약직')) sTypes.push('2');
+    if (sTypes.length) sParts.push(`job_type=${sTypes.join(',')}`);
+    if (t.regions.includes('온라인') || t.exps.includes('재택')) sParts.push('is_remote=y');
+    const saraminUrl = `https://www.saramin.co.kr/zf_user/search/recruit?${sParts.join('&')}`;
+
+    // 2) 잡코리아: 순수 키워드 + 공식 다중 지역코드(local)
+    const jkParts = ['tabType=recruit'];
+    if (rawQ) jkParts.push(`stext=${encRaw}`);
+    const jkLocs = physicalRegions.map((r) => JOBKOREA_LOC_MAP[r]).filter(Boolean);
+    if (jkLocs.length) jkParts.push(`local=${jkLocs.join(',')}`);
+    const jobkoreaUrl = `https://www.jobkorea.co.kr/Search/?${jkParts.join('&')}`;
+
+    // 3) 고용24: 실제 검색 파라미터 srcKeyword 사용
+    const work24Url = rawQ
+      ? `https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do?srcKeyword=${encRaw}`
+      : 'https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do';
+
+    // 4) 인크루트 / 원티드 / 인디드 / 나라일터 / 잡알리오 (순수 키워드 분리 전달)
+    const incruitUrl = rawQ
+      ? `https://search.incruit.com/list/search.asp?col=job&kw=${encRaw}`
+      : 'https://job.incruit.com/jobdb_list/searchjob.asp';
+    const wantedUrl = rawQ
+      ? `https://www.wanted.co.kr/search?query=${encRaw}&tab=position`
+      : 'https://www.wanted.co.kr/wdlist';
+    const indeedLoc = encodeURIComponent(physicalRegions[0] || '대한민국');
+    const indeedUrl = `https://kr.indeed.com/jobs?q=${encodeURIComponent(rawQ || '채용')}&l=${indeedLoc}`;
+    const gojobsUrl = rawQ
+      ? `https://www.google.com/search?q=${encodeURIComponent(`site:gojobs.go.kr ${rawQ} ${physicalRegions[0] || ''}`.trim())}`
+      : 'https://www.gojobs.go.kr/apmList.do?menuNo=401';
+    const jobalioUrl = rawQ
+      ? `https://www.google.com/search?q=${encodeURIComponent(`site:job.alio.go.kr ${rawQ} ${physicalRegions[0] || ''}`.trim())}`
+      : 'https://job.alio.go.kr/recruit.do';
 
     return [
       {
-        name: '고용24 (워크넷 통합)',
+        name: '사람인',
+        badge: '다중지역 공식코드',
+        queryPreview: `${t.displayRegion} · ${rawQ || '전체'}`,
+        url: saraminUrl,
+        memo: '선택한 복수 지역(loc_mcd)과 신입·학력무관·정규직 코드가 그대로 적용된 사람인 검색 결과로 이동합니다.'
+      },
+      {
+        name: '잡코리아',
+        badge: '다중지역 공식코드',
+        queryPreview: `${t.displayRegion} · ${rawQ || '전체'}`,
+        url: jobkoreaUrl,
+        memo: '선택한 복수 지역(local)과 검색어가 그대로 적용된 잡코리아 채용 검색 결과로 이동합니다.'
+      },
+      {
+        name: '고용24 (워크넷)',
         badge: '공공 표준',
-        queryPreview: qBase || '전체 공고',
-        url: qBase
-          ? `https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do?keyword=${encBase}`
-          : 'https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do',
-        memo: '고용노동부·한국고용정보원 공식 통합 채용망입니다. 구인인증번호가 부여된 검증 공고 비중이 가장 높습니다.'
+        queryPreview: rawQ || '전체 공고',
+        url: work24Url,
+        memo: '고용노동부 공식 통합 채용망(srcKeyword 연동)입니다. 구인인증번호가 부여된 공고를 바로 조회합니다.'
       },
       {
-        name: '사람인 (Saramin)',
-        badge: '민간 최대',
-        queryPreview: qFull,
-        url: `https://www.saramin.co.kr/zf_user/search?searchword=${encFull}${saraminExp}`,
-        memo: '국내 민간 채용 공고량이 가장 많으며, 복수 지역·연봉·경력·학력무관·기업 평점을 상세 필터로 비교하기 좋습니다.'
-      },
-      {
-        name: '잡코리아 (JobKorea)',
-        badge: '민간 대형',
-        queryPreview: qFull,
-        url: `https://www.jobkorea.co.kr/Search/?stext=${encFull}`,
-        memo: '신입·경력 공채와 직무별 세부 채용 공고가 풍부하며, 기업별 면접·연봉 데이터를 함께 확인하기 유리합니다.'
-      },
-      {
-        name: '인크루트 (Incruit)',
+        name: '인크루트',
         badge: '공채·대기업',
-        queryPreview: qFull,
-        url: `https://search.incruit.com/list/search.asp?col=job&kw=${encFull}`,
-        memo: '대기업·중견기업·공공기관 공채 일정과 직무 채용 공고를 한눈에 정리해 확인하기 좋습니다.'
+        queryPreview: rawQ || '전체 공채',
+        url: incruitUrl,
+        memo: '검색어 기준 인크루트 공채·직무 채용 공고 목록을 바로 조회합니다.'
       },
       {
-        name: '원티드 (Wanted)',
+        name: '원티드',
         badge: 'IT·전문직',
-        queryPreview: t.rawQ || qBase || '전체 포지션',
-        url: t.rawQ
-          ? `https://www.wanted.co.kr/search?query=${encRaw}&tab=position`
-          : 'https://www.wanted.co.kr/wdlist',
-        memo: 'IT·개발·디자인·마케팅·기획·HR 등 전문 직군 중심의 포지션 탐색에 특화되어 있습니다.'
+        queryPreview: rawQ || '전체 포지션',
+        url: wantedUrl,
+        memo: 'IT·개발·기획·디자인·HR 전문 포지션을 검색어로 바로 조회합니다.'
       },
       {
-        name: '인디드 (Indeed Korea)',
+        name: '인디드',
         badge: '글로벌 통합',
-        queryPreview: `${t.displayRegion} · ${t.rawQ || '전체'}`,
-        url: `https://kr.indeed.com/jobs?q=${encodeURIComponent([t.rawQ, ...t.exps].filter(Boolean).join(' ') || '채용')}&l=${encLoc}`,
-        memo: '국내외 여러 기업 홈페이지와 채용 포털에 흩어진 공고를 지역별로 한꺼번에 모아 검색합니다.'
+        queryPreview: `${physicalRegions[0] || '전국'} · ${rawQ || '채용'}`,
+        url: indeedUrl,
+        memo: '기업 공식 채용 페이지와 포털 공고를 한 번에 모아 조회합니다.'
       },
       {
-        name: '나라일터 (인사혁신처)',
+        name: '나라일터',
         badge: '국가·공공',
-        queryPreview: t.rawQ ? `공공 · ${qBase}` : '공공기관·공무원 공고',
-        url: t.rawQ
-          ? `https://www.google.com/search?q=${encodeURIComponent(`site:gojobs.go.kr ${qBase}`)}`
-          : 'https://www.gojobs.go.kr/apmList.do?menuNo=401',
-        memo: '중앙부처·지자체·공공기관의 임기제·공무직·경력경쟁채용 공식 공고를 가장 정확하게 확인할 수 있습니다.'
+        queryPreview: rawQ ? `공공 · ${rawQ}` : '국가·공공 채용',
+        url: gojobsUrl,
+        memo: '중앙부처·지자체·공공기관 경력경쟁채용 공고를 조회합니다.'
       },
       {
-        name: '잡알리오 (공공기관)',
+        name: '잡알리오',
         badge: '공기업 공식',
-        queryPreview: t.rawQ ? `공기업 · ${qBase}` : '공공기관 전체 공고',
-        url: t.rawQ
-          ? `https://www.google.com/search?q=${encodeURIComponent(`site:job.alio.go.kr ${qBase}`)}`
-          : 'https://job.alio.go.kr/recruit.do',
-        memo: '기획재정부 운영 공공기관 채용정보 시스템으로, 전국 공기업·준정부기관 정규직 및 체험형 인턴 공고가 올라옵니다.'
+        queryPreview: rawQ ? `공기업 · ${rawQ}` : '공공기관 공고',
+        url: jobalioUrl,
+        memo: '기획재정부 공기업·준정부기관 정규직 및 체험형 인턴 공고를 조회합니다.'
       }
     ];
   }
 
   function getTrainingRadarChannels(t) {
-    const qTrain = t.combinedTrain || t.rawQ;
-    const encRaw = encodeURIComponent(t.rawQ || '');
+    const rawQ = t.rawQ;
+    const physicalRegions = t.regions.filter((r) => r !== '온라인');
+    const qWithReg = [physicalRegions[0] || '', rawQ].filter(Boolean).join(' ').trim();
+    const encRaw = encodeURIComponent(rawQ || '');
     return [
       {
-        name: '고용24 국민내일배움카드 (전체 국비훈련)',
+        name: '고용24 국민내일배움카드',
         badge: '정부 공식',
-        queryPreview: t.rawQ || '전체 국비과정',
-        url: t.rawQ
+        queryPreview: rawQ || '전체 국비과정',
+        url: rawQ
           ? `https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do?srchTraProcessNm=${encRaw}`
           : 'https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do',
-        memo: '전국 모든 국비지원 학원·온라인 훈련과정의 모집 회차, 자비부담액, 수강 후기를 실시간 조회합니다.'
+        memo: '전국 국비지원 학원·온라인 훈련과정의 모집 회차, 자비부담액, 수강 후기를 조회합니다.'
       },
       {
-        name: 'K-디지털 기초역량훈련 (100% 온라인)',
-        badge: '온라인 국비',
-        queryPreview: t.rawQ ? `K-디지털 · ${t.rawQ}` : 'AI·SW·데이터 온라인',
-        url: `https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do?srchTraProcessNm=${encodeURIComponent(t.rawQ || 'AI')}&crseTracseSe=C0105`,
-        memo: '통근 부담 없이 집에서 수강하는 K-디지털 온라인 국비과정입니다. 자비부담이 낮고 수료 시 환급 혜택도 큽니다.'
+        name: 'K-디지털 기초역량훈련',
+        badge: '100% 온라인',
+        queryPreview: rawQ ? `K-디지털 · ${rawQ}` : 'AI·SW 온라인',
+        url: `https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do?srchTraProcessNm=${encodeURIComponent(rawQ || 'AI')}&crseTracseSe=C0105`,
+        memo: '집에서 수강하는 온라인 국비지원 과정입니다. 자비부담이 낮고 수료 환급 혜택이 큽니다.'
       },
       {
-        name: '고용24 산업구조변화대응 특화훈련 (산대특)',
+        name: '산대특 실무훈련',
         badge: '취업 연계',
-        queryPreview: qTrain || '산대특 실무과정',
-        url: `https://www.google.com/search?q=${encodeURIComponent(`site:work24.go.kr 산대특 ${qTrain}`)}`,
-        memo: '지역·산업 수요에 맞춘 집중 실무 과정으로, 최신 AI·자동화·전문 기술 교육 비중이 높습니다.'
+        queryPreview: qWithReg || '산대특 과정',
+        url: `https://www.google.com/search?q=${encodeURIComponent(`site:work24.go.kr 산대특 ${qWithReg}`.trim())}`,
+        memo: '산업구조변화대응 특화훈련 최신 모집 회차를 빠르게 찾습니다.'
       },
       {
-        name: '큐넷 (Q-Net) 국가기술자격 통합조회',
-        badge: '국가자격',
-        queryPreview: t.rawQ ? `자격 · ${t.rawQ}` : '국가기술자격 전체',
-        url: t.rawQ
-          ? `https://www.google.com/search?q=${encodeURIComponent(`site:q-net.or.kr ${t.rawQ}`)}`
+        name: '큐넷 국가자격',
+        badge: '시험 일정',
+        queryPreview: rawQ ? `자격 · ${rawQ}` : '국가기술자격',
+        url: rawQ
+          ? `https://www.google.com/search?q=${encodeURIComponent(`site:q-net.or.kr ${rawQ}`)}`
           : 'https://www.q-net.or.kr/',
-        memo: '한국산업인력공단 공식 국가자격 포털로, 시험 일정·응시자격·출제기준·원서접수를 한 번에 확인합니다.'
+        memo: '시험 일정·응시자격·원서접수 정보를 바로 확인합니다.'
       },
       {
-        name: 'NCS 국가직무능력표준 학습모듈',
-        badge: '무료 공식교재',
-        queryPreview: t.rawQ ? `NCS · ${t.rawQ}` : 'NCS 학습모듈 전체',
-        url: t.rawQ
-          ? `https://www.google.com/search?q=${encodeURIComponent(`site:ncs.go.kr ${t.rawQ}`)}`
+        name: 'NCS 학습모듈',
+        badge: '무료 교재',
+        queryPreview: rawQ ? `NCS · ${rawQ}` : 'NCS 전체',
+        url: rawQ
+          ? `https://www.google.com/search?q=${encodeURIComponent(`site:ncs.go.kr ${rawQ}`)}`
           : 'https://www.ncs.go.kr/',
-        memo: '직무별 공식 NCS 학습모듈 PDF와 능력단위 기준을 무료로 열람해 자격·실무 준비에 바로 활용할 수 있습니다.'
+        memo: '직무별 국가표준 공식 학습모듈 PDF를 무료로 열람합니다.'
       },
       {
-        name: '국비훈련 수강후기 · 최신 모집 교차검색',
-        badge: '후기·비교',
-        queryPreview: `${t.displayRegion} · ${t.rawQ || '국비지원'} 후기`,
-        url: `https://www.google.com/search?q=${encodeURIComponent(`${qTrain} 국민내일배움카드 국비지원 추천 후기`.trim())}`,
-        memo: '선택한 복수 지역과 검색어를 조합해 실제 수강생 후기와 최신 개강 정보를 빠르게 교차 확인합니다.'
+        name: '국비 수강후기 비교',
+        badge: '후기 교차검색',
+        queryPreview: `${t.displayRegion} · ${rawQ || '국비지원'}`,
+        url: `https://www.google.com/search?q=${encodeURIComponent(`${qWithReg} 국민내일배움카드 국비지원 후기`.trim())}`,
+        memo: '실제 수강생 후기와 최신 개강 일정을 교차 확인합니다.'
       }
     ];
+  }
+
+  let liveCareerReqSeq = 0;
+
+  function renderChannelStripHtml(channels) {
+    return `
+      <div class="career-channel-strip">
+        <span class="career-channel-strip-label mono">직통 채널 ↗</span>
+        ${channels
+          .map(
+            (ch) =>
+              `<a href="${escapeHtml(ch.url)}" target="_blank" rel="noopener noreferrer" class="career-channel-pill" title="${escapeHtml(ch.memo)}">${escapeHtml(ch.name)} ↗</a>`
+          )
+          .join('')}
+      </div>
+    `;
+  }
+
+  async function fetchLiveRadarResults(t, channels, reqSeq) {
+    const endpoint = typeof BRIEFING_SUBSCRIBE_ENDPOINT === 'string' ? BRIEFING_SUBSCRIBE_ENDPOINT.trim() : '';
+    if (!endpoint || !careerTableWrap) return;
+
+    const params = new URLSearchParams({
+      radar: activeCareerTab,
+      q: t.rawQ || '',
+      regions: t.regions.join(','),
+      exps: t.exps.join(','),
+      t: String(Date.now())
+    });
+
+    try {
+      const resp = await fetch(`${endpoint}?${params.toString()}`, { method: 'GET' });
+      const text = await resp.text();
+      if (reqSeq !== liveCareerReqSeq) return; // 최신 요청만 반영
+
+      let data = null;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = null;
+      }
+
+      if (!data || !data.ok || !Array.isArray(data.items)) {
+        // Apps Script가 아직 구버전일 때는 정확히 고친 외부 채널 표를 그대로 깔끔하게 표시
+        renderFallbackChannelTable(channels, true, '※ 실시간 인앱 검색을 쓰시려면 Apps Script에 최신 코드를 한 번 붙여넣어 주세요. (위 직통 링크들은 이미 공식 지역코드가 적용되어 바로 작동합니다!)');
+        return;
+      }
+
+      if (data.items.length === 0) {
+        careerTableWrap.innerHTML =
+          renderChannelStripHtml(channels) +
+          `<div class="career-empty"><strong>[${escapeHtml(t.displayRegion)}] "${escapeHtml(t.displayKeyword)}"</strong> 조건의 실시간 결과가 적습니다.<br />조건을 조금 줄이거나 위 <strong>직통 채널(고용24 · 잡코리아 · 사람인)</strong>에서 바로 확인해 보세요.</div>`;
+        return;
+      }
+
+      const rowsHtml = data.items
+        .map(
+          (item) => `
+            <tr class="career-main-row">
+              <td>
+                <div class="career-org">
+                  <span>${escapeHtml(item.company || '')}</span>
+                  <span class="career-source-tag">${escapeHtml(item.source || '')}</span>
+                </div>
+                <div class="career-job-title">${escapeHtml(item.title || '')}</div>
+              </td>
+              <td>${escapeHtml(item.condition || '-')}</td>
+              <td><span class="career-dday-pill is-open">${escapeHtml(item.deadline || '확인')}</span></td>
+              <td>
+                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="career-link-btn">공고 열기 ↗</a>
+              </td>
+            </tr>
+          `
+        )
+        .join('');
+
+      careerTableWrap.innerHTML =
+        renderChannelStripHtml(channels) +
+        `<table class="career-table">
+          <thead>
+            <tr>
+              <th>기업 · 공고명</th>
+              <th>지역 · 경력 · 학력 · 급여</th>
+              <th>마감</th>
+              <th>원문</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+        <div class="career-live-hint">📡 실시간 스캔 결과 ${data.items.length}건 표시 중 · 더 많은 공고는 상단 <strong>직통 채널(사람인·잡코리아·고용24)</strong> 버튼에서 조건 그대로 이어서 볼 수 있습니다.</div>`;
+
+      careerTableWrap.classList.remove('is-scanned');
+      void careerTableWrap.offsetWidth;
+      careerTableWrap.classList.add('is-scanned');
+    } catch {
+      if (reqSeq !== liveCareerReqSeq) return;
+      renderFallbackChannelTable(channels, true, '실시간 중계 연결이 지연되어 직통 채널 모드로 표시합니다. 아래 [결과 열기 ↗]를 누르면 공식 지역코드가 적용된 검색 결과가 바로 열립니다.');
+    }
+  }
+
+  function renderFallbackChannelTable(channels, isScanAction, hintText) {
+    if (!careerTableWrap) return;
+    const rowsHtml = channels
+      .map(
+        (ch, idx) => `
+          <tr class="career-main-row">
+            <td>
+              <div class="career-org">
+                <span>${escapeHtml(ch.name)}</span>
+                <span class="career-source-tag">${escapeHtml(ch.badge)}</span>
+              </div>
+            </td>
+            <td><span class="career-query-pill" data-career-pill>${escapeHtml(ch.queryPreview)}</span></td>
+            <td>
+              <a href="${escapeHtml(ch.url)}" target="_blank" rel="noopener noreferrer" class="career-link-btn ${isScanAction ? 'is-pulse' : ''}" style="--row-delay: ${idx * 65}ms;">결과 열기 ↗</a>
+            </td>
+          </tr>
+          <tr class="career-memo-row">
+            <td colspan="3">💡 ${escapeHtml(ch.memo)}</td>
+          </tr>
+        `
+      )
+      .join('');
+
+    careerTableWrap.innerHTML = `
+      <table class="career-table">
+        <thead>
+          <tr>
+            <th>플랫폼 · 채널</th>
+            <th>자동 적용 검색 조건</th>
+            <th>바로 보기</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      ${hintText ? `<div class="career-live-hint">${escapeHtml(hintText)}</div>` : ''}
+    `;
   }
 
   function renderCareerModal(opts = {}) {
@@ -2555,13 +2763,13 @@
     }
 
     if (careerUpdatedMeta) {
-      careerUpdatedMeta.textContent = `${formatMultiLabel(t.regions, '전국 전체')} // ${activeCareerTab === 'jobs' ? '8 JOB CHANNELS' : '6 TRAINING CHANNELS'}`;
+      careerUpdatedMeta.textContent = `${formatMultiLabel(t.regions, '전국 전체')} // ${activeCareerTab === 'jobs' ? 'LIVE JOB RADAR' : 'LIVE TRAINING RADAR'}`;
     }
 
     if (careerSummaryBar) {
       const statusLine = isScanAction
-        ? `<div class="career-scan-status">✓ 스캔 완료 · <strong>[${escapeHtml(t.displayRegion)}] "${escapeHtml(t.displayKeyword)}"</strong> 조건이 아래 ${channels.length}곳에 적용되었습니다. 원하는 사이트의 <strong>[결과 열기 ↗]</strong>를 눌러 바로 확인하세요!</div>`
-        : `<div class="career-scan-status" style="color:#94a3b8;border-top-color:rgba(148,163,184,0.14);">💡 검색어·지역·조건을 고른 뒤 <strong>[🔍 스캔]</strong>을 누르거나 아래 사이트의 <strong>[결과 열기 ↗]</strong>를 클릭하세요.</div>`;
+        ? `<div class="career-scan-status">📡 <strong>[${escapeHtml(t.displayRegion)}] "${escapeHtml(t.displayKeyword)}"</strong> 실시간 스캔 완료 · 아래 표와 상단 직통 채널에서 바로 확인하세요!</div>`
+        : `<div class="career-scan-status" style="color:#94a3b8;border-top-color:rgba(148,163,184,0.14);">💡 검색어를 입력하고 <strong>[🔍 스캔]</strong>을 누르면 실제 실시간 공고가 이 창 안에 바로 펼쳐집니다!</div>`;
       careerSummaryBar.innerHTML = `
         <span class="career-stat-chip is-new">🎯 검색어 <strong>${escapeHtml(t.displayKeyword)}</strong></span>
         <span class="career-stat-chip is-train">📍 지역 <strong>${escapeHtml(t.displayRegion)}</strong></span>
@@ -2600,57 +2808,17 @@
       });
     }
 
-    const rowsHtml = channels
-      .map(
-        (ch, idx) => `
-          <tr class="career-main-row">
-            <td>
-              <div class="career-org">
-                <span>${escapeHtml(ch.name)}</span>
-                <span class="career-source-tag">${escapeHtml(ch.badge)}</span>
-              </div>
-            </td>
-            <td><span class="career-query-pill" data-career-pill>${escapeHtml(ch.queryPreview)}</span></td>
-            <td>
-              <a href="${escapeHtml(ch.url)}" target="_blank" rel="noopener noreferrer" class="career-link-btn ${isScanAction ? 'is-pulse' : ''}" style="--row-delay: ${idx * 70}ms;">결과 열기 ↗</a>
-            </td>
-          </tr>
-          <tr class="career-memo-row">
-            <td colspan="3">💡 ${escapeHtml(ch.memo)}</td>
-          </tr>
-        `
-      )
-      .join('');
-
-    careerTableWrap.innerHTML = `
-      <table class="career-table">
-        <thead>
-          <tr>
-            <th>플랫폼 · 채널</th>
-            <th>자동 적용 검색 조건</th>
-            <th>바로 보기</th>
-          </tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
-    `;
-
     if (isScanAction) {
-      careerTableWrap.classList.remove('is-scanned');
-      void careerTableWrap.offsetWidth;
-      careerTableWrap.classList.add('is-scanned');
+      liveCareerReqSeq += 1;
+      const mySeq = liveCareerReqSeq;
       if (careerScrollBody) careerScrollBody.scrollTo({ top: 0, behavior: 'smooth' });
-      careerTableWrap.querySelectorAll('[data-career-pill]').forEach((pill, idx) => {
-        scrambleDecode(pill, pill.textContent, {
-          rafPool: hubFxRafs,
-          timerPool: hubFxTimers,
-          duration: 520,
-          delay: idx * 55,
-          mode: 'cipher'
-        });
-      });
+      careerTableWrap.innerHTML =
+        renderChannelStripHtml(channels) +
+        `<div class="career-live-loading mono">📡 [${escapeHtml(t.displayRegion)}] "${escapeHtml(t.displayKeyword)}" 실시간 공고·훈련 데이터를 스캔하는 중입니다...</div>`;
+      fetchLiveRadarResults(t, channels, mySeq);
     } else {
       careerTableWrap.classList.remove('is-scanned');
+      renderFallbackChannelTable(channels, false, '');
     }
   }
 
