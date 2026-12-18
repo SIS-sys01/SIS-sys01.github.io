@@ -1,15 +1,19 @@
-name: KSIS Daily Briefing Updater (07:15 & 17:45 KST pre-fetch)
+name: KSIS Daily Briefing Updater (06:30/07:00 & 17:00/17:30 KST)
 
 on:
   schedule:
-    # UTC 22:15 = 매일 오전 07:15 KST (07:30 정시 메일 발송 15분 전 사전 수집)
-    - cron: '15 22 * * *'
-    # UTC 08:45 = 매일 저녁 17:45 KST (18:00 정시 메일 발송 15분 전 사전 수집)
-    - cron: '45 8 * * *'
+    # UTC 21:30 = 매일 오전 06:30 KST (기본 수집)
+    - cron: '30 21 * * *'
+    # UTC 22:00 = 매일 오전 07:00 KST (백업 수집)
+    - cron: '0 22 * * *'
+    # UTC 08:00 = 매일 저녁 17:00 KST (기본 수집)
+    - cron: '0 8 * * *'
+    # UTC 08:30 = 매일 저녁 17:30 KST (백업 수집)
+    - cron: '30 8 * * *'
   workflow_dispatch:
     inputs:
       slot:
-        description: '갱신할 브리핑 시간대 (auto / day / night)'
+        description: '갱신할 브리핑 시간대 (auto / day / night / both)'
         required: false
         default: 'auto'
         type: choice
@@ -17,9 +21,14 @@ on:
           - auto
           - day
           - night
+          - both
 
 permissions:
   contents: write
+
+concurrency:
+  group: ksis-briefing-update
+  cancel-in-progress: false
 
 jobs:
   update-briefing:
@@ -39,13 +48,17 @@ jobs:
         run: |
           SLOT="${{ github.event.inputs.slot }}"
           if [ -z "$SLOT" ]; then
-            if [ "${{ github.event.schedule }}" = "15 22 * * *" ]; then
-              SLOT="day"
-            elif [ "${{ github.event.schedule }}" = "45 8 * * *" ]; then
-              SLOT="night"
-            else
-              SLOT="auto"
-            fi
+            case "${{ github.event.schedule }}" in
+              "30 21 * * *"|"0 22 * * *")
+                SLOT="day"
+                ;;
+              "0 8 * * *"|"30 8 * * *")
+                SLOT="night"
+                ;;
+              *)
+                SLOT="auto"
+                ;;
+            esac
           fi
           echo "Running KSIS briefing collector for slot: $SLOT"
           python scripts/update_briefing.py --slot "$SLOT"
