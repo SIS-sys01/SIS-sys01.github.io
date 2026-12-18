@@ -3774,6 +3774,21 @@ body.page-sequenced .hero .is-hero-live {
   color: var(--cyan);
 }
 
+.sub-merit-note {
+  margin: 0.42rem 0 0;
+  padding: 0.45rem 0.68rem;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  font-size: 0.73rem;
+  line-height: 1.5;
+  color: #bae6fd;
+}
+
+.sub-merit-note strong {
+  color: #f8fafc;
+}
+
 .subscribe-form input,
 .subscribe-form select {
   width: 100%;

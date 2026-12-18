@@ -461,8 +461,9 @@ function buildAutoUnsubHtml(name, email, webAppUrl, maxStreak) {
 
 function buildBriefingHtml(name, snap, w, email, webAppUrl, showWarningBanner, remainingCount, pressPreset) {
   const presetKey = normalizePressPreset(pressPreset);
+  const isDefaultMerit = presetKey === 'ksis_default';
   const presetLabel = PRESS_PRESET_LABELS[presetKey] || 'KSIS 기본 추천';
-  const presetObj = presetKey !== 'ksis_default' && snap.pressPresets ? snap.pressPresets[presetKey] : null;
+  const presetObj = !isDefaultMerit && snap.pressPresets ? snap.pressPresets[presetKey] : null;
   const activeNewsMap = (presetObj && presetObj.news) || snap.news || {};
 
   const keepUrl = webAppUrl ? `${webAppUrl}?keep=${encodeURIComponent(email)}` : SITE_HOME_URL;
@@ -519,15 +520,51 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl, showWarningBanner, r
       const raw = (activeNewsMap && activeNewsMap[key]) || (snap.news && snap.news[key]) || [];
       const articles = raw.filter((x) => x.type !== 'video').slice(0, 6);
       if (articles.length === 0) return '';
+
+      if (isDefaultMerit) {
+        // ★ KSIS 기본 추천 전용 메리트: Gmail PC/모바일 호환 인라인 카드 + AI 2줄 핵심 요약
+        const cards = articles
+          .map((n) => {
+            const directUrl = escapeHtmlAttr(sanitizeArticleUrl(n.url));
+            const pts = Array.isArray(n.summaryPoints) && n.summaryPoints.length
+              ? n.summaryPoints.slice(0, 2)
+              : n.summary
+                ? [n.summary]
+                : [];
+            const ptsHtml = pts
+              .map(
+                (pt) =>
+                  `<div style="margin-top:4px;font-size:12px;line-height:1.55;color:#cbd5e1;"><span style="color:#38bdf8;font-weight:bold;">·</span> ${escapeHtmlAttr(pt)}</div>`
+              )
+              .join('');
+            return `<div style="padding:10px 12px;margin:7px 0;background:#0b1222;border:1px solid #1e293b;border-radius:10px;">
+              <div style="font-size:13px;line-height:1.45;">
+                <a href="${directUrl}" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;font-weight:bold;text-decoration:none;">${escapeHtmlAttr(n.title)}</a>
+                <span style="color:#64748b;font-size:11px;margin-left:4px;">(${escapeHtmlAttr(n.source)})</span>
+              </div>
+              ${ptsHtml}
+            </div>`;
+          })
+          .join('');
+        return `<h3 style="color:#38bdf8;font-size:14px;margin:18px 0 6px;">▸ ${label}</h3>${cards}`;
+      }
+
       const li = articles
         .map((n) => {
           const directUrl = escapeHtmlAttr(sanitizeArticleUrl(n.url));
-          return `<li style="margin:6px 0;"><a href="${directUrl}" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:none;">${n.title}</a> <span style="color:#64748b;font-size:12px;">(${n.source})</span></li>`;
+          return `<li style="margin:6px 0;"><a href="${directUrl}" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:none;">${escapeHtmlAttr(n.title)}</a> <span style="color:#64748b;font-size:12px;">(${escapeHtmlAttr(n.source)})</span></li>`;
         })
         .join('');
       return `<h3 style="color:#38bdf8;font-size:14px;margin:18px 0 6px;">▸ ${label}</h3><ul style="padding-left:18px;margin:0;color:#cbd5e1;font-size:13px;line-height:1.6;">${li}</ul>`;
     })
     .join('');
+
+  const meritBannerHtml = isDefaultMerit
+    ? `<div style="display:inline-block;margin:0 0 10px;padding:5px 11px;background:#0c1e38;border:1px solid #38bdf8;border-radius:999px;font-size:11px;color:#bae6fd;">★ ${presetLabel} · AI 편집장 엄선 + 2줄 핵심 요약 적용 중</div>`
+    : `<div style="display:inline-block;margin:0 0 8px;padding:4px 10px;background:#0f172a;border:1px solid #1e3a5f;border-radius:999px;font-size:11px;color:#7dd3fc;">📰 선택 언론사: ${presetLabel}</div>
+       <div style="margin:0 0 10px;padding:8px 12px;background:#0b1529;border:1px solid #1e3a5f;border-radius:10px;font-size:11px;line-height:1.5;color:#94a3b8;">
+         💡 <strong style="color:#bae6fd;">KSIS 기본 추천</strong>을 선택하시면 AI 편집장이 엄선한 실용 기사 + <strong style="color:#e2e8f0;">2줄 핵심 요약</strong>까지 메일 본문에서 바로 보실 수 있습니다.
+       </div>`;
 
   const weatherHtml = w
     ? `<div style="background:#0f172a;border:1px solid #1e3a5f;border-radius:12px;padding:14px 16px;margin:14px 0;">
@@ -544,7 +581,7 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl, showWarningBanner, r
       <div style="font-size:11px;color:#38bdf8;letter-spacing:2px;">KSIS · ORBITAL SITUATION ROOM BRIEFING</div>
       <h2 style="margin:6px 0 4px;color:#ffffff;">${snap.title}</h2>
       <p style="margin:0 0 8px;color:#94a3b8;font-size:13px;">${name}님, 안녕하세요! ${snap.updatedAt} 기준 브리핑 보고서입니다.</p>
-      <div style="display:inline-block;margin:0 0 10px;padding:4px 10px;background:#0f172a;border:1px solid #1e3a5f;border-radius:999px;font-size:11px;color:#7dd3fc;">📰 선택 언론사: ${presetLabel}</div>
+      ${meritBannerHtml}
       ${warningHtml}
       ${weatherHtml}
       <h3 style="color:#38bdf8;font-size:14px;margin:18px 0 8px;">02 // 금융 지표 · 전일 대비</h3>
