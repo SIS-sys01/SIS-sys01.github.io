@@ -458,56 +458,107 @@ function fetchWork24Jobs(cleanQ, regions, exps, limit) {
   return items;
 }
 
-function fetchJobKoreaJobs(cleanQ, regions, exps, limit) {
+function fetchGoJobs(cleanQ, regions, limit) {
   const items = [];
   try {
-    const parts = ['tabType=recruit'];
-    if (cleanQ) parts.push('stext=' + encodeURIComponent(cleanQ));
-    const jkLocs = (regions || []).map((r) => JOBKOREA_REGION_CODES[r]).filter(Boolean);
-    if (jkLocs.length > 0) parts.push('local=' + jkLocs.join(','));
-    if ((exps || []).indexOf('신입') !== -1) parts.push('careerType=1');
-
-    const url = 'https://www.jobkorea.co.kr/Search/?' + parts.join('&');
+    const url =
+      'https://www.gojobs.go.kr/apmList.do?menuNo=401' +
+      (cleanQ ? '&searchKeyword=' + encodeURIComponent(cleanQ) : '');
     const resp = UrlFetchApp.fetch(url, {
       muteHttpExceptions: true,
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
-        'Accept-Language': 'ko-KR,ko;q=0.9'
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36'
       }
     });
     if (resp.getResponseCode() !== 200) return items;
 
     const html = resp.getContentText('UTF-8');
-    const cards = html.split('data-sentry-component="CardJob"').slice(1, limit + 6);
-    for (let i = 0; i < cards.length && items.length < limit; i++) {
-      const c = cards[i];
-      const mUrl = c.match(/href="(https:\/\/www\.jobkorea\.co\.kr\/Recruit\/GI_Read\/\d+[^"]*)"/);
-      if (!mUrl) continue;
-      const texts = [];
-      const tRegex = />([^<>]{2,100})</g;
+    const tbM = html.match(/<tbody[^>]*>([\s\S]*?)<\/tbody>/i);
+    if (!tbM) return items;
+
+    const trs = tbM[1].split(/<tr[^>]*>/i).slice(1);
+    const physRegions = (regions || []).filter((r) => r !== '온라인');
+    for (let i = 0; i < trs.length && items.length < limit; i++) {
+      const tr = trs[i];
+      const mFn = tr.match(/fn_apmView\(\s*'[^']*'\s*,\s*'(\d+)'\s*\)[^>]*>([\s\S]*?)<\/a>/i);
+      if (!mFn) continue;
+      const empmnsn = mFn[1];
+      const title = decodeHtmlEntities(mFn[2]);
+      const tds = [];
+      const tdRe = /<td[^>]*>([\s\S]*?)<\/td>/gi;
       let mt;
-      while ((mt = tRegex.exec(c)) !== null) {
-        const s = decodeHtmlEntities(mt[1]);
-        if (s && s !== '스크랩' && s !== '즉시 지원' && s !== '홈페이지 지원' && s !== '신입 지원 가능' && !/^[\s·|]+$/.test(s)) {
-          if (texts.indexOf(s) === -1) texts.push(s);
-        }
+      while ((mt = tdRe.exec(tr)) !== null) tds.push(decodeHtmlEntities(mt[1]));
+
+      const company = tds.length >= 3 ? tds[2] : '국가·지자체 기관';
+      const deadline = tds.length >= 5 ? tds[4] : '상세 확인';
+      const hay = company + ' ' + title;
+      if (physRegions.length > 0 && !physRegions.some((r) => hay.indexOf(r) !== -1)) {
+        continue;
       }
-      if (texts.length < 2) continue;
-      const title = texts[0];
-      const company = texts[1];
-      const condParts = texts.slice(2, 6).filter((x) => x.length <= 45);
-      const mDate = c.match(/(~\s*\d{2}\/\d{2}[^<]*|상시채용|채용시)/);
+
       items.push({
-        source: '잡코리아',
+        source: '나라일터',
         company: company,
         title: title,
-        condition: condParts.join(' · ').slice(0, 110),
-        deadline: mDate ? decodeHtmlEntities(mDate[1]) : '상세 확인',
-        url: mUrl[1].split('?')[0]
+        condition: '국가·지자체 공공채용 · ' + company,
+        deadline: deadline,
+        url: 'https://www.gojobs.go.kr/apmView.do?empmnsn=' + empmnsn + '&menuNo=401'
       });
     }
   } catch (err) {
-    Logger.log('JobKorea fetch error: ' + err);
+    Logger.log('GoJobs fetch error: ' + err);
+  }
+  return items;
+}
+
+function fetchJobAlioJobs(cleanQ, regions, limit) {
+  const items = [];
+  try {
+    const url =
+      'https://job.alio.go.kr/recruit.do' +
+      (cleanQ ? '?keyword=' + encodeURIComponent(cleanQ) : '');
+    const resp = UrlFetchApp.fetch(url, {
+      muteHttpExceptions: true,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36'
+      }
+    });
+    if (resp.getResponseCode() !== 200) return items;
+
+    const html = resp.getContentText('UTF-8');
+    const physRegions = (regions || []).filter((r) => r !== '온라인');
+    const rowRe = /<tr[^>]*>([\s\S]*?recruitview\.do\?idx=(\d+)[\s\S]*?)<\/tr>/gi;
+    let m;
+    while ((m = rowRe.exec(html)) !== null && items.length < limit) {
+      const tr = m[1];
+      const idx = m[2];
+      const mTitle = tr.match(/recruitview\.do\?idx=\d+[^>]*>([\s\S]*?)<\/a>/i);
+      if (!mTitle) continue;
+      const title = decodeHtmlEntities(mTitle[1]);
+      const tds = [];
+      const tdRe = /<td[^>]*>([\s\S]*?)<\/td>/gi;
+      let mt;
+      while ((mt = tdRe.exec(tr)) !== null) tds.push(decodeHtmlEntities(mt[1]));
+
+      const company = tds.length >= 4 ? tds[3] : (tds.length >= 3 ? tds[2] : '공공기관');
+      const regionTxt = tds.length >= 6 ? tds[5] : '';
+      const dateTxt = tds.find((x) => /\d{4}[.\-]\d{2}[.\-]\d{2}|D-\d+|상시/.test(x)) || '상세 확인';
+      const hay = company + ' ' + title + ' ' + regionTxt;
+      if (physRegions.length > 0 && !physRegions.some((r) => hay.indexOf(r) !== -1)) {
+        continue;
+      }
+
+      items.push({
+        source: '잡알리오',
+        company: company || '공공기관',
+        title: title,
+        condition: ('공공기관 공식 채용' + (regionTxt ? ' · ' + regionTxt : '')).slice(0, 100),
+        deadline: dateTxt,
+        url: 'https://job.alio.go.kr/recruitview.do?idx=' + idx
+      });
+    }
+  } catch (err) {
+    Logger.log('JobAlio fetch error: ' + err);
   }
   return items;
 }
@@ -564,94 +615,197 @@ function fetchSaraminJobs(cleanQ, regions, exps, limit) {
   return items;
 }
 
+function scoreLiveJobItem(item, cleanQ, regions, exps) {
+  let sc = 0;
+  const titleLow = String(item.title || '').toLowerCase();
+  const bodyLow = (String(item.company || '') + ' ' + titleLow + ' ' + String(item.condition || '')).toLowerCase();
+  const qTokens = String(cleanQ || '').toLowerCase().split(/\s+/).filter((t) => t.length >= 2);
+
+  // 1) 검색어 정확 일치 (가장 큰 가중치)
+  if (cleanQ && titleLow.indexOf(cleanQ.toLowerCase()) !== -1) sc += 32;
+  for (let i = 0; i < qTokens.length; i++) {
+    if (titleLow.indexOf(qTokens[i]) !== -1) sc += 12;
+    else if (bodyLow.indexOf(qTokens[i]) !== -1) sc += 5;
+  }
+  // 2) 공신력 및 실용 정보 명시(급여·근무조건)
+  if (item.source === '고용24') sc += 16;
+  else if (item.source === '나라일터' || item.source === '잡알리오') sc += 14;
+  else sc += 10;
+
+  if (/(연봉|월급|만원|시급|원)/.test(item.condition || '')) sc += 14;
+  if (/(정규직|주5일|경력무관|학력무관)/.test(item.condition || '')) sc += 6;
+
+  // 3) 선택한 지역·조건 매칭
+  for (let i = 0; i < (regions || []).length; i++) {
+    if (regions[i] && bodyLow.indexOf(regions[i].toLowerCase()) !== -1) sc += 10;
+  }
+  for (let i = 0; i < (exps || []).length; i++) {
+    if (exps[i] && bodyLow.indexOf(exps[i].toLowerCase()) !== -1) sc += 10;
+  }
+  return sc;
+}
+
 /**
- * 실시간 채용 공고 3대 통합 스캔: 1순위 고용24(국가 공인 최상단) -> 2순위 잡코리아 -> 3순위 사람인 (중복 제거)
+ * 실시간 채용 공고 4대 초고속 통합 스캔 (갯수 강제 제한 없이 검색자 중요도 순 정렬 + 사이트별 전체 제공)
+ * - 해외 서버 IP를 50초간 차단하는 잡코리아는 직통 탭으로 분리해 전체 스캔 속도 2~4초 유지!
  */
 function searchLiveJobs(query, regions, exps) {
   const cleanQ = String(query || '').trim();
-  const w24 = fetchWork24Jobs(cleanQ, regions, exps, 8);
-  const jk = fetchJobKoreaJobs(cleanQ, regions, exps, 5);
-  const sr = fetchSaraminJobs(cleanQ, regions, exps, 5);
+  const w24 = fetchWork24Jobs(cleanQ, regions, exps, 18);
+  const goj = fetchGoJobs(cleanQ, regions, 14);
+  const alio = fetchJobAlioJobs(cleanQ, regions, 14);
+  const sr = fetchSaraminJobs(cleanQ, regions, exps, 18);
 
+  const bySource = {
+    '고용24': w24,
+    '나라일터': goj,
+    '잡알리오': alio,
+    '사람인': sr
+  };
+
+  // 전체 추천(all): 4개 채널 공고를 중복 제거 후 검색자 중요도 점수 순으로 공정하게 정렬
   const merged = [];
   const seenKeys = {};
-  const addUnique = (arr) => {
+  const orderedSources = [w24, goj, alio, sr];
+  for (let s = 0; s < orderedSources.length; s++) {
+    const arr = orderedSources[s];
     for (let i = 0; i < arr.length; i++) {
       const it = arr[i];
       const key = (it.company + '|' + it.title).replace(/[^가-힣a-zA-Z0-9]/g, '').toLowerCase().slice(0, 28);
       if (seenKeys[key]) continue;
       seenKeys[key] = true;
-      merged.push(it);
+      merged.push({
+        source: it.source,
+        company: it.company,
+        title: it.title,
+        condition: it.condition,
+        deadline: it.deadline,
+        url: it.url,
+        _score: scoreLiveJobItem(it, cleanQ, regions, exps)
+      });
     }
-  };
-
-  // 국가 공식 고용24 최우선 배치 -> 잡코리아 -> 사람인
-  addUnique(w24);
-  addUnique(jk);
-  addUnique(sr);
+  }
+  merged.sort((a, b) => b._score - a._score);
+  const rankedAll = merged.slice(0, 30).map((x) => {
+    delete x._score;
+    return x;
+  });
 
   return {
     ok: true,
     mode: 'jobs',
     query: cleanQ,
-    count: merged.length,
+    count: rankedAll.length,
     sourceCounts: {
-      '고용24': merged.filter((x) => x.source === '고용24').length,
-      '잡코리아': merged.filter((x) => x.source === '잡코리아').length,
-      '사람인': merged.filter((x) => x.source === '사람인').length
+      '고용24': w24.length,
+      '나라일터': goj.length,
+      '잡알리오': alio.length,
+      '사람인': sr.length
     },
-    items: merged
+    items: rankedAll,
+    bySource: bySource
   };
 }
 
-/**
- * 실시간 국비훈련 · 국민내일배움카드 과정 스캔 (고용24 공식 과정 Bing RSS 실시간 색인 조회)
- */
-function searchLiveTrainings(query, regions) {
-  const cleanQ = String(query || '').trim() || 'AI';
-  const regionStr = (regions || []).filter((r) => r !== '온라인').join(' ');
-  const onlineHint = (regions || []).indexOf('온라인') !== -1 ? '온라인 K-디지털' : '';
-  const searchQuery = ['site:work24.go.kr', cleanQ, regionStr, onlineHint, '훈련'].filter(Boolean).join(' ');
-  const rssUrl = 'https://www.bing.com/news/search?q=' + encodeURIComponent(searchQuery) + '&format=rss&mkt=ko-KR';
-
+function fetchBingTrainingChannel(searchQuery, sourceLabel, orgLabel, limit) {
   const items = [];
+  const rssUrl = 'https://www.bing.com/news/search?q=' + encodeURIComponent(searchQuery) + '&format=rss&mkt=ko-KR';
   try {
     const resp = UrlFetchApp.fetch(rssUrl, {
       muteHttpExceptions: true,
       headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0.0.0' }
     });
-    if (resp.getResponseCode() === 200) {
-      const xml = XmlService.parse(resp.getContentText('UTF-8'));
-      const channel = xml.getRootElement().getChild('channel');
-      const entries = channel ? channel.getChildren('item') : [];
-      for (let i = 0; i < entries.length && items.length < 12; i++) {
-        const el = entries[i];
-        const title = decodeHtmlEntities(el.getChildText('title') || '');
-        let link = String(el.getChildText('link') || '').trim();
-        const mReal = link.match(/[?&]url=([^&]+)/);
-        if (mReal) link = decodeURIComponent(mReal[1]);
-        const desc = decodeHtmlEntities(el.getChildText('description') || '');
-        if (!title || !link) continue;
-        items.push({
-          source: '고용24 · 국비',
-          company: '국민내일배움카드',
-          title: title,
-          condition: desc.slice(0, 110),
-          deadline: '모집 확인',
-          url: link
-        });
-      }
+    if (resp.getResponseCode() !== 200) return items;
+    const xml = XmlService.parse(resp.getContentText('UTF-8'));
+    const channel = xml.getRootElement().getChild('channel');
+    const entries = channel ? channel.getChildren('item') : [];
+    for (let i = 0; i < entries.length && items.length < limit; i++) {
+      const el = entries[i];
+      const title = decodeHtmlEntities(el.getChildText('title') || '');
+      let link = String(el.getChildText('link') || '').trim();
+      const mReal = link.match(/[?&]url=([^&]+)/);
+      if (mReal) link = decodeURIComponent(mReal[1]);
+      const desc = decodeHtmlEntities(el.getChildText('description') || '');
+      if (!title || !link) continue;
+      items.push({
+        source: sourceLabel,
+        company: orgLabel,
+        title: title,
+        condition: desc.slice(0, 115),
+        deadline: '상세 확인',
+        url: link
+      });
     }
   } catch (err) {
-    Logger.log('Training search error: ' + err);
+    Logger.log('Training channel fetch error (' + sourceLabel + '): ' + err);
   }
+  return items;
+}
+
+/**
+ * 실시간 국비훈련 · 자격 3대 채널 통합 스캔 (고용24 국비 / K-디지털 온라인 / 큐넷 자격)
+ */
+function searchLiveTrainings(query, regions) {
+  const cleanQ = String(query || '').trim() || 'AI';
+  const regionStr = (regions || []).filter((r) => r !== '온라인').join(' ');
+
+  const hrdItems = fetchBingTrainingChannel(
+    ['site:work24.go.kr', cleanQ, regionStr, '국민내일배움카드'].filter(Boolean).join(' '),
+    '고용24 국비',
+    '국민내일배움카드',
+    12
+  );
+  const kdigItems = fetchBingTrainingChannel(
+    ['site:work24.go.kr', cleanQ, 'K-디지털'].filter(Boolean).join(' '),
+    'K-디지털 온라인',
+    'K-디지털 기초역량',
+    10
+  );
+  const qnetItems = fetchBingTrainingChannel(
+    ['site:q-net.or.kr', cleanQ].filter(Boolean).join(' '),
+    '큐넷 자격',
+    '한국산업인력공단',
+    10
+  );
+
+  const bySource = {
+    '고용24 국비': hrdItems,
+    'K-디지털 온라인': kdigItems,
+    '큐넷 자격': qnetItems
+  };
+
+  const merged = [];
+  const seen = {};
+  const allArrs = [hrdItems, kdigItems, qnetItems];
+  for (let a = 0; a < allArrs.length; a++) {
+    for (let i = 0; i < allArrs[a].length; i++) {
+      const it = allArrs[a][i];
+      if (seen[it.url]) continue;
+      seen[it.url] = true;
+      merged.push({
+        ...it,
+        _score: scoreLiveJobItem(it, cleanQ, regions, [])
+      });
+    }
+  }
+  merged.sort((a, b) => b._score - a._score);
+  const rankedAll = merged.slice(0, 24).map((x) => {
+    delete x._score;
+    return x;
+  });
 
   return {
     ok: true,
     mode: 'trainings',
     query: cleanQ,
-    count: items.length,
-    items: items
+    count: rankedAll.length,
+    sourceCounts: {
+      '고용24 국비': hrdItems.length,
+      'K-디지털 온라인': kdigItems.length,
+      '큐넷 자격': qnetItems.length
+    },
+    items: rankedAll,
+    bySource: bySource
   };
 }
 

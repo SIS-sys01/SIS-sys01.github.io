@@ -4375,20 +4375,114 @@ body.page-sequenced .hero .is-hero-live {
   font-weight: 700;
 }
 
+.career-source-tag.is-public {
+  background: rgba(99, 102, 241, 0.22);
+  color: #c7d2fe;
+  border-color: rgba(129, 140, 248, 0.45);
+  font-weight: 700;
+}
+
 .career-source-tag.is-jobkorea {
   background: rgba(59, 130, 246, 0.18);
   color: #93c5fd;
   border-color: rgba(96, 165, 250, 0.4);
 }
 
-.career-source-filter-bar {
+/* 채널 카테고리 탭 바 (전체 추천 + 개별 사이트 탭) */
+.career-cat-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.36rem;
-  padding: 0.46rem 0.72rem;
-  border-bottom: 1px solid rgba(56, 189, 248, 0.18);
-  background: rgba(9, 19, 40, 0.9);
+  padding: 0.56rem 0.78rem;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+  background: rgba(8, 17, 36, 0.94);
+}
+
+.career-cat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.3rem 0.64rem;
+  border-radius: 8px;
+  background: rgba(14, 26, 52, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  color: #cbd5e1;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.career-cat-btn:hover {
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #f8fafc;
+}
+
+.career-cat-btn.is-active {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.34), rgba(16, 185, 129, 0.22));
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+.career-cat-cnt {
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  color: #7dd3fc;
+}
+
+.career-tab-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.48rem 0.82rem;
+  background: rgba(12, 23, 46, 0.78);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.14);
+  font-size: 0.74rem;
+  color: #94a3b8;
+}
+
+.career-direct-panel {
+  padding: 1.75rem 1.35rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.68rem;
+}
+
+.career-direct-panel h4 {
+  font-size: 0.96rem;
+  color: #f8fafc;
+}
+
+.career-direct-panel p {
+  max-width: 520px;
+  font-size: 0.79rem;
+  line-height: 1.6;
+  color: #94a3b8;
+}
+
+.career-direct-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.62rem 1.25rem;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  margin-top: 0.2rem;
+  box-shadow: 0 8px 22px rgba(2, 132, 199, 0.32);
+}
+
+.career-direct-cta:hover {
+  filter: brightness(1.08);
 }
 
 .career-new-badge {
