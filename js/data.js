@@ -41,24 +41,6 @@ const MADE_BY_SIS = [
       releaseNote: '안드로이드 앱 배포·스토어 등록 준비 중 (추후 다운로드 링크 연결 예정)',
       links: []
     }
-  },
-  {
-    id: 'career-radar',
-    code: 'SIS-02',
-    name: 'Career Radar',
-    subtitle: '검증 채용 · 국민내일배움카드 국비훈련 레이더',
-    status: 'LIVE',
-    platform: 'Web · KSIS 관제',
-    actionModal: 'career',
-    description:
-      '마감 여부를 확인한 직업상담·HR·행정 채용 공고와 국민내일배움카드 국비훈련 과정을 지역·조건 필터와 깔끔한 표 형식으로 한눈에 탐색하는 관제 도구입니다.',
-    tags: ['마감 검증', '학력·경력무관', '국민내일배움카드', '지역 필터'],
-    details: {
-      modes: [],
-      highlights: [],
-      releaseNote: 'KSIS 상단 버튼 또는 아래 버튼에서 바로 열 수 있습니다.',
-      links: []
-    }
   }
 ];
 

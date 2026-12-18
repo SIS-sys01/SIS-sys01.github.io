@@ -3800,41 +3800,91 @@ body.page-sequenced .hero .is-hero-live {
 }
 
 /* --------------------------------------------------------------------------
-   KSIS 취업 · 훈련 레이더 팝업 (다크 우주 표 형식 관제판)
+   KSIS 취업 · 훈련 레이더 팝업 (컴팩트 크기 + 내부 스크롤바 고정 + 다크 우주 표)
    -------------------------------------------------------------------------- */
+.career-modal-shell {
+  position: relative;
+  width: min(94vw, 900px);
+  height: min(85vh, 720px);
+  max-height: 85vh;
+  border-radius: var(--radius-lg);
+}
+
+.career-header {
+  padding: 0.72rem 1.25rem 0.68rem !important;
+  flex-shrink: 0;
+}
+
+.career-head-compact {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  margin-top: 0.38rem;
+}
+
+.career-title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: -0.01em;
+}
+
+.career-subtitle {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.career-modal-shell .dossier-scroll-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.8rem 1.25rem 1rem;
+}
+
+.career-modal-shell .dossier-footer {
+  padding: 0.62rem 1.25rem;
+  flex-shrink: 0;
+}
+
 .career-filter-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.65rem 1rem;
-  margin-top: 0.85rem;
-  padding-top: 0.75rem;
+  gap: 0.5rem 0.8rem;
+  margin-top: 0.55rem;
+  padding-top: 0.55rem;
   border-top: 1px solid rgba(56, 189, 248, 0.14);
 }
 
 .career-tabs {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.4rem;
+}
+
+.career-tabs .bnews-tab {
+  padding: 0.32rem 0.7rem;
+  font-size: 0.76rem;
 }
 
 .career-controls {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.55rem;
+  gap: 0.48rem;
 }
 
 .career-check-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.36rem 0.7rem;
-  border-radius: 9px;
+  gap: 0.35rem;
+  padding: 0.28rem 0.6rem;
+  border-radius: 8px;
   background: rgba(8, 16, 34, 0.88);
   border: 1px solid rgba(52, 211, 153, 0.32);
-  font-size: 0.77rem;
+  font-size: 0.74rem;
   color: #a7f3d0;
   cursor: pointer;
   user-select: none;
@@ -3849,20 +3899,20 @@ body.page-sequenced .hero .is-hero-live {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 0.9rem;
-  padding: 0.72rem 1rem;
-  margin-bottom: 0.9rem;
-  border-radius: 12px;
+  gap: 0.4rem 0.85rem;
+  padding: 0.5rem 0.82rem;
+  margin-bottom: 0.65rem;
+  border-radius: 10px;
   background: rgba(8, 17, 36, 0.9);
   border: 1px solid rgba(56, 189, 248, 0.24);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: #e2e8f0;
 }
 
 .career-stat-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
 }
 
 .career-stat-chip.is-urgent strong {
@@ -3878,19 +3928,19 @@ body.page-sequenced .hero .is-hero-live {
 }
 
 .career-theme-banner {
-  padding: 0.65rem 0.95rem;
-  margin-bottom: 0.9rem;
-  border-radius: 11px;
+  padding: 0.48rem 0.8rem;
+  margin-bottom: 0.65rem;
+  border-radius: 10px;
   background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(8, 16, 34, 0.88));
   border: 1px solid rgba(52, 211, 153, 0.34);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: #d1fae5;
 }
 
 .career-table-wrap {
   width: 100%;
   overflow-x: auto;
-  border-radius: 14px;
+  border-radius: 12px;
   border: 1px solid rgba(56, 189, 248, 0.2);
   background: rgba(6, 12, 26, 0.88);
 }
@@ -3898,14 +3948,14 @@ body.page-sequenced .hero .is-hero-live {
 .career-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.83rem;
-  min-width: 680px;
+  font-size: 0.78rem;
+  min-width: 600px;
 }
 
 .career-table thead th {
-  padding: 0.72rem 0.85rem;
+  padding: 0.52rem 0.7rem;
   text-align: left;
-  font-size: 0.73rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: #7dd3fc;
@@ -3915,10 +3965,11 @@ body.page-sequenced .hero .is-hero-live {
 }
 
 .career-table tbody tr.career-main-row td {
-  padding: 0.78rem 0.85rem 0.55rem;
+  padding: 0.56rem 0.7rem 0.38rem;
   border-top: 1px solid rgba(148, 163, 184, 0.15);
   vertical-align: top;
   color: #f1f5f9;
+  line-height: 1.42;
 }
 
 .career-table tbody tr.career-main-row:first-child td {
@@ -3926,32 +3977,32 @@ body.page-sequenced .hero .is-hero-live {
 }
 
 .career-table tbody tr.career-memo-row td {
-  padding: 0.42rem 0.95rem 0.72rem;
+  padding: 0.3rem 0.78rem 0.5rem;
   background: rgba(14, 30, 58, 0.45);
   color: #bae6fd;
-  font-size: 0.77rem;
-  line-height: 1.52;
+  font-size: 0.73rem;
+  line-height: 1.46;
   border-bottom: 1px solid rgba(56, 189, 248, 0.12);
 }
 
 .career-org {
   font-weight: 700;
   color: #ffffff;
-  margin-bottom: 0.18rem;
+  margin-bottom: 0.14rem;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0.3rem;
 }
 
 .career-job-title {
   color: #cbd5e1;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
 }
 
 .career-source-tag {
-  font-size: 0.67rem;
-  padding: 0.08rem 0.38rem;
+  font-size: 0.64rem;
+  padding: 0.06rem 0.34rem;
   border-radius: 5px;
   background: rgba(56, 189, 248, 0.14);
   color: #7dd3fc;
@@ -3959,9 +4010,9 @@ body.page-sequenced .hero .is-hero-live {
 }
 
 .career-new-badge {
-  font-size: 0.66rem;
+  font-size: 0.63rem;
   font-weight: 700;
-  padding: 0.08rem 0.38rem;
+  padding: 0.06rem 0.34rem;
   border-radius: 5px;
   background: rgba(16, 185, 129, 0.2);
   color: #6ee7b7;
@@ -3970,10 +4021,10 @@ body.page-sequenced .hero .is-hero-live {
 
 .career-dday-pill {
   display: inline-block;
-  padding: 0.16rem 0.48rem;
+  padding: 0.12rem 0.42rem;
   border-radius: 6px;
   font-family: var(--font-mono);
-  font-size: 0.71rem;
+  font-size: 0.68rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -3999,13 +4050,13 @@ body.page-sequenced .hero .is-hero-live {
 .career-link-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0.35rem 0.65rem;
-  border-radius: 8px;
+  gap: 0.22rem;
+  padding: 0.28rem 0.55rem;
+  border-radius: 7px;
   background: rgba(2, 132, 199, 0.22);
   border: 1px solid rgba(56, 189, 248, 0.42);
   color: #e0f2fe;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
@@ -4018,10 +4069,10 @@ body.page-sequenced .hero .is-hero-live {
 }
 
 .career-empty {
-  padding: 2.2rem 1.2rem;
+  padding: 2rem 1.2rem;
   text-align: center;
   color: var(--text-secondary);
-  font-size: 0.86rem;
+  font-size: 0.83rem;
 }
 
 .subscribe-form input,
