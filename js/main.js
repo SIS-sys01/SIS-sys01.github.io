@@ -2535,8 +2535,9 @@
     ];
   }
 
-  function renderCareerModal() {
+  function renderCareerModal(opts = {}) {
     if (!careerTableWrap) return;
+    const isScanAction = Boolean(opts.scanFx);
     const t = buildCareerSearchTerms();
     const channels = activeCareerTab === 'jobs' ? getJobRadarChannels(t) : getTrainingRadarChannels(t);
 
@@ -2558,12 +2559,17 @@
     }
 
     if (careerSummaryBar) {
+      const statusLine = isScanAction
+        ? `<div class="career-scan-status">✓ 스캔 완료 · <strong>[${escapeHtml(t.displayRegion)}] "${escapeHtml(t.displayKeyword)}"</strong> 조건이 아래 ${channels.length}곳에 적용되었습니다. 원하는 사이트의 <strong>[결과 열기 ↗]</strong>를 눌러 바로 확인하세요!</div>`
+        : `<div class="career-scan-status" style="color:#94a3b8;border-top-color:rgba(148,163,184,0.14);">💡 검색어·지역·조건을 고른 뒤 <strong>[🔍 스캔]</strong>을 누르거나 아래 사이트의 <strong>[결과 열기 ↗]</strong>를 클릭하세요.</div>`;
       careerSummaryBar.innerHTML = `
         <span class="career-stat-chip is-new">🎯 검색어 <strong>${escapeHtml(t.displayKeyword)}</strong></span>
         <span class="career-stat-chip is-train">📍 지역 <strong>${escapeHtml(t.displayRegion)}</strong></span>
         <span class="career-stat-chip">⚙ 조건 <strong>${escapeHtml(t.displayExp)}</strong></span>
         <span class="career-stat-chip">📡 채널 <strong>${channels.length}곳</strong></span>
+        ${statusLine}
       `;
+      careerSummaryBar.classList.toggle('is-scanned', isScanAction);
     }
 
     if (careerRecentRow) {
@@ -2580,7 +2586,7 @@
         careerRecentRow.querySelectorAll('[data-recent-q]').forEach((btn) => {
           btn.addEventListener('click', () => {
             if (careerQueryInput) careerQueryInput.value = btn.dataset.recentQ || '';
-            renderCareerModal();
+            renderCareerModal({ scanFx: true });
           });
         });
       } else {
@@ -2596,7 +2602,7 @@
 
     const rowsHtml = channels
       .map(
-        (ch) => `
+        (ch, idx) => `
           <tr class="career-main-row">
             <td>
               <div class="career-org">
@@ -2604,9 +2610,9 @@
                 <span class="career-source-tag">${escapeHtml(ch.badge)}</span>
               </div>
             </td>
-            <td><span class="career-query-pill">${escapeHtml(ch.queryPreview)}</span></td>
+            <td><span class="career-query-pill" data-career-pill>${escapeHtml(ch.queryPreview)}</span></td>
             <td>
-              <a href="${escapeHtml(ch.url)}" target="_blank" rel="noopener noreferrer" class="career-link-btn">바로 스캔 ↗</a>
+              <a href="${escapeHtml(ch.url)}" target="_blank" rel="noopener noreferrer" class="career-link-btn ${isScanAction ? 'is-pulse' : ''}" style="--row-delay: ${idx * 70}ms;">결과 열기 ↗</a>
             </td>
           </tr>
           <tr class="career-memo-row">
@@ -2622,12 +2628,30 @@
           <tr>
             <th>플랫폼 · 채널</th>
             <th>자동 적용 검색 조건</th>
-            <th>실행</th>
+            <th>바로 보기</th>
           </tr>
         </thead>
         <tbody>${rowsHtml}</tbody>
       </table>
     `;
+
+    if (isScanAction) {
+      careerTableWrap.classList.remove('is-scanned');
+      void careerTableWrap.offsetWidth;
+      careerTableWrap.classList.add('is-scanned');
+      if (careerScrollBody) careerScrollBody.scrollTo({ top: 0, behavior: 'smooth' });
+      careerTableWrap.querySelectorAll('[data-career-pill]').forEach((pill, idx) => {
+        scrambleDecode(pill, pill.textContent, {
+          rafPool: hubFxRafs,
+          timerPool: hubFxTimers,
+          duration: 520,
+          delay: idx * 55,
+          mode: 'cipher'
+        });
+      });
+    } else {
+      careerTableWrap.classList.remove('is-scanned');
+    }
   }
 
   function openCareerModal() {
@@ -2678,11 +2702,8 @@
       if (careerQueryInput && careerQueryInput.value.trim()) {
         saveRecentCareerQuery(careerQueryInput.value.trim());
       }
-      renderCareerModal();
+      renderCareerModal({ scanFx: true });
     });
-  }
-  if (careerQueryInput) {
-    careerQueryInput.addEventListener('input', renderCareerModal);
   }
   if (careerRegionTrigger && careerRegionPanel) {
     careerRegionTrigger.addEventListener('click', (e) => {
@@ -2702,14 +2723,14 @@
       careerExpTrigger.setAttribute('aria-expanded', String(willOpen));
     });
   }
-  if (careerRegionChecks) careerRegionChecks.addEventListener('change', renderCareerModal);
-  if (careerExpChecks) careerExpChecks.addEventListener('change', renderCareerModal);
+  if (careerRegionChecks) careerRegionChecks.addEventListener('change', () => renderCareerModal({ scanFx: false }));
+  if (careerExpChecks) careerExpChecks.addEventListener('change', () => renderCareerModal({ scanFx: false }));
   if (careerRegionReset && careerRegionChecks) {
     careerRegionReset.addEventListener('click', () => {
       careerRegionChecks.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
         cb.checked = false;
       });
-      renderCareerModal();
+      renderCareerModal({ scanFx: false });
     });
   }
   if (careerExpReset && careerExpChecks) {
@@ -2717,11 +2738,21 @@
       careerExpChecks.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
         cb.checked = false;
       });
-      renderCareerModal();
+      renderCareerModal({ scanFx: false });
     });
   }
-  if (careerRegionDone) careerRegionDone.addEventListener('click', closeCareerDropdowns);
-  if (careerExpDone) careerExpDone.addEventListener('click', closeCareerDropdowns);
+  if (careerRegionDone) {
+    careerRegionDone.addEventListener('click', () => {
+      closeCareerDropdowns();
+      renderCareerModal({ scanFx: true });
+    });
+  }
+  if (careerExpDone) {
+    careerExpDone.addEventListener('click', () => {
+      closeCareerDropdowns();
+      renderCareerModal({ scanFx: true });
+    });
+  }
   document.addEventListener('click', (e) => {
     if (careerRegionWrap && !careerRegionWrap.contains(e.target) && careerRegionPanel && !careerRegionPanel.hidden) {
       careerRegionPanel.hidden = true;
@@ -2738,7 +2769,7 @@
         const q = btn.dataset.q || '';
         if (careerQueryInput) careerQueryInput.value = q;
         saveRecentCareerQuery(q);
-        renderCareerModal();
+        renderCareerModal({ scanFx: true });
       });
     });
   }
@@ -2752,7 +2783,7 @@
           b.setAttribute('aria-selected', String(isAct));
         });
         if (careerScrollBody) careerScrollBody.scrollTop = 0;
-        renderCareerModal();
+        renderCareerModal({ scanFx: true });
       });
     });
   }
