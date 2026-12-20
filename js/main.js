@@ -2681,10 +2681,10 @@
     if (mSaramin) {
       return `https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=${mSaramin[1]}`;
     }
-    // 인크루트: HTTP/2 오류를 일으키는 &src=etc*search 제거 후 깔끔한 공고 번호 주소로 정규화
+    // 인크루트: job.incruit.com의 HTTP/2 오류 우회 → 정상 응답(200)하는 m.incruit.com 공고 직통 주소 사용
     const mIncruit = clean.match(/incruit\.com[\s\S]*?job=(\d+)/i);
     if (mIncruit) {
-      return `https://job.incruit.com/jobdb_info/jobpost.asp?job=${mIncruit[1]}`;
+      return `https://m.incruit.com/jobdb_info/jobpost.asp?job=${mIncruit[1]}`;
     }
     return clean;
   }
@@ -2978,6 +2978,45 @@
     }
   }
 
+  const careerFxRafs = [];
+  const careerFxTimers = [];
+
+  function runCareerModalFX() {
+    stopPoolFX(careerFxRafs, careerFxTimers, careerModal);
+    if (prefersReducedMotion || !careerModalShell) return;
+    syncWireframes(careerModalShell);
+    const fxOpts = { rafPool: careerFxRafs, timerPool: careerFxTimers };
+
+    careerModalShell.classList.remove('is-booting', 'is-drawing');
+    void careerModalShell.offsetWidth;
+    careerModalShell.classList.add('is-booting', 'is-drawing');
+
+    const tagEl = document.getElementById('career-modal-tag');
+    const titleEl = document.getElementById('career-modal-title');
+    const subEl = document.getElementById('career-modal-subtitle');
+
+    if (tagEl) {
+      const txt = tagEl.dataset.finalText || tagEl.textContent;
+      tagEl.dataset.finalText = txt;
+      scrambleDecode(tagEl, txt, { ...fxOpts, duration: 950, delay: 40, mode: 'cipher' });
+    }
+    if (careerUpdatedMeta) {
+      const txt = careerUpdatedMeta.dataset.finalText || careerUpdatedMeta.textContent;
+      careerUpdatedMeta.dataset.finalText = txt;
+      scrambleDecode(careerUpdatedMeta, txt, { ...fxOpts, duration: 980, delay: 160, mode: 'cipher' });
+    }
+    if (titleEl) {
+      const txt = titleEl.dataset.finalText || titleEl.textContent;
+      titleEl.dataset.finalText = txt;
+      scrambleDecode(titleEl, txt, { ...fxOpts, duration: 1100, delay: 260, mode: 'cipher' });
+    }
+    if (subEl) {
+      const txt = subEl.dataset.finalText || subEl.textContent;
+      subEl.dataset.finalText = txt;
+      typewriterStream(subEl, txt, { ...fxOpts, duration: 1550, delay: 560 });
+    }
+  }
+
   function openCareerModal() {
     if (!careerModal) return;
     closeCareerDropdowns();
@@ -2985,13 +3024,7 @@
     if (careerScrollBody) careerScrollBody.scrollTop = 0;
     syncModalState();
     renderCareerModal();
-    if (careerModalShell) {
-      careerModalShell.classList.remove('is-booting', 'is-drawing');
-      syncWireframes(careerModalShell);
-      window.requestAnimationFrame(() => {
-        careerModalShell.classList.add('is-booting', 'is-drawing');
-      });
-    }
+    runCareerModalFX();
     if (careerQueryInput) {
       careerQueryInput.focus();
     } else if (careerModalClose) {
@@ -3001,6 +3034,7 @@
 
   function closeCareerModal() {
     if (!careerModal || careerModal.hidden) return;
+    stopPoolFX(careerFxRafs, careerFxTimers, careerModal);
     closeCareerDropdowns();
     if (careerModalShell) careerModalShell.classList.remove('is-booting', 'is-drawing');
     careerModal.hidden = true;
