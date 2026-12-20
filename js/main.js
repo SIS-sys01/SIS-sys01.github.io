@@ -2885,6 +2885,40 @@
         return;
       }
 
+      // 점핏은 IT 전용 플랫폼이라 비IT 검색어에 엉뚱한 개발자 공고를 기본 반환할 수 있어 검색어 일치 검증 적용
+      const rawQClean = String((t && t.rawQ) || '').trim().toLowerCase();
+      if (rawQClean && data.bySource && Array.isArray(data.bySource['점핏'])) {
+        const aliasMap = {
+          파이썬: ['python', '파이썬'],
+          자바: ['java', '자바'],
+          리액트: ['react', '리액트'],
+          프론트엔드: ['front', '프론트'],
+          백엔드: ['back', '백엔드', '서버'],
+          데이터: ['data', '데이터', 'sql', '분석'],
+          보안: ['security', '보안'],
+          클라우드: ['cloud', 'aws', '클라우드'],
+          디자인: ['design', 'ui', 'ux', '디자인'],
+          인공지능: ['ai', 'llm', 'ml', '인공지능']
+        };
+        const tokens = rawQClean.split(/\s+/).filter((w) => w.length >= 2);
+        const matchList = [];
+        tokens.forEach((tok) => {
+          matchList.push(tok);
+          Object.keys(aliasMap).forEach((k) => {
+            if (tok.includes(k)) matchList.push(...aliasMap[k]);
+          });
+        });
+        const isJumpitRelevant = (it) => {
+          if (matchList.length === 0) return true;
+          const hay = `${it.title || ''} ${it.company || ''} ${it.condition || ''}`.toLowerCase();
+          return matchList.some((m) => hay.includes(m));
+        };
+        const filteredJumpit = data.bySource['점핏'].filter(isJumpitRelevant);
+        data.bySource['점핏'] = filteredJumpit;
+        if (data.sourceCounts) data.sourceCounts['점핏'] = filteredJumpit.length;
+        data.items = data.items.filter((it) => it.source !== '점핏' || isJumpitRelevant(it));
+      }
+
       liveCareerPayload = data;
       liveCareerTerms = t;
       liveCareerChannels = channels;

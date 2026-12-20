@@ -658,6 +658,32 @@ function fetchJumpitJobs(cleanQ, regions, limit) {
 
     const json = JSON.parse(resp.getContentText('UTF-8'));
     const list = (json && json.result && json.result.positions) || [];
+    const qLow = String(cleanQ || '').trim().toLowerCase();
+    const qTokens = qLow.split(/\s+/).filter((w) => w.length >= 2);
+    const aliasMap = {
+      파이썬: ['python', '파이썬'],
+      자바: ['java', '자바'],
+      리액트: ['react', '리액트'],
+      프론트엔드: ['front', '프론트'],
+      백엔드: ['back', '백엔드', '서버'],
+      데이터: ['data', '데이터', 'sql', '분석'],
+      보안: ['security', '보안'],
+      클라우드: ['cloud', 'aws', '클라우드'],
+      디자인: ['design', 'ui', 'ux', '디자인'],
+      인공지능: ['ai', 'llm', 'ml', '인공지능']
+    };
+    const matchTerms = [];
+    for (let ti = 0; ti < qTokens.length; ti++) {
+      const tok = qTokens[ti];
+      matchTerms.push(tok);
+      const keys = Object.keys(aliasMap);
+      for (let ki = 0; ki < keys.length; ki++) {
+        if (tok.indexOf(keys[ki]) !== -1) {
+          Array.prototype.push.apply(matchTerms, aliasMap[keys[ki]]);
+        }
+      }
+    }
+
     for (let i = 0; i < list.length && allFallback.length < limit; i++) {
       const p = list[i];
       if (!p || !p.id) continue;
@@ -673,6 +699,11 @@ function fetchJumpitJobs(cleanQ, regions, limit) {
       const cond = [locs, careerStr, stacks, p.celebration ? '축하금 ' + p.celebration + '만' : '']
         .filter(Boolean)
         .join(' · ');
+      // 점핏은 IT 전용 사이트라 비IT 검색어에 무관한 개발자 공고를 기본 반환할 수 있어 일치 항목만 채택
+      if (matchTerms.length > 0) {
+        const relHay = (title + ' ' + String(p.jobCategory || '') + ' ' + stacks + ' ' + company).toLowerCase();
+        if (!matchTerms.some((m) => relHay.indexOf(m) !== -1)) continue;
+      }
       const entry = {
         source: '점핏',
         company: company,
