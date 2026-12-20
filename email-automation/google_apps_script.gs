@@ -405,8 +405,16 @@ function fetchWork24Jobs(cleanQ, regions, exps, limit) {
     }
     const wLocs = (regions || []).map((r) => WORK24_REGION_CODES[r]).filter(Boolean);
     if (wLocs.length > 0) parts.push('region=' + wLocs.join(','));
-    if ((exps || []).indexOf('신입') !== -1) parts.push('careerTypes=N');
-    if ((exps || []).indexOf('학력무관') !== -1) parts.push('education=00');
+    const wCareers = [];
+    if ((exps || []).indexOf('신입') !== -1) wCareers.push('N');
+    if ((exps || []).indexOf('경력') !== -1) wCareers.push('E');
+    if (wCareers.length > 0) parts.push('careerTypes=' + wCareers.join(','));
+    const wEdus = [];
+    if ((exps || []).indexOf('학력무관') !== -1) wEdus.push('00');
+    if ((exps || []).indexOf('고졸') !== -1) wEdus.push('03');
+    if ((exps || []).indexOf('초대졸') !== -1) wEdus.push('04');
+    if ((exps || []).indexOf('대졸') !== -1) wEdus.push('05');
+    if (wEdus.length > 0) parts.push('education=' + wEdus.join(','));
     if ((exps || []).indexOf('정규직') !== -1) parts.push('empTpGbcd=10');
 
     const url = 'https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do?' + parts.join('&');
@@ -688,8 +696,16 @@ function fetchSaraminJobs(cleanQ, regions, exps, limit) {
     const parts = ['searchType=search'];
     if (cleanQ) parts.push('searchword=' + encodeURIComponent(cleanQ));
     if (locCodes.length > 0) parts.push('loc_mcd=' + locCodes.join(','));
-    if ((exps || []).indexOf('신입') !== -1) parts.push('exp_cd=1');
+    const expCodes = [];
+    if ((exps || []).indexOf('신입') !== -1) expCodes.push('1');
+    if ((exps || []).indexOf('경력') !== -1) expCodes.push('2');
+    if (expCodes.length > 0) parts.push('exp_cd=' + expCodes.join(','));
     if ((exps || []).indexOf('학력무관') !== -1) parts.push('edu_none=y');
+    const eduCodes = [];
+    if ((exps || []).indexOf('고졸') !== -1) eduCodes.push('1');
+    if ((exps || []).indexOf('초대졸') !== -1) eduCodes.push('2');
+    if ((exps || []).indexOf('대졸') !== -1) eduCodes.push('3');
+    if (eduCodes.length > 0) parts.push('edu_lv=' + eduCodes.join(','));
     const jobTypes = [];
     if ((exps || []).indexOf('정규직') !== -1) jobTypes.push('1');
     if ((exps || []).indexOf('계약직') !== -1) jobTypes.push('2');
@@ -758,7 +774,13 @@ function scoreLiveJobItem(item, cleanQ, regions, exps) {
     if (regions[i] && bodyLow.indexOf(regions[i].toLowerCase()) !== -1) sc += 10;
   }
   for (let i = 0; i < (exps || []).length; i++) {
-    if (exps[i] && bodyLow.indexOf(exps[i].toLowerCase()) !== -1) sc += 10;
+    const ex = exps[i];
+    if (!ex) continue;
+    if (ex === '고졸' && /(고졸|고등학교|학력무관)/.test(bodyLow)) sc += 12;
+    else if (ex === '초대졸' && /(초대졸|전문대|2,3년|학력무관)/.test(bodyLow)) sc += 12;
+    else if (ex === '대졸' && /(대졸|4년제|석사|박사|학력무관)/.test(bodyLow)) sc += 12;
+    else if (ex === '경력' && /경력/.test(bodyLow)) sc += 10;
+    else if (bodyLow.indexOf(ex.toLowerCase()) !== -1) sc += 10;
   }
   return sc;
 }

@@ -2480,8 +2480,16 @@
     }
     const wLocs = physicalRegions.map((r) => WORK24_LOC_MAP[r]).filter(Boolean);
     if (wLocs.length) wParts.push(`region=${wLocs.join(',')}`);
-    if (t.exps.includes('신입')) wParts.push('careerTypes=N');
-    if (t.exps.includes('학력무관')) wParts.push('education=00');
+    const wCareers = [];
+    if (t.exps.includes('신입')) wCareers.push('N');
+    if (t.exps.includes('경력')) wCareers.push('E');
+    if (wCareers.length) wParts.push(`careerTypes=${wCareers.join(',')}`);
+    const wEdus = [];
+    if (t.exps.includes('학력무관')) wEdus.push('00');
+    if (t.exps.includes('고졸')) wEdus.push('03');
+    if (t.exps.includes('초대졸')) wEdus.push('04');
+    if (t.exps.includes('대졸')) wEdus.push('05');
+    if (wEdus.length) wParts.push(`education=${wEdus.join(',')}`);
     if (t.exps.includes('정규직')) wParts.push('empTpGbcd=10');
     const work24Url = `https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do?${wParts.join('&')}`;
 
@@ -2498,8 +2506,16 @@
     if (rawQ) sParts.push(`searchword=${encRaw}`);
     const sLocs = physicalRegions.map((r) => SARAMIN_LOC_MAP[r]).filter(Boolean);
     if (sLocs.length) sParts.push(`loc_mcd=${sLocs.join(',')}`);
-    if (t.exps.includes('신입')) sParts.push('exp_cd=1');
+    const sExps = [];
+    if (t.exps.includes('신입')) sExps.push('1');
+    if (t.exps.includes('경력')) sExps.push('2');
+    if (sExps.length) sParts.push(`exp_cd=${sExps.join(',')}`);
     if (t.exps.includes('학력무관')) sParts.push('edu_none=y');
+    const sEdus = [];
+    if (t.exps.includes('고졸')) sEdus.push('1');
+    if (t.exps.includes('초대졸')) sEdus.push('2');
+    if (t.exps.includes('대졸')) sEdus.push('3');
+    if (sEdus.length) sParts.push(`edu_lv=${sEdus.join(',')}`);
     const sTypes = [];
     if (t.exps.includes('정규직')) sTypes.push('1');
     if (t.exps.includes('계약직')) sTypes.push('2');
