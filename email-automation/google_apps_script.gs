@@ -397,7 +397,9 @@ function fetchWork24Jobs(cleanQ, regions, exps, limit) {
       'keywordWantedTitle=Y',
       'keywordBusiNm=Y',
       'keywordJobCont=Y',
-      'keywordStaAreaNm=Y'
+      'keywordStaAreaNm=Y',
+      'sortField=DATE',
+      'sortOrderBy=DESC'
     ];
     if (cleanQ) {
       parts.push('srcKeyword=' + encodeURIComponent(cleanQ));
@@ -448,6 +450,7 @@ function fetchWork24Jobs(cleanQ, regions, exps, limit) {
       const fullUrl = 'https://www.work24.go.kr' + mAuth[1].replace(/&amp;/g, '&');
       const condRaw = tds.length >= 2 ? tds[1] : '';
       const dateRaw = tds.length >= 3 ? tds[2] : '';
+      const mReg = dateRaw.match(/등록일\s*:\s*(\d{4}-\d{2}-\d{2})/);
       const mClose = dateRaw.match(/마감일\s*:\s*([0-9\-채용시까지\s]+)/);
       const deadline = mClose ? mClose[1].trim() : (dateRaw.indexOf('채용시') !== -1 ? '채용 시까지' : '상세 확인');
 
@@ -457,6 +460,7 @@ function fetchWork24Jobs(cleanQ, regions, exps, limit) {
         title: title,
         condition: condRaw.slice(0, 120),
         deadline: deadline,
+        postedDate: mReg ? mReg[1] : '',
         url: fullUrl
       });
     }
@@ -500,6 +504,8 @@ function fetchGoJobs(cleanQ, regions, limit) {
       while ((mt = tdRe.exec(tr)) !== null) tds.push(decodeHtmlEntities(mt[1]));
 
       const company = tds.length >= 3 ? tds[2] : '국가·지자체 기관';
+      const regDateRaw = tds.length >= 4 ? tds[3] : '';
+      const mRegGo = regDateRaw.match(/(\d{4})[.\-](\d{2})[.\-](\d{2})/);
       const deadline = tds.length >= 5 ? tds[4] : '상세 확인';
       const entry = {
         source: '나라일터',
@@ -507,6 +513,7 @@ function fetchGoJobs(cleanQ, regions, limit) {
         title: title,
         condition: '국가·지자체 공공채용 · ' + company,
         deadline: deadline,
+        postedDate: mRegGo ? mRegGo[1] + '-' + mRegGo[2] + '-' + mRegGo[3] : '',
         url: 'https://www.gojobs.go.kr/apmView.do?empmnsn=' + empmnsn + '&menuNo=401'
       };
       allFallback.push(entry);
@@ -559,6 +566,8 @@ function fetchJobAlioJobs(cleanQ, regions, limit) {
       const company = tds.length >= 4 && tds[3] ? tds[3] : '공공기관';
       const regionTxt = tds.length >= 5 ? tds[4] : '';
       const empType = tds.length >= 6 ? tds[5] : '';
+      const regAlioRaw = tds.length >= 7 ? tds[6] : '';
+      const mRegAlio = regAlioRaw.match(/(\d{4})[.\-](\d{2})[.\-](\d{2})/);
       const deadlineTxt = tds.length >= 8 && tds[7] ? tds[7] : '상세 확인';
       const condParts = ['공공기관 채용'];
       if (regionTxt) condParts.push(regionTxt);
@@ -569,6 +578,7 @@ function fetchJobAlioJobs(cleanQ, regions, limit) {
         title: title,
         condition: condParts.join(' · ').slice(0, 100),
         deadline: deadlineTxt,
+        postedDate: mRegAlio ? mRegAlio[1] + '-' + mRegAlio[2] + '-' + mRegAlio[3] : '',
         url: 'https://job.alio.go.kr/recruitview.do?idx=' + idx
       };
       allFallback.push(entry);
@@ -583,117 +593,14 @@ function fetchJobAlioJobs(cleanQ, regions, limit) {
   return items.length > 0 ? items.slice(0, limit) : allFallback.slice(0, limit);
 }
 
-const CLEANEYE_SIDO_NAMES = {
-  '007001': '서울',
-  '007002': '부산',
-  '007003': '대구',
-  '007004': '인천',
-  '007005': '광주',
-  '007006': '대전',
-  '007007': '울산',
-  '007008': '경기',
-  '007009': '강원',
-  '007010': '충북',
-  '007011': '충남',
-  '007012': '전북',
-  '007013': '전남',
-  '007014': '경북',
-  '007015': '경남',
-  '007016': '제주',
-  '007017': '세종'
-};
-
-function fetchCleaneyeJobs(cleanQ, regions, limit) {
-  const matched = [];
-  const nationalFallback = [];
-  const regionOnlyFallback = [];
-  try {
-    const physRegions = (regions || []).filter((r) => r !== '온라인');
-    const qLow = String(cleanQ || '').trim().toLowerCase();
-    const qTokens = qLow.split(/\s+/).filter((w) => w.length >= 2);
-
-    // 행정안전부 클린아이 잡플러스 접수 중 공고 1~8페이지(최신 80건) 병렬 조회
-    const reqs = [];
-    for (let p = 1; p <= 8; p++) {
-      reqs.push({
-        url: 'https://job.cleaneye.go.kr/user/selectYpRecruitment.do',
-        method: 'post',
-        payload: { status: '709001', pageIndex: String(p) },
-        muteHttpExceptions: true,
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-          'X-Requested-With': 'XMLHttpRequest'
-        }
-      });
-    }
-    const resps = UrlFetchApp.fetchAll(reqs);
-    const seenIds = {};
-
-    for (let rIdx = 0; rIdx < resps.length; rIdx++) {
-      const resp = resps[rIdx];
-      if (!resp || resp.getResponseCode() !== 200) continue;
-      let json = null;
-      try {
-        json = JSON.parse(resp.getContentText('UTF-8'));
-      } catch (e) {
-        continue;
-      }
-      const list = (json && json.list) || [];
-      for (let i = 0; i < list.length; i++) {
-        const x = list[i];
-        if (!x || !x.empyear || !x.ypEntId || !x.entSeq) continue;
-        const uid = x.empyear + '_' + x.ypEntId + '_' + x.entSeq;
-        if (seenIds[uid]) continue;
-        seenIds[uid] = true;
-
-        const sidoName = CLEANEYE_SIDO_NAMES[x.sidoCd] || '전국';
-        const company = String(x.entName || '지방공공기관').trim();
-        const title = String(x.entTitle || '').trim();
-        const endDate = x.pubEndDate ? '~ ' + String(x.pubEndDate).trim() : '접수 중';
-        const entry = {
-          source: '잡플러스',
-          company: company,
-          title: title,
-          condition: ('지자체·지방공공기관 · ' + sidoName + (x.localYn === 'Y' ? ' · 지역제한' : '')).slice(0, 100),
-          deadline: endDate,
-          url:
-            'https://job.cleaneye.go.kr/user/ypCareersData.do?empyear=' +
-            encodeURIComponent(x.empyear) +
-            '&ypEntId=' +
-            encodeURIComponent(x.ypEntId) +
-            '&entSeq=' +
-            encodeURIComponent(x.entSeq)
-        };
-
-        const hay = (company + ' ' + title + ' ' + sidoName).toLowerCase();
-        const regOk = physRegions.length === 0 || physRegions.indexOf(sidoName) !== -1;
-        const qOk =
-          qTokens.length === 0 ||
-          (qLow && hay.indexOf(qLow) !== -1) ||
-          qTokens.some((tok) => hay.indexOf(tok) !== -1);
-
-        if (regOk && qOk) {
-          matched.push(entry);
-        } else if (qOk) {
-          nationalFallback.push(entry);
-        } else if (regOk && qTokens.length === 0) {
-          regionOnlyFallback.push(entry);
-        }
-      }
-    }
-  } catch (err) {
-    Logger.log('Cleaneye fetch error: ' + err);
-  }
-  if (matched.length > 0) return matched.slice(0, limit);
-  if (nationalFallback.length > 0) return nationalFallback.slice(0, limit);
-  return regionOnlyFallback.slice(0, limit);
-}
+// 잡플러스(job.cleaneye.go.kr)는 해외 Apps Script 서버 접속을 60초간 차단하여 제외하고
+// 100% 초고속 정상 응답 4대 채널(고용24 · 나라일터 · 잡알리오 · 사람인)만 유지합니다.
 
 function fetchSaraminJobs(cleanQ, regions, exps, limit) {
   const items = [];
   try {
     const locCodes = (regions || []).map((r) => SARAMIN_REGION_CODES[r]).filter(Boolean);
-    const parts = ['searchType=search'];
+    const parts = ['searchType=search', 'sort=RD'];
     if (cleanQ) parts.push('searchword=' + encodeURIComponent(cleanQ));
     if (locCodes.length > 0) parts.push('loc_mcd=' + locCodes.join(','));
     const expCodes = [];
@@ -791,30 +698,34 @@ function scoreLiveJobItem(item, cleanQ, regions, exps) {
   return sc;
 }
 
+function parseIsoDateNum(str) {
+  const m = String(str || '').match(/(\d{4})[.\-](\d{2})[.\-](\d{2})/);
+  return m ? Number(m[1] + m[2] + m[3]) : 0;
+}
+
 /**
- * 실시간 채용 공고 5대 통합 스캔: 고용24 · 나라일터 · 잡알리오 · 잡플러스(클린아이) · 사람인
- * - 100% 실시간 수집 + 모든 브라우저 정상 열림 검증 채널만 유지
+ * 실시간 채용 공고 4대 통합 스캔: 고용24 · 나라일터 · 잡알리오 · 사람인
+ * - 최신 등록 공고일수록 상위에 노출되도록 등록일 내림차순 + 채널별 최신순 교차 정렬
  */
 function searchLiveJobs(query, regions, exps) {
   const cleanQ = String(query || '').trim();
   const w24 = fetchWork24Jobs(cleanQ, regions, exps, 16);
   const goj = fetchGoJobs(cleanQ, regions, 14);
   const alio = fetchJobAlioJobs(cleanQ, regions, 14);
-  const cln = fetchCleaneyeJobs(cleanQ, regions, 14);
   const sr = fetchSaraminJobs(cleanQ, regions, exps, 18);
 
   const bySource = {
     '고용24': w24,
     '나라일터': goj,
     '잡알리오': alio,
-    '잡플러스': cln,
     '사람인': sr
   };
 
-  // 전체 추천(all): 5개 채널 공고를 중복 제거 후 검색자 중요도 점수 순으로 공정하게 정렬
+  // 전체 최신순: 각 채널 최신 등록일(postedDate) 내림차순 -> 동일/미표기 시 각 사이트 최신순 순위 교차 배치
+  const todayNum = Number(Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd'));
   const merged = [];
   const seenKeys = {};
-  const orderedSources = [w24, goj, alio, cln, sr];
+  const orderedSources = [w24, goj, alio, sr];
   for (let s = 0; s < orderedSources.length; s++) {
     const arr = orderedSources[s];
     for (let i = 0; i < arr.length; i++) {
@@ -822,20 +733,30 @@ function searchLiveJobs(query, regions, exps) {
       const key = (it.company + '|' + it.title).replace(/[^가-힣a-zA-Z0-9]/g, '').toLowerCase().slice(0, 28);
       if (seenKeys[key]) continue;
       seenKeys[key] = true;
+      const dNum = parseIsoDateNum(it.postedDate) || todayNum;
       merged.push({
         source: it.source,
         company: it.company,
         title: it.title,
         condition: it.condition,
         deadline: it.deadline,
+        postedDate: it.postedDate || '',
         url: it.url,
-        _score: scoreLiveJobItem(it, cleanQ, regions, exps)
+        _dateNum: dNum,
+        _rank: i,
+        _srcOrd: s
       });
     }
   }
-  merged.sort((a, b) => b._score - a._score);
-  const rankedAll = merged.slice(0, 36).map((x) => {
-    delete x._score;
+  merged.sort((a, b) => {
+    if (b._dateNum !== a._dateNum) return b._dateNum - a._dateNum;
+    if (a._rank !== b._rank) return a._rank - b._rank;
+    return a._srcOrd - b._srcOrd;
+  });
+  const latestAll = merged.slice(0, 36).map((x) => {
+    delete x._dateNum;
+    delete x._rank;
+    delete x._srcOrd;
     return x;
   });
 
@@ -843,15 +764,14 @@ function searchLiveJobs(query, regions, exps) {
     ok: true,
     mode: 'jobs',
     query: cleanQ,
-    count: rankedAll.length,
+    count: latestAll.length,
     sourceCounts: {
       '고용24': w24.length,
       '나라일터': goj.length,
       '잡알리오': alio.length,
-      '잡플러스': cln.length,
       '사람인': sr.length
     },
-    items: rankedAll,
+    items: latestAll,
     bySource: bySource
   };
 }
@@ -925,6 +845,7 @@ function fetchWork24HrdCourses(cleanQ, regions, onlineOnly, limit) {
         title: title,
         condition: period + costStr,
         deadline: mDate ? '개강 ' + mDate[1].slice(5) : '모집중',
+        startDate: mDate ? mDate[1] : '',
         url: detUrl
       });
     }
@@ -960,13 +881,19 @@ function searchLiveTrainings(query, regions) {
       seen[it.url] = true;
       merged.push({
         ...it,
-        _score: scoreLiveJobItem(it, cleanQ, regions, [])
+        _startNum: parseIsoDateNum(it.startDate) || 99999999,
+        _rank: i
       });
     }
   }
-  merged.sort((a, b) => b._score - a._score);
-  const rankedAll = merged.slice(0, 24).map((x) => {
-    delete x._score;
+  // 가장 최근·가까운 개강일 순으로 정렬 (최신 개강 과정 우선)
+  merged.sort((a, b) => {
+    if (a._startNum !== b._startNum) return a._startNum - b._startNum;
+    return a._rank - b._rank;
+  });
+  const latestAll = merged.slice(0, 24).map((x) => {
+    delete x._startNum;
+    delete x._rank;
     return x;
   });
 
@@ -974,12 +901,12 @@ function searchLiveTrainings(query, regions) {
     ok: true,
     mode: 'trainings',
     query: cleanQ,
-    count: rankedAll.length,
+    count: latestAll.length,
     sourceCounts: {
       '고용24 국비': finalHrd.length,
       'K-디지털 온라인': kdigItems.length
     },
-    items: rankedAll,
+    items: latestAll,
     bySource: bySource
   };
 }

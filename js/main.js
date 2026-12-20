@@ -2533,9 +2533,7 @@
     const incruitUrl = rawQ
       ? `https://search.incruit.com/list/search.asp?col=job&kw=${encRaw}`
       : 'https://job.incruit.com/jobdb_list/searchjob.asp';
-    const cleaneyeUrl = 'https://job.cleaneye.go.kr/user/ypRecruitment.do';
-
-    // 국가 공인 고용24 최우선 -> 공공(나라일터·잡알리오·잡플러스) -> 민간(사람인) : 100% 실시간·정상 열림 검증 5대 채널
+    // 국가 공인 고용24 최우선 -> 공공(나라일터·잡알리오) -> 민간(사람인) : 100% 초고속·정상 열림 검증 4대 채널
     return [
       {
         id: '고용24',
@@ -2545,7 +2543,7 @@
         badge: '국가 공인',
         queryPreview: `${t.displayRegion} · ${rawQ || '전체 공고'}`,
         url: work24Url,
-        memo: '고용노동부·한국고용정보원 국가 공식 통합 채용망입니다. 구인인증번호가 검증된 공신력 있는 공고를 실시간 조회합니다.'
+        memo: '고용노동부·한국고용정보원 국가 공식 통합 채용망입니다. 전국 시·군·구 일자리센터 연계 공고를 최신순으로 조회합니다.'
       },
       {
         id: '나라일터',
@@ -2555,7 +2553,7 @@
         badge: '국가·지자체',
         queryPreview: rawQ ? `공공 · ${rawQ}` : '국가·지자체 채용',
         url: gojobsUrl,
-        memo: '인사혁신처 운영 중앙부처·지자체·보건소·공공기관 경력경쟁·공무직 공고를 실시간 조회합니다.'
+        memo: '인사혁신처 운영 중앙부처·지자체·보건소·공공기관 경력경쟁·공무직 공고를 최신순으로 조회합니다.'
       },
       {
         id: '잡알리오',
@@ -2565,17 +2563,7 @@
         badge: '국가 공기업',
         queryPreview: rawQ ? `공기업 · ${rawQ}` : '공공기관 공고',
         url: jobalioUrl,
-        memo: '기획재정부 운영 전국 공기업·준정부기관 정규직 및 체험형 인턴 공식 공고를 실시간 조회합니다.'
-      },
-      {
-        id: '잡플러스',
-        name: '클린아이 잡플러스',
-        label: '🟡 잡플러스',
-        live: true,
-        badge: '지자체·지방공기업',
-        queryPreview: rawQ ? `지방공공 · ${rawQ}` : '지자체·지방공기업',
-        url: cleaneyeUrl,
-        memo: '행정안전부 운영 전국 17개 시·도 지방공기업(교통공사·시설관리공단)과 출자·출연기관(일자리재단·연구원) 채용을 실시간 조회합니다.'
+        memo: '기획재정부 운영 전국 공기업·준정부기관 정규직 및 체험형 인턴 공식 공고를 최신순으로 조회합니다.'
       },
       {
         id: '사람인',
@@ -2585,7 +2573,7 @@
         badge: '민간 대형',
         queryPreview: `${t.displayRegion} · ${rawQ || '전체'}`,
         url: saraminUrl,
-        memo: '선택한 복수 지역(loc_mcd)과 학력·경력·고용형태 코드가 적용된 사람인 공고를 실시간 조회합니다.'
+        memo: '선택한 복수 지역(loc_mcd)과 학력·경력·고용형태 코드가 적용된 사람인 공고를 최신 등록순으로 조회합니다.'
       }
     ];
   }
@@ -2693,7 +2681,7 @@
     const totalCount = payload && Array.isArray(payload.items) ? payload.items.length : 0;
     const allBtn = `
       <button type="button" class="career-cat-btn ${activeCareerChannel === 'ALL' ? 'is-active' : ''}" data-cat-id="ALL">
-        <span>🌐 전체 추천</span>
+        <span>🌐 전체 최신순</span>
         ${payload ? `<span class="career-cat-cnt">(${totalCount})</span>` : ''}
       </button>
     `;
@@ -2747,12 +2735,12 @@
       const liveSummary =
         activeCareerTab === 'trainings'
           ? '고용24 국비 · K-디지털 온라인'
-          : '고용24 · 나라일터 · 잡알리오 · 잡플러스 · 사람인';
+          : '고용24 · 나라일터 · 잡알리오 · 사람인';
       careerTableWrap.innerHTML =
         catBarHtml +
         `<div class="career-direct-panel">
           <h4>검색어와 지역·조건을 고른 뒤 [🔍 스캔]을 눌러보세요</h4>
-          <p><strong>🌐 전체 추천</strong>에서는 <strong>${liveSummary}</strong>의 정보를 중요도 순으로 통합해 보여드리며, 위 카테고리 탭을 눌러 원하는 사이트 정보만 따로 모아볼 수도 있습니다.</p>
+          <p><strong>🌐 전체 최신순</strong>에서는 <strong>${liveSummary}</strong>의 정보를 <strong>최신 공고 순</strong>으로 통합해 보여드리며, 위 카테고리 탭을 눌러 원하는 사이트 정보만 따로 모아볼 수도 있습니다.</p>
           ${targetCh ? `<a href="${escapeHtml(targetCh.url)}" target="_blank" rel="noopener noreferrer" class="career-link-btn">${escapeHtml(targetCh.name)} 공식 사이트 바로 열기 ↗</a>` : ''}
         </div>`;
       bindCareerCategoryEvents(t, channels, payload);
@@ -2775,7 +2763,7 @@
            <a href="${escapeHtml(activeCh.url)}" target="_blank" rel="noopener noreferrer" class="career-link-btn">${escapeHtml(activeCh.name)} 전체 보기 ↗</a>
          </div>`
       : `<div class="career-tab-subbar">
-           <span><strong>🌐 전체 추천</strong> · 검색어 일치도·급여/조건 명시·공신력 순 통합 정렬 (<strong>${list.length}건</strong>)</span>
+           <span><strong>🌐 전체 최신순</strong> · ${activeCareerTab === 'trainings' ? '가장 가까운 최신 개강 과정 순' : '최신 등록 공고 순'} 통합 정렬 (<strong>${list.length}건</strong>)</span>
            <span>원하는 사이트 탭을 누르면 해당 사이트 정보만 모아봅니다</span>
          </div>`;
 
@@ -2805,7 +2793,10 @@
               <div class="career-job-title">${escapeHtml(item.title || '')}</div>
             </td>
             <td>${escapeHtml(item.condition || '-')}</td>
-            <td><span class="career-dday-pill is-open">${escapeHtml(item.deadline || '확인')}</span></td>
+            <td>
+              <span class="career-dday-pill is-open">${escapeHtml(item.deadline || '확인')}</span>
+              ${item.postedDate ? `<div style="font-size:0.68rem;color:#94a3b8;margin-top:3px;">등록 ${escapeHtml(item.postedDate.slice(5))}</div>` : ''}
+            </td>
             <td>
               <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="career-link-btn">공고 열기 ↗</a>
             </td>
