@@ -2566,6 +2566,26 @@
         memo: '선택한 복수 지역(loc_mcd)과 신입·학력무관·정규직 코드가 적용된 사람인 공고를 실시간 조회합니다.'
       },
       {
+        id: '인크루트',
+        name: '인크루트',
+        label: '🟧 인크루트',
+        live: true,
+        badge: '공채·대기업',
+        queryPreview: rawQ || '전체 공채',
+        url: incruitUrl,
+        memo: '선택한 검색어 기준 인크루트 공채·직무 채용 공고를 실시간 조회합니다.'
+      },
+      {
+        id: '원티드',
+        name: '원티드',
+        label: '💠 원티드',
+        live: true,
+        badge: 'IT·전문직',
+        queryPreview: rawQ || '전체 포지션',
+        url: wantedUrl,
+        memo: 'IT·개발·기획·디자인·HR 전문 포지션을 원티드 공식 API로 실시간 조회합니다.'
+      },
+      {
         id: '잡코리아',
         name: '잡코리아',
         label: '🟦 잡코리아 ↗',
@@ -2574,26 +2594,6 @@
         queryPreview: `${t.displayRegion} · ${rawQ || '전체'}`,
         url: jobkoreaUrl,
         memo: '잡코리아는 보안 정책상 외부 서버 자동 수집을 차단하고 있어, 선택한 복수 지역(local)과 검색어가 자동 세팅된 잡코리아 공식 검색 화면으로 즉시 연결합니다.'
-      },
-      {
-        id: '인크루트',
-        name: '인크루트',
-        label: '인크루트 ↗',
-        live: false,
-        badge: '공식 직통',
-        queryPreview: rawQ || '전체 공채',
-        url: incruitUrl,
-        memo: '선택한 검색어가 자동 적용된 인크루트 공채·직무 채용 공식 화면으로 즉시 연결합니다.'
-      },
-      {
-        id: '원티드',
-        name: '원티드',
-        label: '원티드 ↗',
-        live: false,
-        badge: 'IT·전문직',
-        queryPreview: rawQ || '전체 포지션',
-        url: wantedUrl,
-        memo: 'IT·개발·기획·디자인·HR 전문 포지션이 모인 원티드 공식 검색 화면으로 즉시 연결합니다.'
       }
     ];
   }
@@ -2698,7 +2698,7 @@
     const catBarHtml = renderCareerCategoryBar(channels, payload);
     const activeCh = channels.find((c) => c.id === activeCareerChannel);
 
-    // 1) 직통 전용 채널(잡코리아·인크루트·원티드·NCS·수강후기) 클릭 시 대기 0초로 즉시 안내 패널 표시
+    // 1) 직통 전용 채널(잡코리아·NCS·수강후기) 클릭 시 대기 0초로 즉시 안내 패널 표시
     if (activeCh && !activeCh.live) {
       careerTableWrap.innerHTML =
         catBarHtml +
@@ -2724,11 +2724,15 @@
     // 3) 아직 스캔 전 초기 화면 (채널 안내 + 바로 스캔 유도)
     if (!payload) {
       const targetCh = activeCh || channels[0];
+      const liveSummary =
+        activeCareerTab === 'trainings'
+          ? '고용24 국비 · 큐넷 자격'
+          : '고용24 · 나라일터 · 잡알리오 · 사람인 · 인크루트 · 원티드';
       careerTableWrap.innerHTML =
         catBarHtml +
         `<div class="career-direct-panel">
           <h4>검색어와 지역·조건을 고른 뒤 [🔍 스캔]을 눌러보세요</h4>
-          <p><strong>🌐 전체 추천</strong>에서는 <strong>고용24 · 나라일터 · 잡알리오 · 사람인</strong>의 공고를 중요도 순으로 통합해 보여드리며, 위 카테고리 탭을 눌러 원하는 사이트 정보만 따로 모아볼 수도 있습니다.</p>
+          <p><strong>🌐 전체 추천</strong>에서는 <strong>${liveSummary}</strong>의 정보를 중요도 순으로 통합해 보여드리며, 위 카테고리 탭을 눌러 원하는 사이트 정보만 따로 모아볼 수도 있습니다.</p>
           ${targetCh ? `<a href="${escapeHtml(targetCh.url)}" target="_blank" rel="noopener noreferrer" class="career-link-btn">${escapeHtml(targetCh.name)} 공식 사이트 바로 열기 ↗</a>` : ''}
         </div>`;
       bindCareerCategoryEvents(t, channels, payload);

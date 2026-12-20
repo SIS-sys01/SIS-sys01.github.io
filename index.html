@@ -31,7 +31,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
-  <link rel="stylesheet" href="css/style.css?v=20261218i" />
+  <link rel="stylesheet" href="css/style.css?v=20261218j" />
 </head>
 <body>
   <!-- 우주 별빛 + 별자리 연결선 + 스크롤 반응형 궤도 캔버스 -->
@@ -143,12 +143,12 @@
             <span class="ticker-loading mono">BRIEFING FEED LOADING...</span>
           </div>
 
-          <!-- KSIS 제목 + 바로 아래 3개 핵심 관제 버튼 (데이/나이트 브리핑 · 메일 브리핑 · 취업·훈련 레이더) -->
+          <!-- KSIS 제목 + 바로 아래 3개 핵심 관제 버튼 (데이/나이트 브리핑 · 취업·훈련 레이더 · 메일 브리핑) -->
           <div class="hero-title-row">
             <h1 id="hero-title" class="hero-title">
               <span class="title-glow" id="hero-title-glow">KSIS</span>
             </h1>
-            <div class="briefing-triggers" aria-label="일일 브리핑, 메일 구독 및 취업·훈련 레이더">
+            <div class="briefing-triggers" aria-label="일일 브리핑, 취업·훈련 레이더 및 메일 구독">
               <button type="button" class="briefing-pill is-day" id="open-active-briefing" title="현재 시간대 KSIS 브리핑 상세 보기">
                 <span class="briefing-icon" id="active-briefing-icon" aria-hidden="true">☀</span>
                 <span class="briefing-label">
@@ -156,18 +156,18 @@
                   <small class="mono" id="active-briefing-sub">07:30 KST</small>
                 </span>
               </button>
-              <button type="button" class="briefing-pill is-mail" id="open-subscribe-modal" title="매일 07:30 / 18:00 맞춤 지역 이메일 브리핑 신청">
-                <span class="briefing-icon" aria-hidden="true">✉</span>
-                <span class="briefing-label">
-                  <strong>메일 브리핑</strong>
-                  <small class="mono">07:30 · 18:00 신청</small>
-                </span>
-              </button>
               <button type="button" class="briefing-pill is-career" id="open-career-modal" title="전국 17개 시·도 자유 검색어 통합 채용·국비훈련 레이더 열기">
                 <span class="briefing-icon" aria-hidden="true">🎯</span>
                 <span class="briefing-label">
                   <strong>취업 · 훈련 레이더</strong>
                   <small class="mono">전국 통합 검색</small>
+                </span>
+              </button>
+              <button type="button" class="briefing-pill is-mail" id="open-subscribe-modal" title="매일 07:30 / 18:00 맞춤 지역 이메일 브리핑 신청">
+                <span class="briefing-icon" aria-hidden="true">✉</span>
+                <span class="briefing-label">
+                  <strong>메일 브리핑</strong>
+                  <small class="mono">07:30 · 18:00 신청</small>
                 </span>
               </button>
             </div>
@@ -957,8 +957,8 @@
     </button>
   </div>
 
-  <script src="js/data.js?v=20261218i"></script>
-  <script src="js/orbital-bg.js?v=20261218i"></script>
-  <script src="js/main.js?v=20261218i"></script>
+  <script src="js/data.js?v=20261218j"></script>
+  <script src="js/orbital-bg.js?v=20261218j"></script>
+  <script src="js/main.js?v=20261218j"></script>
 </body>
 </html>

@@ -460,10 +460,13 @@ function fetchWork24Jobs(cleanQ, regions, exps, limit) {
 
 function fetchGoJobs(cleanQ, regions, limit) {
   const items = [];
+  const allFallback = [];
   try {
-    const url =
-      'https://www.gojobs.go.kr/apmList.do?menuNo=401' +
-      (cleanQ ? '&searchKeyword=' + encodeURIComponent(cleanQ) : '');
+    const physRegions = (regions || []).filter((r) => r !== '온라인');
+    const parts = ['menuNo=401'];
+    if (cleanQ) parts.push('searchKeyword=' + encodeURIComponent(cleanQ));
+    if (physRegions.length === 1) parts.push('searchWorkareaname=' + encodeURIComponent(physRegions[0]));
+    const url = 'https://www.gojobs.go.kr/apmList.do?' + parts.join('&');
     const resp = UrlFetchApp.fetch(url, {
       muteHttpExceptions: true,
       headers: {
@@ -477,8 +480,7 @@ function fetchGoJobs(cleanQ, regions, limit) {
     if (!tbM) return items;
 
     const trs = tbM[1].split(/<tr[^>]*>/i).slice(1);
-    const physRegions = (regions || []).filter((r) => r !== '온라인');
-    for (let i = 0; i < trs.length && items.length < limit; i++) {
+    for (let i = 0; i < trs.length && allFallback.length < limit; i++) {
       const tr = trs[i];
       const mFn = tr.match(/fn_apmView\(\s*'[^']*'\s*,\s*'(\d+)'\s*\)[^>]*>([\s\S]*?)<\/a>/i);
       if (!mFn) continue;
@@ -491,33 +493,40 @@ function fetchGoJobs(cleanQ, regions, limit) {
 
       const company = tds.length >= 3 ? tds[2] : '국가·지자체 기관';
       const deadline = tds.length >= 5 ? tds[4] : '상세 확인';
-      const hay = company + ' ' + title;
-      if (physRegions.length > 0 && !physRegions.some((r) => hay.indexOf(r) !== -1)) {
-        continue;
-      }
-
-      items.push({
+      const entry = {
         source: '나라일터',
         company: company,
         title: title,
         condition: '국가·지자체 공공채용 · ' + company,
         deadline: deadline,
         url: 'https://www.gojobs.go.kr/apmView.do?empmnsn=' + empmnsn + '&menuNo=401'
-      });
+      };
+      allFallback.push(entry);
+      const hay = company + ' ' + title;
+      if (physRegions.length === 0 || physRegions.some((r) => hay.indexOf(r) !== -1)) {
+        items.push(entry);
+      }
     }
   } catch (err) {
     Logger.log('GoJobs fetch error: ' + err);
   }
-  return items;
+  // 기관명에 시·도명이 없는 중앙부처 공고가 많으므로, 지역 필터 결과가 0건이면 해당 검색어 전국 공공채용 표시
+  return items.length > 0 ? items.slice(0, limit) : allFallback.slice(0, limit);
 }
 
 function fetchJobAlioJobs(cleanQ, regions, limit) {
   const items = [];
+  const allFallback = [];
   try {
-    const url =
-      'https://job.alio.go.kr/recruit.do' +
-      (cleanQ ? '?keyword=' + encodeURIComponent(cleanQ) : '');
-    const resp = UrlFetchApp.fetch(url, {
+    const physRegions = (regions || []).filter((r) => r !== '온라인');
+    const payload = {
+      pageNo: '1',
+      search_type: '',
+      keyword: cleanQ || ''
+    };
+    const resp = UrlFetchApp.fetch('https://job.alio.go.kr/recruit.do', {
+      method: 'post',
+      payload: payload,
       muteHttpExceptions: true,
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36'
@@ -526,41 +535,151 @@ function fetchJobAlioJobs(cleanQ, regions, limit) {
     if (resp.getResponseCode() !== 200) return items;
 
     const html = resp.getContentText('UTF-8');
-    const physRegions = (regions || []).filter((r) => r !== '온라인');
-    const rowRe = /<tr[^>]*>([\s\S]*?recruitview\.do\?idx=(\d+)[\s\S]*?)<\/tr>/gi;
-    let m;
-    while ((m = rowRe.exec(html)) !== null && items.length < limit) {
-      const tr = m[1];
-      const idx = m[2];
-      const mTitle = tr.match(/recruitview\.do\?idx=\d+[^>]*>([\s\S]*?)<\/a>/i);
-      if (!mTitle) continue;
-      const title = decodeHtmlEntities(mTitle[1]);
+    const trList = html.split(/<tr[^>]*>/i).filter((t) => /recruitview\.do\?idx=\d+/i.test(t));
+    for (let i = 0; i < trList.length && allFallback.length < limit; i++) {
+      const tr = trList[i].split(/<\/tr>/i)[0];
+      const mUrl = tr.match(/recruitview\.do\?idx=(\d+)[^>]*>([\s\S]*?)<\/a>/i);
+      if (!mUrl) continue;
+      const idx = mUrl[1];
+      const title = decodeHtmlEntities(mUrl[2]);
       const tds = [];
       const tdRe = /<td[^>]*>([\s\S]*?)<\/td>/gi;
       let mt;
       while ((mt = tdRe.exec(tr)) !== null) tds.push(decodeHtmlEntities(mt[1]));
 
-      const company = tds.length >= 4 ? tds[3] : (tds.length >= 3 ? tds[2] : '공공기관');
-      const regionTxt = tds.length >= 6 ? tds[5] : '';
-      const dateTxt = tds.find((x) => /\d{4}[.\-]\d{2}[.\-]\d{2}|D-\d+|상시/.test(x)) || '상세 확인';
-      const hay = company + ' ' + title + ' ' + regionTxt;
-      if (physRegions.length > 0 && !physRegions.some((r) => hay.indexOf(r) !== -1)) {
-        continue;
-      }
-
-      items.push({
+      // 잡알리오 공식 컬럼: [2]제목, [3]기관명, [4]근무지, [5]고용형태, [6]등록일, [7]마감일/D-day
+      const company = tds.length >= 4 && tds[3] ? tds[3] : '공공기관';
+      const regionTxt = tds.length >= 5 ? tds[4] : '';
+      const empType = tds.length >= 6 ? tds[5] : '';
+      const deadlineTxt = tds.length >= 8 && tds[7] ? tds[7] : '상세 확인';
+      const condParts = ['공공기관 채용'];
+      if (regionTxt) condParts.push(regionTxt);
+      if (empType) condParts.push(empType);
+      const entry = {
         source: '잡알리오',
-        company: company || '공공기관',
+        company: company,
         title: title,
-        condition: ('공공기관 공식 채용' + (regionTxt ? ' · ' + regionTxt : '')).slice(0, 100),
-        deadline: dateTxt,
+        condition: condParts.join(' · ').slice(0, 100),
+        deadline: deadlineTxt,
         url: 'https://job.alio.go.kr/recruitview.do?idx=' + idx
-      });
+      };
+      allFallback.push(entry);
+      const hay = company + ' ' + title + ' ' + regionTxt;
+      if (physRegions.length === 0 || physRegions.some((r) => hay.indexOf(r) !== -1)) {
+        items.push(entry);
+      }
     }
   } catch (err) {
     Logger.log('JobAlio fetch error: ' + err);
   }
-  return items;
+  return items.length > 0 ? items.slice(0, limit) : allFallback.slice(0, limit);
+}
+
+function fetchIncruitJobs(cleanQ, regions, limit) {
+  const items = [];
+  const allFallback = [];
+  try {
+    const physRegions = (regions || []).filter((r) => r !== '온라인');
+    const url =
+      'https://search.incruit.com/list/search.asp?col=job&kw=' +
+      encodeURIComponent(cleanQ || '채용');
+    const resp = UrlFetchApp.fetch(url, {
+      muteHttpExceptions: true,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36'
+      }
+    });
+    if (resp.getResponseCode() !== 200) return items;
+
+    // 인크루트 검색 결과는 EUC-KR 인코딩 사용
+    const html = resp.getContentText('EUC-KR');
+    const blocks = html.split('class="cell_first"').slice(1, limit + 10);
+    for (let i = 0; i < blocks.length && allFallback.length < limit; i++) {
+      const b = blocks[i];
+      const mCorp = b.match(/class="cpname"[^>]*>([\s\S]*?)<\/a>/i);
+      const mJob = b.match(/href="(https?:\/\/job\.incruit\.com\/jobdb_info\/jobpost\.asp\?job=\d+[^"]*)"[^>]*>([\s\S]*?)<\/a>/i);
+      if (!mJob) continue;
+      const mCond = b.match(/class="cl_md">([\s\S]*?)<\/div>/i);
+      const mLast = b.match(/class="cell_last"[\s\S]*?<span>([^<]+)<\/span>/i);
+
+      const company = mCorp ? decodeHtmlEntities(mCorp[1]) : '인크루트 기업';
+      const title = decodeHtmlEntities(mJob[2]);
+      const cond = mCond ? decodeHtmlEntities(mCond[1]) : '';
+      const deadline = mLast ? decodeHtmlEntities(mLast[1]) : '상세 확인';
+      const entry = {
+        source: '인크루트',
+        company: company,
+        title: title,
+        condition: cond.slice(0, 110),
+        deadline: deadline,
+        url: mJob[1].replace(/&amp;/g, '&')
+      };
+      allFallback.push(entry);
+      const hay = company + ' ' + title + ' ' + cond;
+      if (physRegions.length === 0 || physRegions.some((r) => hay.indexOf(r) !== -1)) {
+        items.push(entry);
+      }
+    }
+  } catch (err) {
+    Logger.log('Incruit fetch error: ' + err);
+  }
+  return items.length > 0 ? items.slice(0, limit) : allFallback.slice(0, limit);
+}
+
+function fetchWantedJobs(cleanQ, regions, limit) {
+  const items = [];
+  const allFallback = [];
+  try {
+    const physRegions = (regions || []).filter((r) => r !== '온라인');
+    const url =
+      'https://www.wanted.co.kr/api/chaos/search/v1/position?query=' +
+      encodeURIComponent(cleanQ || '채용') +
+      '&limit=' +
+      (limit + 8) +
+      '&offset=0';
+    const resp = UrlFetchApp.fetch(url, {
+      muteHttpExceptions: true,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+        'Accept': 'application/json'
+      }
+    });
+    if (resp.getResponseCode() !== 200) return items;
+
+    const json = JSON.parse(resp.getContentText('UTF-8'));
+    const list = (json && json.data) || [];
+    for (let i = 0; i < list.length && allFallback.length < limit; i++) {
+      const p = list[i];
+      if (!p || !p.id) continue;
+      const company = (p.company && p.company.name) || '원티드 기업';
+      const title = String(p.position || '').trim();
+      const loc = (p.address && (p.address.location || p.address.full_location)) || '';
+      const dist = (p.address && p.address.district) || '';
+      const expStr =
+        typeof p.annual_from === 'number'
+          ? p.annual_from === 0
+            ? '신입~' + (p.annual_to || 10) + '년'
+            : '경력 ' + p.annual_from + '~' + (p.annual_to || 15) + '년'
+          : '경력 확인';
+      const cond = [loc, dist, expStr, p.reward_total ? '보상 ' + p.reward_total : ''].filter(Boolean).join(' · ');
+      const entry = {
+        source: '원티드',
+        company: company,
+        title: title,
+        condition: cond.slice(0, 110),
+        deadline: p.due_time ? String(p.due_time).slice(0, 10) : '상시 채용',
+        url: 'https://www.wanted.co.kr/wd/' + p.id
+      };
+      allFallback.push(entry);
+      const hay = company + ' ' + title + ' ' + cond;
+      if (physRegions.length === 0 || physRegions.some((r) => hay.indexOf(r) !== -1)) {
+        items.push(entry);
+      }
+    }
+  } catch (err) {
+    Logger.log('Wanted fetch error: ' + err);
+  }
+  return items.length > 0 ? items.slice(0, limit) : allFallback.slice(0, limit);
 }
 
 function fetchSaraminJobs(cleanQ, regions, exps, limit) {
@@ -646,27 +765,31 @@ function scoreLiveJobItem(item, cleanQ, regions, exps) {
 }
 
 /**
- * 실시간 채용 공고 4대 초고속 통합 스캔 (갯수 강제 제한 없이 검색자 중요도 순 정렬 + 사이트별 전체 제공)
- * - 해외 서버 IP를 50초간 차단하는 잡코리아는 직통 탭으로 분리해 전체 스캔 속도 2~4초 유지!
+ * 실시간 채용 공고 6대 통합 스캔: 고용24 · 나라일터 · 잡알리오 · 사람인 · 인크루트 · 원티드
+ * - 해외 서버 IP를 50초간 차단하는 잡코리아만 직통 탭으로 분리해 빠른 응답 유지!
  */
 function searchLiveJobs(query, regions, exps) {
   const cleanQ = String(query || '').trim();
-  const w24 = fetchWork24Jobs(cleanQ, regions, exps, 18);
+  const w24 = fetchWork24Jobs(cleanQ, regions, exps, 16);
   const goj = fetchGoJobs(cleanQ, regions, 14);
   const alio = fetchJobAlioJobs(cleanQ, regions, 14);
-  const sr = fetchSaraminJobs(cleanQ, regions, exps, 18);
+  const sr = fetchSaraminJobs(cleanQ, regions, exps, 16);
+  const inc = fetchIncruitJobs(cleanQ, regions, 14);
+  const wtd = fetchWantedJobs(cleanQ, regions, 14);
 
   const bySource = {
     '고용24': w24,
     '나라일터': goj,
     '잡알리오': alio,
-    '사람인': sr
+    '사람인': sr,
+    '인크루트': inc,
+    '원티드': wtd
   };
 
-  // 전체 추천(all): 4개 채널 공고를 중복 제거 후 검색자 중요도 점수 순으로 공정하게 정렬
+  // 전체 추천(all): 6개 채널 공고를 중복 제거 후 검색자 중요도 점수 순으로 공정하게 정렬
   const merged = [];
   const seenKeys = {};
-  const orderedSources = [w24, goj, alio, sr];
+  const orderedSources = [w24, goj, alio, sr, inc, wtd];
   for (let s = 0; s < orderedSources.length; s++) {
     const arr = orderedSources[s];
     for (let i = 0; i < arr.length; i++) {
@@ -686,7 +809,7 @@ function searchLiveJobs(query, regions, exps) {
     }
   }
   merged.sort((a, b) => b._score - a._score);
-  const rankedAll = merged.slice(0, 30).map((x) => {
+  const rankedAll = merged.slice(0, 36).map((x) => {
     delete x._score;
     return x;
   });
@@ -700,7 +823,9 @@ function searchLiveJobs(query, regions, exps) {
       '고용24': w24.length,
       '나라일터': goj.length,
       '잡알리오': alio.length,
-      '사람인': sr.length
+      '사람인': sr.length,
+      '인크루트': inc.length,
+      '원티드': wtd.length
     },
     items: rankedAll,
     bySource: bySource
