@@ -1265,3 +1265,55 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl, showWarningBanner, r
     </div>
   `;
 }
+
+/**
+ * ============================================================================
+ * GitHub Actions 브리핑 수집 워크플로우 원격 트리거 (절대 삭제 금지)
+ * - 프로젝트 설정 -> 스크립트 속성 'GITHUB_TOKEN' 사용 (하드코딩 금지)
+ * - 시간 기반 트리거 연결:
+ *   · triggerDayBriefingUpdate   (매일 오전 6~7시)
+ *   · triggerNightBriefingUpdate (매일 오후 4~5시)
+ *   · sendDayBriefing            (매일 오전 7시 23분경)
+ *   · sendNightBriefing          (매일 오후 6시 6분경)
+ * ============================================================================
+ */
+function triggerBriefingWorkflow(slot) {
+  const token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
+  if (!token) {
+    throw new Error('스크립트 속성(GITHUB_TOKEN)이 설정되어 있지 않습니다.');
+  }
+  const targetSlot = slot === 'day' || slot === 'night' || slot === 'both' ? slot : 'auto';
+  const url =
+    'https://api.github.com/repos/SIS-sys01/SIS-sys01.github.io/actions/workflows/briefing.yml/dispatches';
+  const resp = UrlFetchApp.fetch(url, {
+    method: 'post',
+    contentType: 'application/json',
+    muteHttpExceptions: true,
+    headers: {
+      Authorization: 'Bearer ' + token,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'User-Agent': 'KSIS-Apps-Script'
+    },
+    payload: JSON.stringify({
+      ref: 'main',
+      inputs: {
+        slot: targetSlot
+      }
+    })
+  });
+  const code = resp.getResponseCode();
+  if (code < 200 || code >= 300) {
+    throw new Error('GitHub workflow_dispatch 실패 (' + code + '): ' + resp.getContentText());
+  }
+  Logger.log('KSIS briefing workflow triggered (' + targetSlot + '): HTTP ' + code);
+  return { ok: true, slot: targetSlot, status: code };
+}
+
+function triggerDayBriefingUpdate() {
+  return triggerBriefingWorkflow('day');
+}
+
+function triggerNightBriefingUpdate() {
+  return triggerBriefingWorkflow('night');
+}
