@@ -616,7 +616,7 @@ function fetchIncruitJobs(cleanQ, regions, limit) {
       const deadline = mLast ? decodeHtmlEntities(mLast[1]) : '상세 확인';
       const mJobId = mJob[1].match(/job=(\d+)/i);
       const cleanIncruitUrl = mJobId
-        ? 'https://m.incruit.com/jobdb_info/jobpost.asp?job=' + mJobId[1]
+        ? 'https://job.incruit.com/jobdb_info/jobpost.asp?job=' + mJobId[1]
         : mJob[1].replace(/&amp;/g, '&').replace(/&src=[^&]*/gi, '');
       const entry = {
         source: '인크루트',

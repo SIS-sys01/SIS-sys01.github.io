@@ -2681,10 +2681,10 @@
     if (mSaramin) {
       return `https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=${mSaramin[1]}`;
     }
-    // 인크루트: job.incruit.com의 HTTP/2 오류 우회 → 정상 응답(200)하는 m.incruit.com 공고 직통 주소 사용
+    // 인크루트: 불필요한 &src=etc*search 제거 후 공식 공고 번호 직통 주소 사용
     const mIncruit = clean.match(/incruit\.com[\s\S]*?job=(\d+)/i);
     if (mIncruit) {
-      return `https://m.incruit.com/jobdb_info/jobpost.asp?job=${mIncruit[1]}`;
+      return `https://job.incruit.com/jobdb_info/jobpost.asp?job=${mIncruit[1]}`;
     }
     return clean;
   }
@@ -2978,8 +2978,8 @@
     }
   }
 
-  const careerFxRafs = [];
-  const careerFxTimers = [];
+  const careerFxRafs = new Set();
+  const careerFxTimers = new Set();
 
   function runCareerModalFX() {
     stopPoolFX(careerFxRafs, careerFxTimers, careerModal);
