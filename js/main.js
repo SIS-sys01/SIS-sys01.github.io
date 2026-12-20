@@ -2729,19 +2729,31 @@
       return;
     }
 
-    // 3) 아직 스캔 전 초기 화면 (채널 안내 + 바로 스캔 유도)
+    // 3) 아직 스캔 전 초기 화면 (정렬 기준 투명 안내 + 개별 탭 선택 시에만 해당 공식 링크 표시)
     if (!payload) {
-      const targetCh = activeCh || channels[0];
       const liveSummary =
         activeCareerTab === 'trainings'
           ? '고용24 국비 · K-디지털 온라인'
           : '고용24 · 나라일터 · 잡알리오 · 사람인';
+      const sortRuleHtml =
+        activeCareerTab === 'trainings'
+          ? `<div style="margin:0.75rem auto 0;max-width:520px;text-align:left;padding:0.65rem 0.85rem;border-radius:10px;background:rgba(15,23,42,0.72);border:1px solid rgba(56,189,248,0.22);font-size:0.74rem;line-height:1.65;color:#cbd5e1;">
+               <div style="color:#7dd3fc;font-weight:700;margin-bottom:0.2rem;">📋 배열 기준 안내</div>
+               <div>1. <strong>가장 가까운 최신 개강일 순</strong>으로 상단에 배열됩니다.</div>
+               <div>2. 같은 개강일은 각 채널 최신순으로 번갈아 표시하며, 중복 과정은 자동 제거됩니다.</div>
+             </div>`
+          : `<div style="margin:0.75rem auto 0;max-width:520px;text-align:left;padding:0.65rem 0.85rem;border-radius:10px;background:rgba(15,23,42,0.72);border:1px solid rgba(56,189,248,0.22);font-size:0.74rem;line-height:1.65;color:#cbd5e1;">
+               <div style="color:#7dd3fc;font-weight:700;margin-bottom:0.2rem;">📋 배열 기준 안내</div>
+               <div>1. <strong>최신 등록일 순</strong>(오늘 등록된 공고가 최상단)으로 배열됩니다.</div>
+               <div>2. 같은 날 등록된 공고는 <strong>고용24 · 나라일터 · 잡알리오 · 사람인</strong> 최신 1위부터 공정하게 교차 배열하며, 중복 공고는 자동 제거됩니다.</div>
+             </div>`;
       careerTableWrap.innerHTML =
         catBarHtml +
         `<div class="career-direct-panel">
           <h4>검색어와 지역·조건을 고른 뒤 [🔍 스캔]을 눌러보세요</h4>
-          <p><strong>🌐 전체 최신순</strong>에서는 <strong>${liveSummary}</strong>의 정보를 <strong>최신 공고 순</strong>으로 통합해 보여드리며, 위 카테고리 탭을 눌러 원하는 사이트 정보만 따로 모아볼 수도 있습니다.</p>
-          ${targetCh ? `<a href="${escapeHtml(targetCh.url)}" target="_blank" rel="noopener noreferrer" class="career-link-btn">${escapeHtml(targetCh.name)} 공식 사이트 바로 열기 ↗</a>` : ''}
+          <p><strong>🌐 전체 최신순</strong>에서는 <strong>${liveSummary}</strong>의 공고를 최신순으로 통합해 보여드리며, 위 사이트 탭을 누르면 해당 사이트 정보만 따로 모아볼 수 있습니다.</p>
+          ${sortRuleHtml}
+          ${activeCh ? `<div style="margin-top:0.85rem;"><a href="${escapeHtml(activeCh.url)}" target="_blank" rel="noopener noreferrer" class="career-link-btn">${escapeHtml(activeCh.name)} 공식 사이트 바로 열기 ↗</a></div>` : ''}
         </div>`;
       bindCareerCategoryEvents(t, channels, payload);
       return;
