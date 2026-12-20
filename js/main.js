@@ -2631,17 +2631,6 @@
           ? `https://www.google.com/search?q=${encodeURIComponent(`site:ncs.go.kr ${rawQ}`)}`
           : 'https://www.ncs.go.kr/',
         memo: '[보조 정보 사이트] 직무별 국가표준 공식 NCS 학습모듈 PDF 무료 자료 화면으로 바로 연결합니다.'
-      },
-      {
-        id: '수강후기 비교',
-        name: '수강후기 비교',
-        label: '💬 수강후기 비교 ↗',
-        live: false,
-        aux: true,
-        badge: '보조 정보 · 후기 비교',
-        queryPreview: `${t.displayRegion} · ${rawQ || '국비지원'}`,
-        url: `https://www.google.com/search?q=${encodeURIComponent(`${qWithReg} 국민내일배움카드 국비지원 추천 후기`.trim())}`,
-        memo: '[보조 정보 사이트] 선택한 지역과 검색어로 실제 수강생 후기와 최신 개강 정보를 교차 검색합니다.'
       }
     ];
   }
