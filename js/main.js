@@ -2673,6 +2673,22 @@
   let liveCareerTerms = null;
   let liveCareerChannels = [];
 
+  function normalizeCareerItemUrl(rawUrl) {
+    const clean = String(rawUrl || '').replace(/&amp;/g, '&').trim();
+    if (!clean) return '#';
+    // 사람인: &amp; 꼬임·불필요한 추적 파라미터 제거 후 공식 공고 직통 주소로 정규화
+    const mSaramin = clean.match(/saramin\.co\.kr[\s\S]*?rec_idx=(\d+)/i);
+    if (mSaramin) {
+      return `https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=${mSaramin[1]}`;
+    }
+    // 인크루트: HTTP/2 오류를 일으키는 &src=etc*search 제거 후 깔끔한 공고 번호 주소로 정규화
+    const mIncruit = clean.match(/incruit\.com[\s\S]*?job=(\d+)/i);
+    if (mIncruit) {
+      return `https://job.incruit.com/jobdb_info/jobpost.asp?job=${mIncruit[1]}`;
+    }
+    return clean;
+  }
+
   function getCareerSourceClass(source) {
     if (source === '고용24' || source === '고용24 국비') return 'src-work24';
     if (source === '나라일터') return 'src-gojobs';
@@ -2791,6 +2807,7 @@
     const rowsHtml = list
       .map((item) => {
         const srcCls = getCareerSourceClass(item.source || '');
+        const safeUrl = normalizeCareerItemUrl(item.url);
         return `
           <tr class="career-main-row ${srcCls}">
             <td>
@@ -2803,7 +2820,7 @@
             <td>${escapeHtml(item.condition || '-')}</td>
             <td><span class="career-dday-pill is-open">${escapeHtml(item.deadline || '확인')}</span></td>
             <td>
-              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="career-link-btn">공고 열기 ↗</a>
+              <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="career-link-btn">공고 열기 ↗</a>
             </td>
           </tr>
         `;

@@ -614,13 +614,17 @@ function fetchIncruitJobs(cleanQ, regions, limit) {
       const title = decodeHtmlEntities(mJob[2]);
       const cond = mCond ? decodeHtmlEntities(mCond[1]) : '';
       const deadline = mLast ? decodeHtmlEntities(mLast[1]) : '상세 확인';
+      const mJobId = mJob[1].match(/job=(\d+)/i);
+      const cleanIncruitUrl = mJobId
+        ? 'https://job.incruit.com/jobdb_info/jobpost.asp?job=' + mJobId[1]
+        : mJob[1].replace(/&amp;/g, '&').replace(/&src=[^&]*/gi, '');
       const entry = {
         source: '인크루트',
         company: company,
         title: title,
         condition: cond.slice(0, 110),
         deadline: deadline,
-        url: mJob[1].replace(/&amp;/g, '&')
+        url: cleanIncruitUrl
       };
       allFallback.push(entry);
       const hay = company + ' ' + title + ' ' + cond;
@@ -733,14 +737,20 @@ function fetchSaraminJobs(cleanQ, regions, exps, limit) {
       const mCond = b.match(/job_condition">([\s\S]*?)<\/div>/);
       const mDate = b.match(/class="date">([^<]+)</);
       if (!mTitle) continue;
-      const rawHref = mTitle[2] || '';
+      const rawHref = (mTitle[2] || '').replace(/&amp;/g, '&');
+      const mRecIdx = rawHref.match(/rec_idx=(\d+)/i);
+      const cleanSaraminUrl = mRecIdx
+        ? 'https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=' + mRecIdx[1]
+        : rawHref.indexOf('http') === 0
+          ? rawHref
+          : 'https://www.saramin.co.kr' + rawHref;
       items.push({
         source: '사람인',
         company: mCorp ? decodeHtmlEntities(mCorp[1]) : '기업명 확인',
         title: decodeHtmlEntities(mTitle[1]),
         condition: mCond ? decodeHtmlEntities(mCond[1]).slice(0, 110) : '',
         deadline: mDate ? decodeHtmlEntities(mDate[1]) : '채용 시',
-        url: rawHref.indexOf('http') === 0 ? rawHref : 'https://www.saramin.co.kr' + rawHref
+        url: cleanSaraminUrl
       });
     }
   } catch (err) {
