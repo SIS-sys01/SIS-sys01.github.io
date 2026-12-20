@@ -626,49 +626,48 @@ function fetchIncruitJobs(cleanQ, regions, limit) {
   return items.length > 0 ? items.slice(0, limit) : allFallback.slice(0, limit);
 }
 
-function fetchWantedJobs(cleanQ, regions, limit) {
+function fetchJumpitJobs(cleanQ, regions, limit) {
   const items = [];
   const allFallback = [];
   try {
     const physRegions = (regions || []).filter((r) => r !== '온라인');
     const url =
-      'https://www.wanted.co.kr/api/chaos/search/v1/position?query=' +
-      encodeURIComponent(cleanQ || '채용') +
-      '&limit=' +
-      (limit + 8) +
-      '&offset=0';
+      'https://jumpit-api.saramin.co.kr/api/positions?keyword=' +
+      encodeURIComponent(cleanQ || '개발') +
+      '&sort=rsp_rate&page=1';
     const resp = UrlFetchApp.fetch(url, {
       muteHttpExceptions: true,
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-        'Accept': 'application/json'
+        Accept: 'application/json'
       }
     });
     if (resp.getResponseCode() !== 200) return items;
 
     const json = JSON.parse(resp.getContentText('UTF-8'));
-    const list = (json && json.data) || [];
+    const list = (json && json.result && json.result.positions) || [];
     for (let i = 0; i < list.length && allFallback.length < limit; i++) {
       const p = list[i];
       if (!p || !p.id) continue;
-      const company = (p.company && p.company.name) || '원티드 기업';
-      const title = String(p.position || '').trim();
-      const loc = (p.address && (p.address.location || p.address.full_location)) || '';
-      const dist = (p.address && p.address.district) || '';
-      const expStr =
-        typeof p.annual_from === 'number'
-          ? p.annual_from === 0
-            ? '신입~' + (p.annual_to || 10) + '년'
-            : '경력 ' + p.annual_from + '~' + (p.annual_to || 15) + '년'
+      const company = String(p.companyName || '점핏 기업').trim();
+      const title = String(p.title || '').trim();
+      const locs = Array.isArray(p.locations) ? p.locations.join(', ') : '';
+      const careerStr = p.newcomer
+        ? '신입~' + (p.maxCareer || 10) + '년'
+        : typeof p.minCareer === 'number'
+          ? '경력 ' + p.minCareer + '~' + (p.maxCareer || 15) + '년'
           : '경력 확인';
-      const cond = [loc, dist, expStr, p.reward_total ? '보상 ' + p.reward_total : ''].filter(Boolean).join(' · ');
+      const stacks = Array.isArray(p.techStacks) ? p.techStacks.slice(0, 3).join('/') : '';
+      const cond = [locs, careerStr, stacks, p.celebration ? '축하금 ' + p.celebration + '만' : '']
+        .filter(Boolean)
+        .join(' · ');
       const entry = {
-        source: '원티드',
+        source: '점핏',
         company: company,
         title: title,
         condition: cond.slice(0, 110),
-        deadline: p.due_time ? String(p.due_time).slice(0, 10) : '상시 채용',
-        url: 'https://www.wanted.co.kr/wd/' + p.id
+        deadline: p.alwaysOpen ? '상시 채용' : p.closedAt ? String(p.closedAt).slice(0, 10) : '상세 확인',
+        url: 'https://www.jumpit.co.kr/position/' + p.id
       };
       allFallback.push(entry);
       const hay = company + ' ' + title + ' ' + cond;
@@ -677,7 +676,7 @@ function fetchWantedJobs(cleanQ, regions, limit) {
       }
     }
   } catch (err) {
-    Logger.log('Wanted fetch error: ' + err);
+    Logger.log('Jumpit fetch error: ' + err);
   }
   return items.length > 0 ? items.slice(0, limit) : allFallback.slice(0, limit);
 }
@@ -765,8 +764,8 @@ function scoreLiveJobItem(item, cleanQ, regions, exps) {
 }
 
 /**
- * 실시간 채용 공고 6대 통합 스캔: 고용24 · 나라일터 · 잡알리오 · 사람인 · 인크루트 · 원티드
- * - 해외 서버 IP를 50초간 차단하는 잡코리아만 직통 탭으로 분리해 빠른 응답 유지!
+ * 실시간 채용 공고 6대 통합 스캔: 고용24 · 나라일터 · 잡알리오 · 사람인 · 인크루트 · 점핏
+ * - 100% 실시간 데이터 반환 채널만 유지 (외부 서버 차단 사이트 제외)
  */
 function searchLiveJobs(query, regions, exps) {
   const cleanQ = String(query || '').trim();
@@ -775,7 +774,7 @@ function searchLiveJobs(query, regions, exps) {
   const alio = fetchJobAlioJobs(cleanQ, regions, 14);
   const sr = fetchSaraminJobs(cleanQ, regions, exps, 16);
   const inc = fetchIncruitJobs(cleanQ, regions, 14);
-  const wtd = fetchWantedJobs(cleanQ, regions, 14);
+  const jmp = fetchJumpitJobs(cleanQ, regions, 14);
 
   const bySource = {
     '고용24': w24,
@@ -783,13 +782,13 @@ function searchLiveJobs(query, regions, exps) {
     '잡알리오': alio,
     '사람인': sr,
     '인크루트': inc,
-    '원티드': wtd
+    '점핏': jmp
   };
 
   // 전체 추천(all): 6개 채널 공고를 중복 제거 후 검색자 중요도 점수 순으로 공정하게 정렬
   const merged = [];
   const seenKeys = {};
-  const orderedSources = [w24, goj, alio, sr, inc, wtd];
+  const orderedSources = [w24, goj, alio, sr, inc, jmp];
   for (let s = 0; s < orderedSources.length; s++) {
     const arr = orderedSources[s];
     for (let i = 0; i < arr.length; i++) {
@@ -825,7 +824,7 @@ function searchLiveJobs(query, regions, exps) {
       '잡알리오': alio.length,
       '사람인': sr.length,
       '인크루트': inc.length,
-      '원티드': wtd.length
+      '점핏': jmp.length
     },
     items: rankedAll,
     bySource: bySource

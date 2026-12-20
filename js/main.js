@@ -2517,18 +2517,16 @@
     const incruitUrl = rawQ
       ? `https://search.incruit.com/list/search.asp?col=job&kw=${encRaw}`
       : 'https://job.incruit.com/jobdb_list/searchjob.asp';
-    const wantedUrl = rawQ
-      ? `https://www.wanted.co.kr/search?query=${encRaw}&tab=position`
-      : 'https://www.wanted.co.kr/wdlist';
-    const indeedLoc = encodeURIComponent(physicalRegions[0] || '대한민국');
-    const indeedUrl = `https://kr.indeed.com/jobs?q=${encodeURIComponent(rawQ || '채용')}&l=${indeedLoc}`;
+    const jumpitUrl = rawQ
+      ? `https://www.jumpit.co.kr/search?sort=relation&keyword=${encRaw}`
+      : 'https://www.jumpit.co.kr/positions';
 
-    // 국가 공인 고용24 최우선 -> 공공(나라일터·잡알리오) -> 민간(사람인·잡코리아·인크루트·원티드)
+    // 국가 공인 고용24 최우선 -> 공공(나라일터·잡알리오) -> 민간(사람인·인크루트·점핏) : 100% 실시간 연동 채널만 유지
     return [
       {
         id: '고용24',
         name: '고용24',
-        label: '🏛️ 고용24',
+        label: '🟢 고용24',
         live: true,
         badge: '국가 공인',
         queryPreview: `${t.displayRegion} · ${rawQ || '전체 공고'}`,
@@ -2538,7 +2536,7 @@
       {
         id: '나라일터',
         name: '나라일터',
-        label: '🏛️ 나라일터',
+        label: '🔵 나라일터',
         live: true,
         badge: '국가·공공',
         queryPreview: rawQ ? `공공 · ${rawQ}` : '국가·공공 채용',
@@ -2548,7 +2546,7 @@
       {
         id: '잡알리오',
         name: '잡알리오',
-        label: '🏛️ 잡알리오',
+        label: '🟣 잡알리오',
         live: true,
         badge: '공기업 공식',
         queryPreview: rawQ ? `공기업 · ${rawQ}` : '공공기관 공고',
@@ -2558,7 +2556,7 @@
       {
         id: '사람인',
         name: '사람인',
-        label: '🟩 사람인',
+        label: '🔷 사람인',
         live: true,
         badge: '민간 대형',
         queryPreview: `${t.displayRegion} · ${rawQ || '전체'}`,
@@ -2576,24 +2574,14 @@
         memo: '선택한 검색어 기준 인크루트 공채·직무 채용 공고를 실시간 조회합니다.'
       },
       {
-        id: '원티드',
-        name: '원티드',
-        label: '💠 원티드',
+        id: '점핏',
+        name: '점핏',
+        label: '🩷 점핏',
         live: true,
-        badge: 'IT·전문직',
-        queryPreview: rawQ || '전체 포지션',
-        url: wantedUrl,
-        memo: 'IT·개발·기획·디자인·HR 전문 포지션을 원티드 공식 API로 실시간 조회합니다.'
-      },
-      {
-        id: '잡코리아',
-        name: '잡코리아',
-        label: '🟦 잡코리아 ↗',
-        live: false,
-        badge: '공식 직통',
-        queryPreview: `${t.displayRegion} · ${rawQ || '전체'}`,
-        url: jobkoreaUrl,
-        memo: '잡코리아는 보안 정책상 외부 서버 자동 수집을 차단하고 있어, 선택한 복수 지역(local)과 검색어가 자동 세팅된 잡코리아 공식 검색 화면으로 즉시 연결합니다.'
+        badge: 'IT·개발',
+        queryPreview: rawQ || 'IT·개발 포지션',
+        url: jumpitUrl,
+        memo: 'IT·개발·데이터·기획 전문 포지션을 사람인 계열 점핏 공식 API로 실시간 조회합니다.'
       }
     ];
   }
@@ -2669,6 +2657,18 @@
   let liveCareerTerms = null;
   let liveCareerChannels = [];
 
+  function getCareerSourceClass(source) {
+    if (source === '고용24' || source === '고용24 국비') return 'src-work24';
+    if (source === '나라일터') return 'src-gojobs';
+    if (source === '잡알리오') return 'src-alio';
+    if (source === '사람인') return 'src-saramin';
+    if (source === '인크루트') return 'src-incruit';
+    if (source === '점핏') return 'src-jumpit';
+    if (source === 'K-디지털 온라인') return 'src-kdigital';
+    if (source === '큐넷 자격') return 'src-qnet';
+    return '';
+  }
+
   function renderCareerCategoryBar(channels, payload) {
     const counts = (payload && payload.sourceCounts) || {};
     const totalCount = payload && Array.isArray(payload.items) ? payload.items.length : 0;
@@ -2681,8 +2681,9 @@
     const chBtns = channels
       .map((ch) => {
         const cnt = ch.live && payload ? counts[ch.id] ?? 0 : null;
+        const srcCls = getCareerSourceClass(ch.id);
         return `
-          <button type="button" class="career-cat-btn ${activeCareerChannel === ch.id ? 'is-active' : ''}" data-cat-id="${escapeHtml(ch.id)}">
+          <button type="button" class="career-cat-btn ${srcCls} ${activeCareerChannel === ch.id ? 'is-active' : ''}" data-cat-id="${escapeHtml(ch.id)}">
             <span>${escapeHtml(ch.label)}</span>
             ${cnt !== null ? `<span class="career-cat-cnt">(${cnt})</span>` : ''}
           </button>
@@ -2726,8 +2727,8 @@
       const targetCh = activeCh || channels[0];
       const liveSummary =
         activeCareerTab === 'trainings'
-          ? '고용24 국비 · 큐넷 자격'
-          : '고용24 · 나라일터 · 잡알리오 · 사람인 · 인크루트 · 원티드';
+          ? '고용24 국비 · K-디지털 온라인'
+          : '고용24 · 나라일터 · 잡알리오 · 사람인 · 인크루트 · 점핏';
       careerTableWrap.innerHTML =
         catBarHtml +
         `<div class="career-direct-panel">
@@ -2773,16 +2774,9 @@
 
     const rowsHtml = list
       .map((item) => {
-        const srcCls =
-          item.source === '고용24' || item.source === '고용24 국비'
-            ? 'is-work24'
-            : item.source === '나라일터' || item.source === '잡알리오' || item.source === '큐넷 자격'
-              ? 'is-public'
-              : item.source === '잡코리아'
-                ? 'is-jobkorea'
-                : '';
+        const srcCls = getCareerSourceClass(item.source || '');
         return `
-          <tr class="career-main-row">
+          <tr class="career-main-row ${srcCls}">
             <td>
               <div class="career-org">
                 <span class="career-source-tag ${srcCls}">${escapeHtml(item.source || '')}</span>
