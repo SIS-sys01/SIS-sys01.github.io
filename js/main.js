@@ -2857,6 +2857,11 @@
       t: String(Date.now())
     });
 
+    const scanBtn = careerSearchForm ? careerSearchForm.querySelector('.career-scan-btn') : null;
+    if (scanBtn) {
+      scanBtn.disabled = true;
+      scanBtn.textContent = '⏳ 스캔 중...';
+    }
     try {
       const resp = await fetch(`${endpoint}?${params.toString()}`, { method: 'GET' });
       const text = await resp.text();
@@ -2898,6 +2903,11 @@
       if (reqSeq !== liveCareerReqSeq) return;
       liveCareerPayload = null;
       renderCareerCategoryView(t, channels, { items: [], bySource: {}, sourceCounts: {} }, false);
+    } finally {
+      if (scanBtn && reqSeq === liveCareerReqSeq) {
+        scanBtn.disabled = false;
+        scanBtn.textContent = '🔍 스캔';
+      }
     }
   }
 
@@ -3055,6 +3065,13 @@
     });
   }
   if (careerSearchForm) {
+    const scanBtnEl = careerSearchForm.querySelector('.career-scan-btn');
+    if (scanBtnEl) {
+      scanBtnEl.addEventListener('mousedown', () => {
+        // 드롭다운이 열려 있어도 첫 클릭 한 번에 바로 스캔이 실행되도록 닫기 선처리
+        closeCareerDropdowns();
+      });
+    }
     careerSearchForm.addEventListener('submit', (e) => {
       e.preventDefault();
       closeCareerDropdowns();
