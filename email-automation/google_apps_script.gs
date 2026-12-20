@@ -808,24 +808,28 @@ function searchLiveJobs(query, regions, exps) {
   };
 }
 
-function fetchWork24HrdCourses(cleanQ, regions, onlineOnly, limit) {
+function buildWork24HrdReq(cleanQ, onlineOnly) {
+  const parts = ['keywordType=1'];
+  if (cleanQ) parts.push('keyword=' + encodeURIComponent(cleanQ));
+  if (onlineOnly) {
+    parts.push('crseTracseSe=C0105');
+    parts.push('traingMthCd=M1002');
+  }
+  return {
+    url: 'https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do?' + parts.join('&'),
+    muteHttpExceptions: true,
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
+      'Accept-Language': 'ko-KR,ko;q=0.9'
+    }
+  };
+}
+
+function fetchWork24HrdCourses(cleanQ, regions, onlineOnly, limit, preResp) {
   const items = [];
   try {
-    const parts = ['keywordType=1'];
-    if (cleanQ) parts.push('keyword=' + encodeURIComponent(cleanQ));
-    if (onlineOnly) {
-      parts.push('crseTracseSe=C0105');
-      parts.push('traingMthCd=M1002');
-    }
-    const url = 'https://www.work24.go.kr/hr/a/a/1100/trnnCrsInf.do?' + parts.join('&');
-    const resp = UrlFetchApp.fetch(url, {
-      muteHttpExceptions: true,
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36',
-        'Accept-Language': 'ko-KR,ko;q=0.9'
-      }
-    });
-    if (resp.getResponseCode() !== 200) return items;
+    const resp = preResp || UrlFetchApp.fetch(buildWork24HrdReq(cleanQ, onlineOnly));
+    if (!resp || resp.getResponseCode() !== 200) return items;
 
     const html = resp.getContentText('UTF-8');
     const physRegions = (regions || []).filter((r) => r !== '온라인');
@@ -888,15 +892,27 @@ function fetchWork24HrdCourses(cleanQ, regions, onlineOnly, limit) {
 }
 
 /**
- * 실시간 국비훈련 · 자격 통합 스캔 (고용24 국민내일배움카드 실시간 + K-디지털 온라인 실시간)
+ * 실시간 국비훈련 · 자격 통합 스캔 (고용24 국비 + K-디지털 온라인 병렬 고속 조회)
+ * - UrlFetchApp.fetchAll로 2개 채널 동시 조회 + 이미 받은 응답 재사용으로 추가 대기 0초!
  */
 function searchLiveTrainings(query, regions) {
   const cleanQ = String(query || '').trim();
-  const hrdItems = fetchWork24HrdCourses(cleanQ, regions, false, 15);
-  const kdigItems = fetchWork24HrdCourses(cleanQ, [], true, 12);
+  let resps = [null, null];
+  try {
+    resps = UrlFetchApp.fetchAll([
+      buildWork24HrdReq(cleanQ, false),
+      buildWork24HrdReq(cleanQ, true)
+    ]);
+  } catch (err) {
+    Logger.log('Parallel HRD fetchAll fallback: ' + err);
+  }
 
-  // 지역 필터로 오프라인 결과가 적으면 전국 기준으로 자동 완화해 빈 화면 방지
-  const finalHrd = hrdItems.length > 0 ? hrdItems : fetchWork24HrdCourses(cleanQ, [], false, 12);
+  const hrdItems = fetchWork24HrdCourses(cleanQ, regions, false, 15, resps[0]);
+  const kdigItems = fetchWork24HrdCourses(cleanQ, [], true, 12, resps[1]);
+
+  // 지역 필터로 오프라인 결과가 적으면 이미 받아둔 응답(resps[0])을 재사용해 추가 요청 없이 전국 완화
+  const finalHrd =
+    hrdItems.length > 0 ? hrdItems : fetchWork24HrdCourses(cleanQ, [], false, 12, resps[0]);
 
   const bySource = {
     '고용24 국비': finalHrd,

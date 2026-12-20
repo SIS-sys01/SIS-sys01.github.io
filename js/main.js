@@ -2611,34 +2611,37 @@
         name: '큐넷 자격',
         label: '🎓 큐넷 자격 ↗',
         live: false,
-        badge: '국가자격',
+        aux: true,
+        badge: '보조 정보 · 국가자격',
         queryPreview: rawQ ? `자격 · ${rawQ}` : '국가기술자격',
         url: rawQ
           ? `https://www.google.com/search?q=${encodeURIComponent(`site:q-net.or.kr ${rawQ}`)}`
           : 'https://www.q-net.or.kr/',
-        memo: '한국산업인력공단 큐넷(Q-Net) 국가기술자격 시험 일정·응시자격·출제기준 화면으로 즉시 연결합니다.'
+        memo: '[보조 정보 사이트] 한국산업인력공단 큐넷(Q-Net) 국가기술자격 시험 일정·응시자격·출제기준 화면으로 바로 연결합니다.'
       },
       {
         id: 'NCS 학습모듈',
         name: 'NCS 학습모듈',
         label: '📘 NCS 학습모듈 ↗',
         live: false,
-        badge: '무료 교재',
+        aux: true,
+        badge: '보조 정보 · 무료 교재',
         queryPreview: rawQ ? `NCS · ${rawQ}` : 'NCS 전체',
         url: rawQ
           ? `https://www.google.com/search?q=${encodeURIComponent(`site:ncs.go.kr ${rawQ}`)}`
           : 'https://www.ncs.go.kr/',
-        memo: '직무별 국가표준 공식 NCS 학습모듈 PDF 무료 자료 화면으로 즉시 연결합니다.'
+        memo: '[보조 정보 사이트] 직무별 국가표준 공식 NCS 학습모듈 PDF 무료 자료 화면으로 바로 연결합니다.'
       },
       {
         id: '수강후기 비교',
         name: '수강후기 비교',
         label: '💬 수강후기 비교 ↗',
         live: false,
-        badge: '후기 교차검색',
+        aux: true,
+        badge: '보조 정보 · 후기 비교',
         queryPreview: `${t.displayRegion} · ${rawQ || '국비지원'}`,
         url: `https://www.google.com/search?q=${encodeURIComponent(`${qWithReg} 국민내일배움카드 국비지원 추천 후기`.trim())}`,
-        memo: '선택한 지역과 검색어로 실제 수강생 후기와 최신 개강 정보를 교차 검색합니다.'
+        memo: '[보조 정보 사이트] 선택한 지역과 검색어로 실제 수강생 후기와 최신 개강 정보를 교차 검색합니다.'
       }
     ];
   }
@@ -2685,20 +2688,24 @@
         ${payload ? `<span class="career-cat-cnt">(${totalCount})</span>` : ''}
       </button>
     `;
-    const chBtns = channels
-      .map((ch) => {
-        const cnt = ch.live && payload ? counts[ch.id] ?? 0 : null;
-        const srcCls = getCareerSourceClass(ch.id);
-        return `
-          <button type="button" class="career-cat-btn ${srcCls} ${activeCareerChannel === ch.id ? 'is-active' : ''}" data-cat-id="${escapeHtml(ch.id)}">
-            <span>${escapeHtml(ch.label)}</span>
-            ${cnt !== null ? `<span class="career-cat-cnt">(${cnt})</span>` : ''}
-          </button>
-        `;
-      })
-      .join('');
+    const liveChs = channels.filter((ch) => !ch.aux);
+    const auxChs = channels.filter((ch) => ch.aux);
+    const renderBtn = (ch) => {
+      const cnt = ch.live && payload ? counts[ch.id] ?? 0 : null;
+      const srcCls = getCareerSourceClass(ch.id);
+      return `
+        <button type="button" class="career-cat-btn ${srcCls} ${activeCareerChannel === ch.id ? 'is-active' : ''}" data-cat-id="${escapeHtml(ch.id)}">
+          <span>${escapeHtml(ch.label)}</span>
+          ${cnt !== null ? `<span class="career-cat-cnt">(${cnt})</span>` : ''}
+        </button>
+      `;
+    };
+    const liveBtns = liveChs.map(renderBtn).join('');
+    const auxHtml = auxChs.length
+      ? `<span style="font-size:0.68rem;color:#64748b;margin:0 0.25rem;user-select:none;">| 보조 정보</span>${auxChs.map(renderBtn).join('')}`
+      : '';
 
-    return `<div class="career-cat-bar" role="tablist" aria-label="플랫폼별 결과 카테고리">${allBtn}${chBtns}</div>`;
+    return `<div class="career-cat-bar" role="tablist" aria-label="플랫폼별 결과 카테고리">${allBtn}${liveBtns}${auxHtml}</div>`;
   }
 
   function renderCareerCategoryView(t, channels, payload, isLoading) {
