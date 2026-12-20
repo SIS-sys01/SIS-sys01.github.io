@@ -583,145 +583,110 @@ function fetchJobAlioJobs(cleanQ, regions, limit) {
   return items.length > 0 ? items.slice(0, limit) : allFallback.slice(0, limit);
 }
 
-function fetchIncruitJobs(cleanQ, regions, limit) {
-  const items = [];
-  const allFallback = [];
+const CLEANEYE_SIDO_NAMES = {
+  '007001': '서울',
+  '007002': '부산',
+  '007003': '대구',
+  '007004': '인천',
+  '007005': '광주',
+  '007006': '대전',
+  '007007': '울산',
+  '007008': '경기',
+  '007009': '강원',
+  '007010': '충북',
+  '007011': '충남',
+  '007012': '전북',
+  '007013': '전남',
+  '007014': '경북',
+  '007015': '경남',
+  '007016': '제주',
+  '007017': '세종'
+};
+
+function fetchCleaneyeJobs(cleanQ, regions, limit) {
+  const matched = [];
+  const nationalFallback = [];
+  const regionOnlyFallback = [];
   try {
     const physRegions = (regions || []).filter((r) => r !== '온라인');
-    const url =
-      'https://search.incruit.com/list/search.asp?col=job&kw=' +
-      encodeURIComponent(cleanQ || '채용');
-    const resp = UrlFetchApp.fetch(url, {
-      muteHttpExceptions: true,
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0.0.0 Safari/537.36'
-      }
-    });
-    if (resp.getResponseCode() !== 200) return items;
-
-    // 인크루트 검색 결과는 EUC-KR 인코딩 사용
-    const html = resp.getContentText('EUC-KR');
-    const blocks = html.split('class="cell_first"').slice(1, limit + 10);
-    for (let i = 0; i < blocks.length && allFallback.length < limit; i++) {
-      const b = blocks[i];
-      const mCorp = b.match(/class="cpname"[^>]*>([\s\S]*?)<\/a>/i);
-      const mJob = b.match(/href="(https?:\/\/job\.incruit\.com\/jobdb_info\/jobpost\.asp\?job=\d+[^"]*)"[^>]*>([\s\S]*?)<\/a>/i);
-      if (!mJob) continue;
-      const mCond = b.match(/class="cl_md">([\s\S]*?)<\/div>/i);
-      const mLast = b.match(/class="cell_last"[\s\S]*?<span>([^<]+)<\/span>/i);
-
-      const company = mCorp ? decodeHtmlEntities(mCorp[1]) : '인크루트 기업';
-      const title = decodeHtmlEntities(mJob[2]);
-      const cond = mCond ? decodeHtmlEntities(mCond[1]) : '';
-      const deadline = mLast ? decodeHtmlEntities(mLast[1]) : '상세 확인';
-      const mJobId = mJob[1].match(/job=(\d+)/i);
-      const cleanIncruitUrl = mJobId
-        ? 'https://job.incruit.com/jobdb_info/jobpost.asp?job=' + mJobId[1]
-        : mJob[1].replace(/&amp;/g, '&').replace(/&src=[^&]*/gi, '');
-      const entry = {
-        source: '인크루트',
-        company: company,
-        title: title,
-        condition: cond.slice(0, 110),
-        deadline: deadline,
-        url: cleanIncruitUrl
-      };
-      allFallback.push(entry);
-      const hay = company + ' ' + title + ' ' + cond;
-      if (physRegions.length === 0 || physRegions.some((r) => hay.indexOf(r) !== -1)) {
-        items.push(entry);
-      }
-    }
-  } catch (err) {
-    Logger.log('Incruit fetch error: ' + err);
-  }
-  return items.length > 0 ? items.slice(0, limit) : allFallback.slice(0, limit);
-}
-
-function fetchJumpitJobs(cleanQ, regions, limit) {
-  const items = [];
-  const allFallback = [];
-  try {
-    const physRegions = (regions || []).filter((r) => r !== '온라인');
-    const url =
-      'https://jumpit-api.saramin.co.kr/api/positions?keyword=' +
-      encodeURIComponent(cleanQ || '개발') +
-      '&sort=rsp_rate&page=1';
-    const resp = UrlFetchApp.fetch(url, {
-      muteHttpExceptions: true,
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
-        Accept: 'application/json'
-      }
-    });
-    if (resp.getResponseCode() !== 200) return items;
-
-    const json = JSON.parse(resp.getContentText('UTF-8'));
-    const list = (json && json.result && json.result.positions) || [];
     const qLow = String(cleanQ || '').trim().toLowerCase();
     const qTokens = qLow.split(/\s+/).filter((w) => w.length >= 2);
-    const aliasMap = {
-      파이썬: ['python', '파이썬'],
-      자바: ['java', '자바'],
-      리액트: ['react', '리액트'],
-      프론트엔드: ['front', '프론트'],
-      백엔드: ['back', '백엔드', '서버'],
-      데이터: ['data', '데이터', 'sql', '분석'],
-      보안: ['security', '보안'],
-      클라우드: ['cloud', 'aws', '클라우드'],
-      디자인: ['design', 'ui', 'ux', '디자인'],
-      인공지능: ['ai', 'llm', 'ml', '인공지능']
-    };
-    const matchTerms = [];
-    for (let ti = 0; ti < qTokens.length; ti++) {
-      const tok = qTokens[ti];
-      matchTerms.push(tok);
-      const keys = Object.keys(aliasMap);
-      for (let ki = 0; ki < keys.length; ki++) {
-        if (tok.indexOf(keys[ki]) !== -1) {
-          Array.prototype.push.apply(matchTerms, aliasMap[keys[ki]]);
+
+    // 행정안전부 클린아이 잡플러스 접수 중 공고 1~8페이지(최신 80건) 병렬 조회
+    const reqs = [];
+    for (let p = 1; p <= 8; p++) {
+      reqs.push({
+        url: 'https://job.cleaneye.go.kr/user/selectYpRecruitment.do',
+        method: 'post',
+        payload: { status: '709001', pageIndex: String(p) },
+        muteHttpExceptions: true,
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
+          'X-Requested-With': 'XMLHttpRequest'
+        }
+      });
+    }
+    const resps = UrlFetchApp.fetchAll(reqs);
+    const seenIds = {};
+
+    for (let rIdx = 0; rIdx < resps.length; rIdx++) {
+      const resp = resps[rIdx];
+      if (!resp || resp.getResponseCode() !== 200) continue;
+      let json = null;
+      try {
+        json = JSON.parse(resp.getContentText('UTF-8'));
+      } catch (e) {
+        continue;
+      }
+      const list = (json && json.list) || [];
+      for (let i = 0; i < list.length; i++) {
+        const x = list[i];
+        if (!x || !x.empyear || !x.ypEntId || !x.entSeq) continue;
+        const uid = x.empyear + '_' + x.ypEntId + '_' + x.entSeq;
+        if (seenIds[uid]) continue;
+        seenIds[uid] = true;
+
+        const sidoName = CLEANEYE_SIDO_NAMES[x.sidoCd] || '전국';
+        const company = String(x.entName || '지방공공기관').trim();
+        const title = String(x.entTitle || '').trim();
+        const endDate = x.pubEndDate ? '~ ' + String(x.pubEndDate).trim() : '접수 중';
+        const entry = {
+          source: '잡플러스',
+          company: company,
+          title: title,
+          condition: ('지자체·지방공공기관 · ' + sidoName + (x.localYn === 'Y' ? ' · 지역제한' : '')).slice(0, 100),
+          deadline: endDate,
+          url:
+            'https://job.cleaneye.go.kr/user/ypCareersData.do?empyear=' +
+            encodeURIComponent(x.empyear) +
+            '&ypEntId=' +
+            encodeURIComponent(x.ypEntId) +
+            '&entSeq=' +
+            encodeURIComponent(x.entSeq)
+        };
+
+        const hay = (company + ' ' + title + ' ' + sidoName).toLowerCase();
+        const regOk = physRegions.length === 0 || physRegions.indexOf(sidoName) !== -1;
+        const qOk =
+          qTokens.length === 0 ||
+          (qLow && hay.indexOf(qLow) !== -1) ||
+          qTokens.some((tok) => hay.indexOf(tok) !== -1);
+
+        if (regOk && qOk) {
+          matched.push(entry);
+        } else if (qOk) {
+          nationalFallback.push(entry);
+        } else if (regOk && qTokens.length === 0) {
+          regionOnlyFallback.push(entry);
         }
       }
     }
-
-    for (let i = 0; i < list.length && allFallback.length < limit; i++) {
-      const p = list[i];
-      if (!p || !p.id) continue;
-      const company = String(p.companyName || '점핏 기업').trim();
-      const title = String(p.title || '').trim();
-      const locs = Array.isArray(p.locations) ? p.locations.join(', ') : '';
-      const careerStr = p.newcomer
-        ? '신입~' + (p.maxCareer || 10) + '년'
-        : typeof p.minCareer === 'number'
-          ? '경력 ' + p.minCareer + '~' + (p.maxCareer || 15) + '년'
-          : '경력 확인';
-      const stacks = Array.isArray(p.techStacks) ? p.techStacks.slice(0, 3).join('/') : '';
-      const cond = [locs, careerStr, stacks, p.celebration ? '축하금 ' + p.celebration + '만' : '']
-        .filter(Boolean)
-        .join(' · ');
-      // 점핏은 IT 전용 사이트라 비IT 검색어에 무관한 개발자 공고를 기본 반환할 수 있어 일치 항목만 채택
-      if (matchTerms.length > 0) {
-        const relHay = (title + ' ' + String(p.jobCategory || '') + ' ' + stacks + ' ' + company).toLowerCase();
-        if (!matchTerms.some((m) => relHay.indexOf(m) !== -1)) continue;
-      }
-      const entry = {
-        source: '점핏',
-        company: company,
-        title: title,
-        condition: cond.slice(0, 110),
-        deadline: p.alwaysOpen ? '상시 채용' : p.closedAt ? String(p.closedAt).slice(0, 10) : '상세 확인',
-        url: 'https://www.jumpit.co.kr/position/' + p.id
-      };
-      allFallback.push(entry);
-      const hay = company + ' ' + title + ' ' + cond;
-      if (physRegions.length === 0 || physRegions.some((r) => hay.indexOf(r) !== -1)) {
-        items.push(entry);
-      }
-    }
   } catch (err) {
-    Logger.log('Jumpit fetch error: ' + err);
+    Logger.log('Cleaneye fetch error: ' + err);
   }
-  return items.length > 0 ? items.slice(0, limit) : allFallback.slice(0, limit);
+  if (matched.length > 0) return matched.slice(0, limit);
+  if (nationalFallback.length > 0) return nationalFallback.slice(0, limit);
+  return regionOnlyFallback.slice(0, limit);
 }
 
 function fetchSaraminJobs(cleanQ, regions, exps, limit) {
@@ -804,7 +769,7 @@ function scoreLiveJobItem(item, cleanQ, regions, exps) {
   }
   // 2) 공신력 및 실용 정보 명시(급여·근무조건) — 공공·민간 균형 정렬
   if (item.source === '고용24') sc += 22;
-  else if (item.source === '나라일터' || item.source === '잡알리오') sc += 19;
+  else if (item.source === '나라일터' || item.source === '잡알리오' || item.source === '잡플러스') sc += 19;
   else sc += 10;
 
   if (/(연봉|월급|만원|시급|원)/.test(item.condition || '')) sc += 14;
@@ -827,31 +792,29 @@ function scoreLiveJobItem(item, cleanQ, regions, exps) {
 }
 
 /**
- * 실시간 채용 공고 6대 통합 스캔: 고용24 · 나라일터 · 잡알리오 · 사람인 · 인크루트 · 점핏
- * - 100% 실시간 데이터 반환 채널만 유지 (외부 서버 차단 사이트 제외)
+ * 실시간 채용 공고 5대 통합 스캔: 고용24 · 나라일터 · 잡알리오 · 잡플러스(클린아이) · 사람인
+ * - 100% 실시간 수집 + 모든 브라우저 정상 열림 검증 채널만 유지
  */
 function searchLiveJobs(query, regions, exps) {
   const cleanQ = String(query || '').trim();
   const w24 = fetchWork24Jobs(cleanQ, regions, exps, 16);
   const goj = fetchGoJobs(cleanQ, regions, 14);
   const alio = fetchJobAlioJobs(cleanQ, regions, 14);
-  const sr = fetchSaraminJobs(cleanQ, regions, exps, 16);
-  const inc = fetchIncruitJobs(cleanQ, regions, 14);
-  const jmp = fetchJumpitJobs(cleanQ, regions, 14);
+  const cln = fetchCleaneyeJobs(cleanQ, regions, 14);
+  const sr = fetchSaraminJobs(cleanQ, regions, exps, 18);
 
   const bySource = {
     '고용24': w24,
     '나라일터': goj,
     '잡알리오': alio,
-    '사람인': sr,
-    '인크루트': inc,
-    '점핏': jmp
+    '잡플러스': cln,
+    '사람인': sr
   };
 
-  // 전체 추천(all): 6개 채널 공고를 중복 제거 후 검색자 중요도 점수 순으로 공정하게 정렬
+  // 전체 추천(all): 5개 채널 공고를 중복 제거 후 검색자 중요도 점수 순으로 공정하게 정렬
   const merged = [];
   const seenKeys = {};
-  const orderedSources = [w24, goj, alio, sr, inc, jmp];
+  const orderedSources = [w24, goj, alio, cln, sr];
   for (let s = 0; s < orderedSources.length; s++) {
     const arr = orderedSources[s];
     for (let i = 0; i < arr.length; i++) {
@@ -885,9 +848,8 @@ function searchLiveJobs(query, regions, exps) {
       '고용24': w24.length,
       '나라일터': goj.length,
       '잡알리오': alio.length,
-      '사람인': sr.length,
-      '인크루트': inc.length,
-      '점핏': jmp.length
+      '잡플러스': cln.length,
+      '사람인': sr.length
     },
     items: rankedAll,
     bySource: bySource

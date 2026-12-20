@@ -2533,11 +2533,9 @@
     const incruitUrl = rawQ
       ? `https://search.incruit.com/list/search.asp?col=job&kw=${encRaw}`
       : 'https://job.incruit.com/jobdb_list/searchjob.asp';
-    const jumpitUrl = rawQ
-      ? `https://www.jumpit.co.kr/search?sort=relation&keyword=${encRaw}`
-      : 'https://www.jumpit.co.kr/positions';
+    const cleaneyeUrl = 'https://job.cleaneye.go.kr/user/ypRecruitment.do';
 
-    // 국가 공인 고용24 최우선 -> 공공(나라일터·잡알리오) -> 민간(사람인·인크루트·점핏) : 100% 실시간 연동 채널만 유지
+    // 국가 공인 고용24 최우선 -> 공공(나라일터·잡알리오·잡플러스) -> 민간(사람인) : 100% 실시간·정상 열림 검증 5대 채널
     return [
       {
         id: '고용24',
@@ -2554,20 +2552,30 @@
         name: '나라일터',
         label: '🔵 나라일터',
         live: true,
-        badge: '국가·공공',
-        queryPreview: rawQ ? `공공 · ${rawQ}` : '국가·공공 채용',
+        badge: '국가·지자체',
+        queryPreview: rawQ ? `공공 · ${rawQ}` : '국가·지자체 채용',
         url: gojobsUrl,
-        memo: '인사혁신처 운영 중앙부처·지자체·공공기관 경력경쟁채용 공식 공고를 실시간 조회합니다.'
+        memo: '인사혁신처 운영 중앙부처·지자체·보건소·공공기관 경력경쟁·공무직 공고를 실시간 조회합니다.'
       },
       {
         id: '잡알리오',
         name: '잡알리오',
         label: '🟣 잡알리오',
         live: true,
-        badge: '공기업 공식',
+        badge: '국가 공기업',
         queryPreview: rawQ ? `공기업 · ${rawQ}` : '공공기관 공고',
         url: jobalioUrl,
         memo: '기획재정부 운영 전국 공기업·준정부기관 정규직 및 체험형 인턴 공식 공고를 실시간 조회합니다.'
+      },
+      {
+        id: '잡플러스',
+        name: '클린아이 잡플러스',
+        label: '🟡 잡플러스',
+        live: true,
+        badge: '지자체·지방공기업',
+        queryPreview: rawQ ? `지방공공 · ${rawQ}` : '지자체·지방공기업',
+        url: cleaneyeUrl,
+        memo: '행정안전부 운영 전국 17개 시·도 지방공기업(교통공사·시설관리공단)과 출자·출연기관(일자리재단·연구원) 채용을 실시간 조회합니다.'
       },
       {
         id: '사람인',
@@ -2577,27 +2585,7 @@
         badge: '민간 대형',
         queryPreview: `${t.displayRegion} · ${rawQ || '전체'}`,
         url: saraminUrl,
-        memo: '선택한 복수 지역(loc_mcd)과 신입·학력무관·정규직 코드가 적용된 사람인 공고를 실시간 조회합니다.'
-      },
-      {
-        id: '인크루트',
-        name: '인크루트',
-        label: '🟧 인크루트',
-        live: true,
-        badge: '공채·대기업',
-        queryPreview: rawQ || '전체 공채',
-        url: incruitUrl,
-        memo: '선택한 검색어 기준 인크루트 공채·직무 채용 공고를 실시간 조회합니다.'
-      },
-      {
-        id: '점핏',
-        name: '점핏',
-        label: '🩷 점핏',
-        live: true,
-        badge: 'IT·개발',
-        queryPreview: rawQ || 'IT·개발 포지션',
-        url: jumpitUrl,
-        memo: 'IT·개발·데이터·기획 전문 포지션을 사람인 계열 점핏 공식 API로 실시간 조회합니다.'
+        memo: '선택한 복수 지역(loc_mcd)과 학력·경력·고용형태 코드가 적용된 사람인 공고를 실시간 조회합니다.'
       }
     ];
   }
@@ -2693,9 +2681,8 @@
     if (source === '고용24' || source === '고용24 국비') return 'src-work24';
     if (source === '나라일터') return 'src-gojobs';
     if (source === '잡알리오') return 'src-alio';
+    if (source === '잡플러스') return 'src-cleaneye';
     if (source === '사람인') return 'src-saramin';
-    if (source === '인크루트') return 'src-incruit';
-    if (source === '점핏') return 'src-jumpit';
     if (source === 'K-디지털 온라인') return 'src-kdigital';
     if (source === '큐넷 자격') return 'src-qnet';
     return '';
@@ -2760,7 +2747,7 @@
       const liveSummary =
         activeCareerTab === 'trainings'
           ? '고용24 국비 · K-디지털 온라인'
-          : '고용24 · 나라일터 · 잡알리오 · 사람인 · 인크루트 · 점핏';
+          : '고용24 · 나라일터 · 잡알리오 · 잡플러스 · 사람인';
       careerTableWrap.innerHTML =
         catBarHtml +
         `<div class="career-direct-panel">
@@ -2885,39 +2872,16 @@
         return;
       }
 
-      // 점핏은 IT 전용 플랫폼이라 비IT 검색어에 엉뚱한 개발자 공고를 기본 반환할 수 있어 검색어 일치 검증 적용
-      const rawQClean = String((t && t.rawQ) || '').trim().toLowerCase();
-      if (rawQClean && data.bySource && Array.isArray(data.bySource['점핏'])) {
-        const aliasMap = {
-          파이썬: ['python', '파이썬'],
-          자바: ['java', '자바'],
-          리액트: ['react', '리액트'],
-          프론트엔드: ['front', '프론트'],
-          백엔드: ['back', '백엔드', '서버'],
-          데이터: ['data', '데이터', 'sql', '분석'],
-          보안: ['security', '보안'],
-          클라우드: ['cloud', 'aws', '클라우드'],
-          디자인: ['design', 'ui', 'ux', '디자인'],
-          인공지능: ['ai', 'llm', 'ml', '인공지능']
-        };
-        const tokens = rawQClean.split(/\s+/).filter((w) => w.length >= 2);
-        const matchList = [];
-        tokens.forEach((tok) => {
-          matchList.push(tok);
-          Object.keys(aliasMap).forEach((k) => {
-            if (tok.includes(k)) matchList.push(...aliasMap[k]);
-          });
-        });
-        const isJumpitRelevant = (it) => {
-          if (matchList.length === 0) return true;
-          const hay = `${it.title || ''} ${it.company || ''} ${it.condition || ''}`.toLowerCase();
-          return matchList.some((m) => hay.includes(m));
-        };
-        const filteredJumpit = data.bySource['점핏'].filter(isJumpitRelevant);
-        data.bySource['점핏'] = filteredJumpit;
-        if (data.sourceCounts) data.sourceCounts['점핏'] = filteredJumpit.length;
-        data.items = data.items.filter((it) => it.source !== '점핏' || isJumpitRelevant(it));
+      // 이전 배포 버전에서 인크루트·점핏 데이터가 올 경우 화면에서 깔끔하게 제외
+      if (data.bySource) {
+        delete data.bySource['인크루트'];
+        delete data.bySource['점핏'];
       }
+      if (data.sourceCounts) {
+        delete data.sourceCounts['인크루트'];
+        delete data.sourceCounts['점핏'];
+      }
+      data.items = data.items.filter((it) => it.source !== '인크루트' && it.source !== '점핏');
 
       liveCareerPayload = data;
       liveCareerTerms = t;
