@@ -195,6 +195,41 @@ function doPost(e) {
 function doGet(e) {
   const params = (e && e.parameter) || {};
 
+  // A-00. KSIS 홈페이지 은은한 방문자 카운터 (?visit=1&hit=1|0) — 외부 추적기 없이 자체 비공개 속성 저장
+  if (params.visit) {
+    const lock = LockService.getScriptLock();
+    try {
+      lock.tryLock(3000);
+      const props = PropertiesService.getScriptProperties();
+      const todayKst = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd');
+      const savedDate = props.getProperty('KSIS_VISITOR_DATE') || '';
+      let todayCnt = savedDate === todayKst ? Number(props.getProperty('KSIS_VISITOR_TODAY') || 0) : 0;
+      let totalCnt = Number(props.getProperty('KSIS_VISITOR_TOTAL') || 0);
+      if (String(params.hit) === '1') {
+        todayCnt += 1;
+        totalCnt += 1;
+        props.setProperties({
+          KSIS_VISITOR_DATE: todayKst,
+          KSIS_VISITOR_TODAY: String(todayCnt),
+          KSIS_VISITOR_TOTAL: String(totalCnt)
+        });
+      } else if (savedDate !== todayKst) {
+        props.setProperties({
+          KSIS_VISITOR_DATE: todayKst,
+          KSIS_VISITOR_TODAY: String(todayCnt)
+        });
+      }
+      return ContentService.createTextOutput(
+        JSON.stringify({ ok: true, today: todayCnt, total: totalCnt, date: todayKst })
+      ).setMimeType(ContentService.MimeType.JSON);
+    } catch (err) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+        .setMimeType(ContentService.MimeType.JSON);
+    } finally {
+      try { lock.releaseLock(); } catch (_) {}
+    }
+  }
+
   // A-0. KSIS 통합 취업·훈련 레이더 실시간 검색 API (?radar=jobs|trainings&q=...&regions=...&exps=...)
   if (params.radar) {
     try {

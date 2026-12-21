@@ -3162,6 +3162,34 @@
     });
   }
 
+  // 페이지 하단 푸터 은은한 방문자 카운터 (하루 1회 중복 방지 + 자체 Apps Script 연동)
+  async function initSubtleVisitorCounter() {
+    const statWrap = document.getElementById('footer-visitor-stat');
+    const statText = document.getElementById('visitor-count-text');
+    const endpoint = String(SUBSCRIBE_CFG.endpoint || '').trim();
+    if (!statWrap || !statText || !endpoint) return;
+    try {
+      const kstNow = new Date(Date.now() + 9 * 60 * 60 * 1000);
+      const todayKey = kstNow.toISOString().slice(0, 10);
+      const storageKey = 'ksis_visited_kst';
+      const alreadyToday = window.localStorage && window.localStorage.getItem(storageKey) === todayKey;
+      const hitFlag = alreadyToday ? '0' : '1';
+      const resp = await fetch(`${endpoint}?visit=1&hit=${hitFlag}&t=${Date.now()}`, { method: 'GET' });
+      const data = await resp.json();
+      if (data && data.ok && typeof data.today === 'number' && typeof data.total === 'number') {
+        if (!alreadyToday && window.localStorage) {
+          window.localStorage.setItem(storageKey, todayKey);
+        }
+        statText.textContent = `T ${data.today.toLocaleString()} · A ${data.total.toLocaleString()}`;
+        statWrap.title = `오늘 방문자 ${data.today.toLocaleString()}명 / 누적 방문자 ${data.total.toLocaleString()}명`;
+        statWrap.hidden = false;
+      }
+    } catch {
+      // 배포 전이거나 일시 오류 시 조용히 숨김 유지
+    }
+  }
+  initSubtleVisitorCounter();
+
   function escapeHtml(value) {
     return String(value)
       .replace(/&/g, '&amp;')

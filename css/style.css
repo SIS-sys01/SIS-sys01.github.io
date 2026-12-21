@@ -1920,6 +1920,21 @@ svg.sub-app-icon {
   color: #ffffff;
 }
 
+.footer-visitor-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.68rem;
+  color: rgba(148, 163, 184, 0.42);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  transition: color 0.2s ease;
+}
+
+.footer-visitor-stat:hover {
+  color: rgba(186, 230, 253, 0.85);
+}
+
 /* --------------------------------------------------------------------------
    공유 & PC <-> 스마트폰 전송 팝업 (모달)
    -------------------------------------------------------------------------- */
