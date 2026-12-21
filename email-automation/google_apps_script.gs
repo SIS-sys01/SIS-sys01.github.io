@@ -1236,11 +1236,18 @@ function buildBriefingHtml(name, snap, w, email, webAppUrl, showWarningBanner, r
     : '';
 
   const homeTrackedUrl = wrapTrackedLink(webAppUrl, email, SITE_HOME_URL);
+  const isNightSlot = snap.slot === 'night' || /night|나이트/i.test(String(snap.title || ''));
+  const motionBannerUrl = isNightSlot
+    ? 'https://sis-sys01.github.io/assets/ksis-night-briefing-banner.gif'
+    : 'https://sis-sys01.github.io/assets/ksis-day-briefing-banner.gif';
+  const motionBannerAlt = isNightSlot ? 'KSIS NIGHT BRIEFING 18:00 KST' : 'KSIS DAY BRIEFING 07:30 KST';
 
   return `
     <div style="max-width:620px;margin:0 auto;background:#050912;color:#f1f5f9;font-family:'Malgun Gothic',sans-serif;padding:24px;border-radius:16px;border:1px solid #1e293b;">
-      <div style="font-size:11px;color:#38bdf8;letter-spacing:2px;">KSIS · ORBITAL SITUATION ROOM BRIEFING</div>
-      <h2 style="margin:6px 0 4px;color:#ffffff;">${snap.title}</h2>
+      <a href="${homeTrackedUrl}" target="_blank" rel="noopener noreferrer" style="display:block;margin:0 0 14px;text-decoration:none;">
+        <img src="${motionBannerUrl}" alt="${motionBannerAlt}" width="572" style="width:100%;max-width:572px;height:auto;display:block;border-radius:12px;border:1px solid #1e3a5f;" />
+      </a>
+      <h2 style="margin:4px 0 4px;color:#ffffff;">${snap.title}</h2>
       <p style="margin:0 0 8px;color:#94a3b8;font-size:13px;">${name}님, 안녕하세요! ${snap.updatedAt} 기준 브리핑 보고서입니다.</p>
       ${meritBannerHtml}
       ${warningHtml}
