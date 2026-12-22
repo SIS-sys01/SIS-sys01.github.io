@@ -1,6 +1,6 @@
 {
   "latestSlot": "night",
-  "updatedAt": "2026-12-23 00:28 KST",
+  "updatedAt": "2026-12-23 01:03 KST",
   "day": {
     "slot": "day",
     "label": "Day Briefing · 07:30",
@@ -2361,17 +2361,17 @@
     "aiCurated": false,
     "aiModel": "",
     "summary": "오늘 낮 동안 있었던 국내외 소식과 마감된 증시·환율·금값 흐름, 내일 날씨를 종합해 정리했습니다.",
-    "updatedAt": "2026-12-23 00:28 KST",
+    "updatedAt": "2026-12-23 01:03 KST",
     "dateLabel": "2026년 12월 23일",
     "weather": [
       {
         "id": "seoul",
         "name": "서울",
-        "temp": 2.2,
+        "temp": 2.0,
         "min": 1.2,
         "max": 8.0,
         "rain": 35,
-        "humidity": 77,
+        "humidity": 78,
         "condition": "구름 조금",
         "icon": "⛅",
         "tomorrow": {
@@ -2384,7 +2384,7 @@
       {
         "id": "gyeonggi",
         "name": "경기(수원)",
-        "temp": -0.3,
+        "temp": -0.2,
         "min": -0.7,
         "max": 8.3,
         "rain": 42,
@@ -2401,11 +2401,11 @@
       {
         "id": "incheon",
         "name": "인천",
-        "temp": 2.7,
+        "temp": 2.6,
         "min": 1.7,
         "max": 8.5,
         "rain": 37,
-        "humidity": 81,
+        "humidity": 83,
         "condition": "구름 조금",
         "icon": "⛅",
         "tomorrow": {
@@ -2418,11 +2418,11 @@
       {
         "id": "daejeon",
         "name": "대전",
-        "temp": 0.3,
+        "temp": 0.2,
         "min": -0.1,
         "max": 10.1,
         "rain": 4,
-        "humidity": 87,
+        "humidity": 88,
         "condition": "구름 조금",
         "icon": "⛅",
         "tomorrow": {
@@ -2435,11 +2435,11 @@
       {
         "id": "sejong",
         "name": "세종",
-        "temp": 1.3,
+        "temp": 1.1,
         "min": 0.1,
         "max": 10.0,
         "rain": 2,
-        "humidity": 89,
+        "humidity": 90,
         "condition": "구름 조금",
         "icon": "⛅",
         "tomorrow": {
@@ -2456,7 +2456,7 @@
         "min": 0.8,
         "max": 7.4,
         "rain": 0,
-        "humidity": 70,
+        "humidity": 69,
         "condition": "구름 조금",
         "icon": "⛅",
         "tomorrow": {
@@ -2469,11 +2469,11 @@
       {
         "id": "busan",
         "name": "부산",
-        "temp": 3.3,
+        "temp": 3.2,
         "min": 1.8,
         "max": 8.9,
         "rain": 0,
-        "humidity": 67,
+        "humidity": 66,
         "condition": "구름 조금",
         "icon": "⛅",
         "tomorrow": {
@@ -2486,11 +2486,11 @@
       {
         "id": "ulsan",
         "name": "울산",
-        "temp": 0.3,
+        "temp": 0.4,
         "min": -0.4,
         "max": 8.6,
         "rain": 0,
-        "humidity": 78,
+        "humidity": 76,
         "condition": "구름 조금",
         "icon": "⛅",
         "tomorrow": {
@@ -2503,11 +2503,11 @@
       {
         "id": "gwangju",
         "name": "광주",
-        "temp": 2.8,
+        "temp": 2.5,
         "min": 0.9,
         "max": 8.4,
         "rain": 2,
-        "humidity": 79,
+        "humidity": 81,
         "condition": "구름 조금",
         "icon": "⛅",
         "tomorrow": {
@@ -2520,11 +2520,11 @@
       {
         "id": "gangwon",
         "name": "강원(춘천)",
-        "temp": -0.5,
+        "temp": -0.8,
         "min": -1.0,
         "max": 7.7,
         "rain": 15,
-        "humidity": 75,
+        "humidity": 77,
         "condition": "구름 조금",
         "icon": "⛅",
         "tomorrow": {
@@ -2537,11 +2537,11 @@
       {
         "id": "chungbuk",
         "name": "충청(청주)",
-        "temp": 2.6,
+        "temp": 2.7,
         "min": 2.3,
         "max": 9.4,
         "rain": 4,
-        "humidity": 78,
+        "humidity": 77,
         "condition": "구름 조금",
         "icon": "⛅",
         "tomorrow": {
@@ -2571,7 +2571,7 @@
       {
         "id": "gyeongnam",
         "name": "경상(창원)",
-        "temp": 1.8,
+        "temp": 1.6,
         "min": -0.9,
         "max": 7.5,
         "rain": 0,
@@ -2588,11 +2588,11 @@
       {
         "id": "jeju",
         "name": "제주",
-        "temp": 7.0,
+        "temp": 7.1,
         "min": 7.0,
         "max": 13.4,
         "rain": 20,
-        "humidity": 68,
+        "humidity": 70,
         "condition": "맑음",
         "icon": "☀",
         "tomorrow": {
@@ -2652,9 +2652,9 @@
         "id": "usdkrw",
         "name": "원/달러",
         "symbol": "KRW=X",
-        "price": 1337.2,
-        "diff": -5.2,
-        "pct": -0.39,
+        "price": 1336.9,
+        "diff": -5.5,
+        "pct": -0.41,
         "direction": "down",
         "unit": "원",
         "decimals": 1,
@@ -2667,16 +2667,16 @@
           1353.2,
           1338.8,
           1342.4,
-          1337.2
+          1336.9
         ]
       },
       {
         "id": "gold",
         "name": "국제 금",
         "symbol": "GC=F",
-        "price": 3627.2,
-        "diff": -8.7,
-        "pct": -0.24,
+        "price": 3619.3,
+        "diff": -16.6,
+        "pct": -0.46,
         "direction": "down",
         "unit": "$",
         "decimals": 1,
@@ -2689,16 +2689,16 @@
           3734.6,
           3677.9,
           3635.9,
-          3627.2
+          3619.3
         ]
       },
       {
         "id": "nasdaq",
         "name": "나스닥",
         "symbol": "^IXIC",
-        "price": 24778.14,
-        "diff": -239.14,
-        "pct": -0.96,
+        "price": 24685.72,
+        "diff": -331.56,
+        "pct": -1.33,
         "direction": "down",
         "unit": "",
         "decimals": 2,
@@ -2710,17 +2710,17 @@
           24420.18,
           24888.18,
           25017.28,
-          24778.14,
-          24778.14
+          24685.72,
+          24685.72
         ]
       },
       {
         "id": "sp500",
         "name": "S&P 500",
         "symbol": "^GSPC",
-        "price": 7318.3,
-        "diff": -30.86,
-        "pct": -0.42,
+        "price": 7303.38,
+        "diff": -45.78,
+        "pct": -0.62,
         "direction": "down",
         "unit": "",
         "decimals": 2,
@@ -2732,8 +2732,8 @@
           7196.6,
           7301.33,
           7349.16,
-          7318.3,
-          7318.3
+          7303.38,
+          7303.38
         ]
       }
     ],
@@ -2842,7 +2842,7 @@
         "asset": "원/달러 환율",
         "assetId": "usdkrw",
         "assetDirection": "down",
-        "assetPct": -0.39
+        "assetPct": -0.41
       },
       {
         "type": "article",
@@ -2860,7 +2860,7 @@
         "asset": "국제 금값",
         "assetId": "gold",
         "assetDirection": "down",
-        "assetPct": -0.24
+        "assetPct": -0.46
       },
       {
         "type": "article",
@@ -2878,7 +2878,7 @@
         "asset": "S&P 500 · 미 증시",
         "assetId": "sp500",
         "assetDirection": "down",
-        "assetPct": -0.42
+        "assetPct": -0.62
       }
     ],
     "news": {
@@ -2982,6 +2982,21 @@
         },
         {
           "type": "video",
+          "videoId": "HJ2o1w_SMpk",
+          "title": "\"새해 미 의회 바뀌어도 AI 투자는 OK...한국 수출엔 호재\" / YTN",
+          "source": "YTN",
+          "focus": "general",
+          "url": "https://www.youtube.com/watch?v=HJ2o1w_SMpk",
+          "thumbnail": "https://i.ytimg.com/vi/HJ2o1w_SMpk/hqdefault.jpg",
+          "summary": "새해 미국 의회가 바뀌어도 미중 패권 경쟁 속에 AI 투자는 계속되고, 로봇과 AI 글래스 같은 하드웨어 경제가 확산할 것이란 전망이 나왔습니다. 한국은행 뉴욕 사무소는 미국의 AI 투자 확대가 한국의 수출 증가로 이어질 것으로 내다봤습니다.",
+          "summaryPoints": [
+            "새해 미국 의회가 바뀌어도 미중 패권 경쟁 속에 AI 투자는 계속되고, 로봇과 AI 글래스 같은 하드웨어 경제가 확산할 것이란 전망이 나왔습니다.",
+            "한국은행 뉴욕 사무소는 미국의 AI 투자 확대가 한국의 수출 증가로 이어질 것으로 내다봤습니다."
+          ],
+          "time": "12/23 00:52"
+        },
+        {
+          "type": "video",
           "videoId": "k5rqC3WwgTw",
           "title": "외국인 매도세 정점 지났나? 연말·연초 반도체 투자 전략 총정리ㅣ서수진, 이지환 [주린이 구조대]",
           "source": "삼프로TV",
@@ -3024,21 +3039,6 @@
             "😍 🥩 VIPS 스테이크 6인분 최초, 4만원대!"
           ],
           "time": "12/22 19:09"
-        },
-        {
-          "type": "video",
-          "videoId": "QsRuEm1iRm0",
-          "title": "경기 침체 우려가 오히려 증시의 호재로…1월 FOMC에서 기다리는 연준의 한마디ㅣ홍선애, 장우진 금시공 대표 [여의도 인사이트]",
-          "source": "삼프로TV",
-          "focus": "finance",
-          "url": "https://www.youtube.com/watch?v=QsRuEm1iRm0",
-          "thumbnail": "https://i.ytimg.com/vi/QsRuEm1iRm0/hqdefault.jpg",
-          "summary": "🚨진짜 투자의 지혜📈 🔥범송공자 장우진의 투자서당을 바로 만나보세요! 😍 🥩 VIPS 스테이크 6인분 최초, 4만원대!",
-          "summaryPoints": [
-            "🚨진짜 투자의 지혜📈 🔥범송공자 장우진의 투자서당을 바로 만나보세요!",
-            "😍 🥩 VIPS 스테이크 6인분 최초, 4만원대!"
-          ],
-          "time": "12/22 18:28"
         }
       ],
       "ai": [
@@ -3142,6 +3142,21 @@
         },
         {
           "type": "video",
+          "videoId": "HJ2o1w_SMpk",
+          "title": "\"새해 미 의회 바뀌어도 AI 투자는 OK...한국 수출엔 호재\" / YTN",
+          "source": "YTN",
+          "focus": "general",
+          "url": "https://www.youtube.com/watch?v=HJ2o1w_SMpk",
+          "thumbnail": "https://i.ytimg.com/vi/HJ2o1w_SMpk/hqdefault.jpg",
+          "summary": "새해 미국 의회가 바뀌어도 미중 패권 경쟁 속에 AI 투자는 계속되고, 로봇과 AI 글래스 같은 하드웨어 경제가 확산할 것이란 전망이 나왔습니다. 한국은행 뉴욕 사무소는 미국의 AI 투자 확대가 한국의 수출 증가로 이어질 것으로 내다봤습니다.",
+          "summaryPoints": [
+            "새해 미국 의회가 바뀌어도 미중 패권 경쟁 속에 AI 투자는 계속되고, 로봇과 AI 글래스 같은 하드웨어 경제가 확산할 것이란 전망이 나왔습니다.",
+            "한국은행 뉴욕 사무소는 미국의 AI 투자 확대가 한국의 수출 증가로 이어질 것으로 내다봤습니다."
+          ],
+          "time": "12/23 00:52"
+        },
+        {
+          "type": "video",
           "videoId": "gwUZUQrvKf0",
           "title": "우주선을 여객기처럼 띄운다?..눈앞에 다가온 머스크의 꿈 / SBS / 모아보는 뉴스",
           "source": "SBS 뉴스",
@@ -3214,20 +3229,6 @@
             "😍 🥩 VIPS 스테이크 6인분 최초, 4만원대!"
           ],
           "time": "12/22 15:11"
-        },
-        {
-          "type": "video",
-          "videoId": "6SgzwJZfbMs",
-          "title": "반도체 이후 시장은… 데이터센터·로봇·에너지로 보는 2027년 투자 전략은? | 백찬규 NH투자증권 센터장 [아침N투자]",
-          "source": "삼프로TV",
-          "focus": "finance",
-          "url": "https://www.youtube.com/watch?v=6SgzwJZfbMs",
-          "thumbnail": "https://i.ytimg.com/vi/6SgzwJZfbMs/hqdefault.jpg",
-          "summary": "연금솔루션 종합상담 바로가기!",
-          "summaryPoints": [
-            "연금솔루션 종합상담 바로가기!"
-          ],
-          "time": "12/22 12:10"
         }
       ],
       "work": [
@@ -3317,17 +3318,31 @@
         },
         {
           "type": "article",
-          "title": "웍스피어, 송미선 대표 내정…AI 기반 채용 서비스 강화",
-          "source": "블로터",
-          "url": "https://www.bloter.net/news/articleView.html?idxno=682127",
-          "summary": "인적 자원(HR)테크 플랫폼 웍스피어가 하나투어의 디지털 전환을 이끌었던 송미선 전 대표이사를 영입한다. 기업 경영 자문과 플랫폼 사업 경험을 갖춘 전문경영인을 선임해 인공지능(AI) 기반 채용 서비스를 고도화하고 주요 플랫폼 간 연계를 강화한다는 전략이다. 웍스피어는 송미선 전 하나투어 대표이사를 신임 대표이사로 내정했다고 22일 밝혔다.",
+          "title": "[2027 경제정책]돈 더 풀어 주거·일자리 늘린다지만 근본 대책은?",
+          "source": "경향신문",
+          "url": "https://www.khan.co.kr/article/202612221743001/?utm_source=khan_rss&utm_medium=rss&utm_campaign=economy_news",
+          "summary": "주거·일자리·서민금융에 50조원 투입“일시적 지원만으론 한계”복지 사각지대 해소·정책 지속성 강화 필요지난 18일 세종정부청사에서 권대영 재정경제부 1차관이 경제정책방향 상세브리핑을 진행하고 있다. 재정경제부 제공정부가 22일 발표한 내년 ‘3대 민생 프로젝트’는 공공 일자리를 늘리고, 무주택 청년의 전월세 대출 문턱을 낮추며, 저소득·저신용 서민들이 받을…",
           "summaryPoints": [
-            "인적 자원(HR)테크 플랫폼 웍스피어가 하나투어의 디지털 전환을 이끌었던 송미선 전 대표이사를 영입한다.",
-            "기업 경영 자문과 플랫폼 사업 경험을 갖춘 전문경영인을 선임해 인공지능(AI) 기반 채용 서비스를 고도화하고 주요 플랫폼 간 연계를 강화한다는 전략이다.",
-            "웍스피어는 송미선 전 하나투어 대표이사를 신임 대표이사로 내정했다고 22일 밝혔다."
+            "주거·일자리·서민금융에 50조원 투입“일시적 지원만으론 한계”복지 사각지대 해소·정책 지속성 강화 필요지난 18일 세종정부청사에서 권대영 재정경제부 1차관이 경제정책방향 상세브리핑을 진행하고 있다.",
+            "재정경제부 제공정부가 22일 발표한 내년 ‘3대 민생 프로젝트’는 공공 일자리를 늘리고, 무주택 청년의 전월세 대출 문턱을 낮추며, 저소득·저신용 서민들이 받을…"
           ],
-          "time": "12/22 16:47",
+          "time": "",
           "mustRead": false
+        },
+        {
+          "type": "video",
+          "videoId": "3JWuiWMQ4BI",
+          "title": "서울대도 '탄핵 규탄' 가결..오늘 대학교 총궐기 행진 / SBS 나이트라인",
+          "source": "SBS 뉴스",
+          "focus": "general",
+          "url": "https://www.youtube.com/watch?v=3JWuiWMQ4BI",
+          "thumbnail": "https://i.ytimg.com/vi/3JWuiWMQ4BI/hqdefault.jpg",
+          "summary": "〈앵커〉 대법원장 탄핵소추를 규탄하는 학생총회가 대학가에서 번지고 있습니다. 서울대에서는 조금 전, 대법원장 탄핵소추 규탄 결의가 가결됐습니다.",
+          "summaryPoints": [
+            "〈앵커〉 대법원장 탄핵소추를 규탄하는 학생총회가 대학가에서 번지고 있습니다.",
+            "서울대에서는 조금 전, 대법원장 탄핵소추 규탄 결의가 가결됐습니다."
+          ],
+          "time": "12/23 00:29"
         },
         {
           "type": "video",
@@ -3403,21 +3418,6 @@
             "무단 전재, 재배포 및 AI학습 이용 금지 (구성: 이현영, 영상편집: 이유진, 디자인: 나예미, 제작: 디지털뉴스부)…"
           ],
           "time": "12/22 22:30"
-        },
-        {
-          "type": "video",
-          "videoId": "gx1HyNROQxc",
-          "title": "[🔴현장] '대학생들 왜 분노하나?' 내일 '총궐기' 한국대학총학생회 공동포럼 사무처장 KBS 출연/2026년 12월 22일(화)/KBS",
-          "source": "KBS News",
-          "focus": "general",
-          "url": "https://www.youtube.com/watch?v=gx1HyNROQxc",
-          "thumbnail": "https://i.ytimg.com/vi/gx1HyNROQxc/hqdefault.jpg",
-          "summary": "조희대 대법원장 탄핵소추를 규탄하는 대학가의 목소리가 갈수록 커지고 있습니다. 대학생들이 왜 이처럼 대법원장 탄핵에 분노하는지, 현 상황에서 우리 사회에 무엇을 외치려는 것인지, 내일(23일) 총궐기 대회를 준비하고 있는 한국대학총학생회 공동포럼 나민석 사무처장이 KBS 뉴스라인에 출연해 직접 밝혔습니다.",
-          "summaryPoints": [
-            "조희대 대법원장 탄핵소추를 규탄하는 대학가의 목소리가 갈수록 커지고 있습니다.",
-            "대학생들이 왜 이처럼 대법원장 탄핵에 분노하는지, 현 상황에서 우리 사회에 무엇을 외치려는 것인지, 내일(23일) 총궐기 대회를 준비하고 있는 한국대학총학생회 공동포럼 나민석 사무처장이 KBS 뉴스라인에 출연해 직접 밝혔습니다."
-          ],
-          "time": "12/22 22:21"
         }
       ],
       "finance": [
@@ -3521,6 +3521,21 @@
         },
         {
           "type": "video",
+          "videoId": "HJ2o1w_SMpk",
+          "title": "\"새해 미 의회 바뀌어도 AI 투자는 OK...한국 수출엔 호재\" / YTN",
+          "source": "YTN",
+          "focus": "general",
+          "url": "https://www.youtube.com/watch?v=HJ2o1w_SMpk",
+          "thumbnail": "https://i.ytimg.com/vi/HJ2o1w_SMpk/hqdefault.jpg",
+          "summary": "새해 미국 의회가 바뀌어도 미중 패권 경쟁 속에 AI 투자는 계속되고, 로봇과 AI 글래스 같은 하드웨어 경제가 확산할 것이란 전망이 나왔습니다. 한국은행 뉴욕 사무소는 미국의 AI 투자 확대가 한국의 수출 증가로 이어질 것으로 내다봤습니다.",
+          "summaryPoints": [
+            "새해 미국 의회가 바뀌어도 미중 패권 경쟁 속에 AI 투자는 계속되고, 로봇과 AI 글래스 같은 하드웨어 경제가 확산할 것이란 전망이 나왔습니다.",
+            "한국은행 뉴욕 사무소는 미국의 AI 투자 확대가 한국의 수출 증가로 이어질 것으로 내다봤습니다."
+          ],
+          "time": "12/23 00:52"
+        },
+        {
+          "type": "video",
           "videoId": "k5rqC3WwgTw",
           "title": "외국인 매도세 정점 지났나? 연말·연초 반도체 투자 전략 총정리ㅣ서수진, 이지환 [주린이 구조대]",
           "source": "삼프로TV",
@@ -3548,21 +3563,6 @@
             "😍 🥩 VIPS 스테이크 6인분 최초, 4만원대!"
           ],
           "time": "12/22 20:00"
-        },
-        {
-          "type": "video",
-          "videoId": "mzwUjMwgM88",
-          "title": "[🔴이슈] 체감 경기 '살벌' 2027 한국 경제 어디로? 이형일 경제부총리 출연/2026년 12월 22일(화)/KBS",
-          "source": "KBS News",
-          "focus": "general",
-          "url": "https://www.youtube.com/watch?v=mzwUjMwgM88",
-          "thumbnail": "https://i.ytimg.com/vi/mzwUjMwgM88/hqdefault.jpg",
-          "summary": "유례없는 반도체 호황 덕에 올해 경제성장률이 3.9%로 지난해보다 4배 가까이 뛰었지만 연말 체감 경기는 너나 할 것 없이 어렵다는 평가입니다. 정부가 내년 경제정책의 핵심을 민생에 두고 '3대 민생 프로젝트' '3대 성장동력 육성' 등을 발표했는데요, 구체적인 내용은 무엇인지, 또 국민들이 얼마나 체감할 수 있을지, KBS가 이형일 경제부총리에게 조목조목 물었습니다.",
-          "summaryPoints": [
-            "유례없는 반도체 호황 덕에 올해 경제성장률이 3.9%로 지난해보다 4배 가까이 뛰었지만 연말 체감 경기는 너나 할 것 없이 어렵다는 평가입니다.",
-            "정부가 내년 경제정책의 핵심을 민생에 두고 '3대 민생 프로젝트' '3대 성장동력 육성' 등을 발표했는데요, 구체적인 내용은 무엇인지, 또 국민들이 얼마나 체감할 수 있을지, KBS가 이형일 경제부총리에게 조목조목 물었습니다."
-          ],
-          "time": "12/22 19:48"
         },
         {
           "type": "video",
@@ -3710,6 +3710,81 @@
         },
         {
           "type": "video",
+          "videoId": "9OLhSRi_FRs",
+          "title": "네타냐후 \"새 정부 취임 직후 이란 공격 취소\"...아이젠코트 미국행 / YTN",
+          "source": "YTN",
+          "focus": "general",
+          "url": "https://www.youtube.com/watch?v=9OLhSRi_FRs",
+          "thumbnail": "https://i.ytimg.com/vi/9OLhSRi_FRs/hqdefault.jpg",
+          "summary": "이스라엘 야당 지도자로 물러난 네타냐후 전 총리가 이달 초 대이란 공습 재개를 준비했지만 새 정부 출범 직후 취소됐다고 주장했습니다. 우리 시간으로 내일, 트럼프 대통령과 첫 정상회담에 나서는 아이젠코트 총리는 이란 핵 문제를 중점적으로 논의할 것이라고 밝혔습니다.",
+          "summaryPoints": [
+            "이스라엘 야당 지도자로 물러난 네타냐후 전 총리가 이달 초 대이란 공습 재개를 준비했지만 새 정부 출범 직후 취소됐다고 주장했습니다.",
+            "우리 시간으로 내일, 트럼프 대통령과 첫 정상회담에 나서는 아이젠코트 총리는 이란 핵 문제를 중점적으로 논의할 것이라고 밝혔습니다."
+          ],
+          "time": "12/23 00:57"
+        },
+        {
+          "type": "video",
+          "videoId": "HJ2o1w_SMpk",
+          "title": "\"새해 미 의회 바뀌어도 AI 투자는 OK...한국 수출엔 호재\" / YTN",
+          "source": "YTN",
+          "focus": "general",
+          "url": "https://www.youtube.com/watch?v=HJ2o1w_SMpk",
+          "thumbnail": "https://i.ytimg.com/vi/HJ2o1w_SMpk/hqdefault.jpg",
+          "summary": "새해 미국 의회가 바뀌어도 미중 패권 경쟁 속에 AI 투자는 계속되고, 로봇과 AI 글래스 같은 하드웨어 경제가 확산할 것이란 전망이 나왔습니다. 한국은행 뉴욕 사무소는 미국의 AI 투자 확대가 한국의 수출 증가로 이어질 것으로 내다봤습니다.",
+          "summaryPoints": [
+            "새해 미국 의회가 바뀌어도 미중 패권 경쟁 속에 AI 투자는 계속되고, 로봇과 AI 글래스 같은 하드웨어 경제가 확산할 것이란 전망이 나왔습니다.",
+            "한국은행 뉴욕 사무소는 미국의 AI 투자 확대가 한국의 수출 증가로 이어질 것으로 내다봤습니다."
+          ],
+          "time": "12/23 00:52"
+        },
+        {
+          "type": "video",
+          "videoId": "d2eymt0UMgs",
+          "title": "서울대·서강대 '탄핵 규탄' 가결‥오늘 총궐기 대회 - [LIVE] MBC 뉴스25 2026년 12월 23일",
+          "source": "MBCNEWS",
+          "focus": "general",
+          "url": "https://www.youtube.com/watch?v=d2eymt0UMgs",
+          "thumbnail": "https://i.ytimg.com/vi/d2eymt0UMgs/hqdefault.jpg",
+          "summary": "서울대·서강대 '탄핵 규탄' 가결‥오늘 총궐기 대회 - [LIVE] MBC 뉴스25 2026년 12월 23일 \"뉴스가 보입니다\" 함께 분노하고, 함께 감시하고, 함께 연대하고, 함께 응원합니다. MBC뉴스데스크는 매일 저녁 7시 40분부터 저녁 9시까지 70분 동안 진행됩니다.",
+          "summaryPoints": [
+            "서울대·서강대 '탄핵 규탄' 가결‥오늘 총궐기 대회 - [LIVE] MBC 뉴스25 2026년 12월 23일 \"뉴스가 보입니다\" 함께 분노하고, 함께 감시하고, 함께 연대하고, 함께 응원합니다.",
+            "MBC뉴스데스크는 매일 저녁 7시 40분부터 저녁 9시까지 70분 동안 진행됩니다."
+          ],
+          "time": "12/23 00:35"
+        },
+        {
+          "type": "video",
+          "videoId": "u45nOsN9fnE",
+          "title": "국회 본회의..국민의힘 필리버스터 돌입 - [끝까지LIVE] MBC중계방송 2026년 12월 22일",
+          "source": "MBCNEWS",
+          "focus": "general",
+          "url": "https://www.youtube.com/watch?v=u45nOsN9fnE",
+          "thumbnail": "https://i.ytimg.com/vi/u45nOsN9fnE/hqdefault.jpg",
+          "summary": "기업 워크아웃(재무 개선 작업)제도의 법적 근거가 되는 기업구조조정촉진법(기촉법) 유효 기간을 4년 연장하는 법안이 22일 국회 본회의에 상정됐습니다. 여야가 합의한 법안이지만 국민의힘이 조희대 대법원장 탄핵 소추에 대한 반발 차원에서 필리버스터(무제한 토론)에 나서면서 오는 23일 오후 표결에 부쳐질 전망입니다.",
+          "summaryPoints": [
+            "기업 워크아웃(재무 개선 작업)제도의 법적 근거가 되는 기업구조조정촉진법(기촉법) 유효 기간을 4년 연장하는 법안이 22일 국회 본회의에 상정됐습니다.",
+            "여야가 합의한 법안이지만 국민의힘이 조희대 대법원장 탄핵 소추에 대한 반발 차원에서 필리버스터(무제한 토론)에 나서면서 오는 23일 오후 표결에 부쳐질 전망입니다."
+          ],
+          "time": "12/23 00:29"
+        },
+        {
+          "type": "video",
+          "videoId": "3JWuiWMQ4BI",
+          "title": "서울대도 '탄핵 규탄' 가결..오늘 대학교 총궐기 행진 / SBS 나이트라인",
+          "source": "SBS 뉴스",
+          "focus": "general",
+          "url": "https://www.youtube.com/watch?v=3JWuiWMQ4BI",
+          "thumbnail": "https://i.ytimg.com/vi/3JWuiWMQ4BI/hqdefault.jpg",
+          "summary": "〈앵커〉 대법원장 탄핵소추를 규탄하는 학생총회가 대학가에서 번지고 있습니다. 서울대에서는 조금 전, 대법원장 탄핵소추 규탄 결의가 가결됐습니다.",
+          "summaryPoints": [
+            "〈앵커〉 대법원장 탄핵소추를 규탄하는 학생총회가 대학가에서 번지고 있습니다.",
+            "서울대에서는 조금 전, 대법원장 탄핵소추 규탄 결의가 가결됐습니다."
+          ],
+          "time": "12/23 00:29"
+        },
+        {
+          "type": "video",
           "videoId": "3fgQMzamHBk",
           "title": "정부, 공공기관 2차 이전 대상·지역 발표 / 연합뉴스TV (YonhapnewsTV)",
           "source": "연합뉴스TV",
@@ -3722,81 +3797,6 @@
             "이 자리에선 이전 대상 기관과 지역별 배치 방안을 공개하고, 이전기관 종사자 지원책과 혁신도시 정주 여건 개선 방안, 향후 추진 일정 등을 설명할 예정입니다."
           ],
           "time": "12/23 00:21"
-        },
-        {
-          "type": "video",
-          "videoId": "wryVS-OQJ0w",
-          "title": "[🔴속보] 기상청, \"충남 서천 동쪽서 규모 3.6 지진 발생\" / SBS 실시간 라이브",
-          "source": "SBS 뉴스",
-          "focus": "general",
-          "url": "https://www.youtube.com/watch?v=wryVS-OQJ0w",
-          "thumbnail": "https://i.ytimg.com/vi/wryVS-OQJ0w/hqdefault.jpg",
-          "summary": "#SBS뉴스 #8뉴스 #실시간 으로 만나 보세요 라이브 뉴스 채널 SBS 모바일24 Copyright Ⓒ SBS. All rights reserved.",
-          "summaryPoints": [
-            "#SBS뉴스 #8뉴스 #실시간 으로 만나 보세요 라이브 뉴스 채널 SBS 모바일24 Copyright Ⓒ SBS.",
-            "All rights reserved."
-          ],
-          "time": "12/23 00:18"
-        },
-        {
-          "type": "video",
-          "videoId": "nM7WVIHPDEM",
-          "title": "[속보] 서울대, '탄핵 규탄' 결의안 가결…찬성 95.8% / 연합뉴스TV (YonhapnewsTV)",
-          "source": "연합뉴스TV",
-          "focus": "general",
-          "url": "https://www.youtube.com/watch?v=nM7WVIHPDEM",
-          "thumbnail": "https://i.ytimg.com/vi/nM7WVIHPDEM/hqdefault.jpg",
-          "summary": "서울대학교 학생총회에서 조희대 대법원장에 대한 탄핵 소추를 규탄하는 내용의 결의안이 가결됐습니다. 오후 8시 쯤 정족수가 충족돼 총회가 개의됐고, 투표 결과 총 2,510명 중 찬성 2,310표, 반대 31표, 기권 50표, 무표 19표 등 95.8%의 찬성률로 결의안이 통과됐습니다.",
-          "summaryPoints": [
-            "서울대학교 학생총회에서 조희대 대법원장에 대한 탄핵 소추를 규탄하는 내용의 결의안이 가결됐습니다.",
-            "오후 8시 쯤 정족수가 충족돼 총회가 개의됐고, 투표 결과 총 2,510명 중 찬성 2,310표, 반대 31표, 기권 50표, 무표 19표 등 95.8%의 찬성률로 결의안이 통과됐습니다."
-          ],
-          "time": "12/23 00:15"
-        },
-        {
-          "type": "video",
-          "videoId": "2ufg1to4ky0",
-          "title": "서울대·서강대 학생총회 '대법원장 탄핵 규탄' 표결 / YTN",
-          "source": "YTN",
-          "focus": "general",
-          "url": "https://www.youtube.com/watch?v=2ufg1to4ky0",
-          "thumbnail": "https://i.ytimg.com/vi/2ufg1to4ky0/hqdefault.jpg",
-          "summary": "서울대학교와 서강대학교에서 학생총회가 개의한 가운데, 두 학교 모두 조희대 대법원장 탄핵 규탄 결의안을 두고 찬반 표결이 진행되고 있습니다. 현장에 취재기자 나가 있습니다.",
-          "summaryPoints": [
-            "서울대학교와 서강대학교에서 학생총회가 개의한 가운데, 두 학교 모두 조희대 대법원장 탄핵 규탄 결의안을 두고 찬반 표결이 진행되고 있습니다.",
-            "현장에 취재기자 나가 있습니다."
-          ],
-          "time": "12/23 00:15"
-        },
-        {
-          "type": "video",
-          "videoId": "LLftv2s63Hg",
-          "title": "서강대, 탄핵 규탄 결의안 가결…서울대도 투표 중 / 연합뉴스TV (YonhapnewsTV)",
-          "source": "연합뉴스TV",
-          "focus": "general",
-          "url": "https://www.youtube.com/watch?v=LLftv2s63Hg",
-          "thumbnail": "https://i.ytimg.com/vi/LLftv2s63Hg/hqdefault.jpg",
-          "summary": "대법원장 탄핵소추 규탄안을 논의하기 위해 대학가에서 잇따라 학생총회가 열리고 있는데요. 서강대에서도 조금 전 탄핵 규탄 결의안이 통과됐습니다.",
-          "summaryPoints": [
-            "대법원장 탄핵소추 규탄안을 논의하기 위해 대학가에서 잇따라 학생총회가 열리고 있는데요.",
-            "서강대에서도 조금 전 탄핵 규탄 결의안이 통과됐습니다."
-          ],
-          "time": "12/23 00:09"
-        },
-        {
-          "type": "video",
-          "videoId": "ujYJAsX2AtI",
-          "title": "239만 명 일자리·지원...국민역량계좌 만든다 / YTN",
-          "source": "YTN",
-          "focus": "general",
-          "url": "https://www.youtube.com/watch?v=ujYJAsX2AtI",
-          "thumbnail": "https://i.ytimg.com/vi/ujYJAsX2AtI/hqdefault.jpg",
-          "summary": "내수 침체와 청년 채용 감소로 내년 고용 시장이 걱정입니다. 정부는 239만 명 이상에게 일자리나 훈련 기회를 제공하고, 국민역량계좌를 만들어 직업훈련과 평생 교육을 지원하기로 했습니다.",
-          "summaryPoints": [
-            "내수 침체와 청년 채용 감소로 내년 고용 시장이 걱정입니다.",
-            "정부는 239만 명 이상에게 일자리나 훈련 기회를 제공하고, 국민역량계좌를 만들어 직업훈련과 평생 교육을 지원하기로 했습니다."
-          ],
-          "time": "12/22 23:42"
         }
       ]
     },
@@ -3917,6 +3917,13 @@
             },
             {
               "type": "article",
+              "title": "웍스피어, 송미선 대표 내정…AI 기반 채용 서비스 강화",
+              "source": "블로터",
+              "url": "https://www.bloter.net/news/articleView.html?idxno=682127",
+              "time": "12/22 16:47"
+            },
+            {
+              "type": "article",
               "title": "소상공인도 AI로 매출 늘린다…기술 활용 사례 공유·제품 전시",
               "source": "전자신문",
               "url": "https://www.etnews.com/20261222000263",
@@ -3928,13 +3935,6 @@
               "source": "전자신문",
               "url": "https://www.etnews.com/20261222000327",
               "time": "12/22 14:28"
-            },
-            {
-              "type": "article",
-              "title": "웍스피어, 송미선 대표 내정…AI 기반 채용 서비스 강화",
-              "source": "블로터",
-              "url": "https://www.bloter.net/news/articleView.html?idxno=682127",
-              "time": "12/22 16:47"
             }
           ],
           "finance": [
@@ -4129,13 +4129,6 @@
             },
             {
               "type": "article",
-              "title": "전국사무금융노조 대경본부, 노동법 위반 지역 농협 2곳 고발",
-              "source": "연합뉴스",
-              "url": "https://www.yna.co.kr/view/AKR20261222169000053",
-              "time": "12/22 17:43"
-            },
-            {
-              "type": "article",
               "title": "고려대 차기 총장에 유병현 법학전문대학원 교수",
               "source": "연합뉴스",
               "url": "https://www.yna.co.kr/view/AKR20261222180900004",
@@ -4150,10 +4143,17 @@
             },
             {
               "type": "article",
-              "title": "중기중앙회 서포터즈 참여 대학생 77% \"진로 결정에 도움\"",
+              "title": "반도체 호황에도 고용 한파…정부 대책은?",
+              "source": "SBS 뉴스",
+              "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008905540&plink=RSSLINK&cooper=RSSREADER",
+              "time": "12/23 00:52"
+            },
+            {
+              "type": "article",
+              "title": "경찰, '중소기업 기술 탈취 의혹' 한화솔루션 압수수색",
               "source": "연합뉴스",
-              "url": "https://www.yna.co.kr/view/AKR20261222111600030",
-              "time": "12/22 16:00"
+              "url": "https://www.yna.co.kr/view/AKR20261222181000063",
+              "time": "12/22 20:16"
             }
           ],
           "finance": [
@@ -4170,6 +4170,13 @@
               "source": "SBS 뉴스",
               "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008905360&plink=RSSLINK&cooper=RSSREADER",
               "time": "12/22 21:39"
+            },
+            {
+              "type": "article",
+              "title": "금융·주거 대책에 60조 쓴다는데…서민 부담 줄어들까",
+              "source": "SBS 뉴스",
+              "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008905541&plink=RSSLINK&cooper=RSSREADER",
+              "time": "12/23 00:55"
             },
             {
               "type": "article",
@@ -4191,13 +4198,6 @@
               "source": "연합뉴스",
               "url": "https://www.yna.co.kr/view/AKR20261222141000002",
               "time": "12/22 15:49"
-            },
-            {
-              "type": "article",
-              "title": "KB국민은행서 36억원 금융사고…직원 업무상 배임",
-              "source": "연합뉴스",
-              "url": "https://www.yna.co.kr/view/AKR20261222149200002",
-              "time": "12/22 16:17"
             }
           ],
           "headline": [
@@ -4224,6 +4224,13 @@
             },
             {
               "type": "article",
+              "title": "기상청 \"충남 서천 동쪽서 규모 3.6 지진 발생\"",
+              "source": "SBS 뉴스",
+              "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008905561&plink=RSSLINK&cooper=RSSREADER",
+              "time": "12/23 00:42"
+            },
+            {
+              "type": "article",
               "title": "북항재개발 입찰 비리 시행사 대표 징역 3년…법정구속 면해",
               "source": "연합뉴스",
               "url": "https://www.yna.co.kr/view/AKR20261222139200051",
@@ -4235,13 +4242,6 @@
               "source": "SBS 뉴스",
               "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008904668&plink=RSSLINK&cooper=RSSREADER",
               "time": "12/22 13:42"
-            },
-            {
-              "type": "article",
-              "title": "외국인 부동산 '위법 의심' 543건…절반이 서울",
-              "source": "SBS 뉴스",
-              "url": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008905368&plink=RSSLINK&cooper=RSSREADER",
-              "time": "12/22 21:39"
             }
           ]
         }
@@ -4332,9 +4332,9 @@
             },
             {
               "type": "article",
-              "title": "‘알파고의 아버지’ 허사비스 CEO “인간 수준 AI, 5~10년 안에 등장”",
+              "title": "남 연구는 막고…AI 신모델 낸 앤트로픽",
               "source": "경향신문",
-              "url": "https://www.khan.co.kr/article/202503182012025/?utm_source=khan_rss&utm_medium=rss&utm_campaign=it_news",
+              "url": "https://www.khan.co.kr/article/202612222008015/?utm_source=khan_rss&utm_medium=rss&utm_campaign=economy_news",
               "time": ""
             }
           ],
@@ -4486,17 +4486,17 @@
             },
             {
               "type": "article",
-              "title": "아토리서치, 기업용 멀티 AI 중계 플랫폼 ‘AIRouter’ 출시",
-              "source": "조선일보",
-              "url": "https://www.chosun.com/economy/stock-finance/2026/12/22/MZSGMZBVG4YTCM3CGM3TGMTGMY/",
-              "time": "12/22 17:31"
-            },
-            {
-              "type": "article",
               "title": "정부가 공짜 AI 나눠 주는 시대… 국민에게 필요한 건 ‘골라 쓸 자유’[맹성현의 AI시대 생존 가이드]",
               "source": "동아일보",
               "url": "https://www.donga.com/news/Opinion/article/all/20261222/135250807/2",
               "time": "12/22 23:00"
+            },
+            {
+              "type": "article",
+              "title": "‘안전’ 외치면서도… 오픈AI-앤스로픽, 멈추지 않는 신모델 경쟁",
+              "source": "동아일보",
+              "url": "https://www.donga.com/news/Economy/article/all/20261222/135250015/2",
+              "time": "12/23 00:30"
             },
             {
               "type": "article",
@@ -4507,17 +4507,17 @@
             },
             {
               "type": "article",
-              "title": "KT&G, 차기 사장 인선 본격 돌입…내년 2월 최종 후보 선정",
-              "source": "동아일보",
-              "url": "https://www.donga.com/news/Economy/article/all/20261222/135249212/1",
-              "time": "12/22 17:47"
-            },
-            {
-              "type": "article",
               "title": "하나투어 이끌던 송미선, 잡코리아 운영사 대표로…AI 채용시장 공략",
               "source": "동아일보",
               "url": "https://www.donga.com/news/Economy/article/all/20261222/135247245/2",
               "time": "12/22 17:04"
+            },
+            {
+              "type": "article",
+              "title": "KT&G, 차기 사장 인선 본격 돌입…내년 2월 최종 후보 선정",
+              "source": "동아일보",
+              "url": "https://www.donga.com/news/Economy/article/all/20261222/135249212/1",
+              "time": "12/22 17:47"
             }
           ],
           "ai": [
@@ -4537,10 +4537,10 @@
             },
             {
               "type": "article",
-              "title": "경기도·한국나노기술원, 양자-반도체 기업 13개사 연구개발 지원 완료",
+              "title": "케이비지, AI 반도체용 고순도 실리콘 사업 확대",
               "source": "동아일보",
-              "url": "https://www.donga.com/news/Economy/article/all/20261222/135247423/1",
-              "time": "12/22 16:07"
+              "url": "https://www.donga.com/news/Economy/article/all/20261222/135249180/1",
+              "time": "12/22 18:04"
             },
             {
               "type": "article",
@@ -4551,20 +4551,27 @@
             },
             {
               "type": "article",
-              "title": "케이비지, AI 반도체용 고순도 실리콘 사업 확대",
-              "source": "동아일보",
-              "url": "https://www.donga.com/news/Economy/article/all/20261222/135249180/1",
-              "time": "12/22 18:04"
+              "title": "한국, 英 이코노미스트 선정 '올해 경제 성과' 세계 2위…AI 반도체 특수",
+              "source": "한국경제",
+              "url": "https://magazine.hankyung.com/business/article/202612213487b",
+              "time": "12/22 11:59"
             },
             {
               "type": "article",
-              "title": "인티그리트, 4족보행 로봇용 온디바이스 AI 플랫폼 적용 확대",
+              "title": "한국인공지능협회, 한국 창업 생태계 세계 10위권으로 도약하기 위한 디딤돌 될 것 [서울창경 x 모두의 창업]",
               "source": "동아일보",
-              "url": "https://www.donga.com/news/Economy/article/all/20261222/135247522/1",
-              "time": "12/22 16:41"
+              "url": "https://www.donga.com/news/It/article/all/20261222/135246748/1",
+              "time": "12/22 14:54"
             }
           ],
           "work": [
+            {
+              "type": "article",
+              "title": "청년 일자리 근본 대책 없는 내년 경제정책 방향",
+              "source": "중앙일보",
+              "url": "https://www.joongang.co.kr/article/25490009",
+              "time": "12/22 10:59"
+            },
             {
               "type": "article",
               "title": "대학생 총궐기 하루 앞두고…김민석 \"언제 어디서든 소통하겠다\" [뉴스와이드]",
@@ -4581,20 +4588,6 @@
             },
             {
               "type": "article",
-              "title": "청년 일자리 근본 대책 없는 내년 경제정책 방향",
-              "source": "중앙일보",
-              "url": "https://www.joongang.co.kr/article/25490009",
-              "time": "12/22 10:59"
-            },
-            {
-              "type": "article",
-              "title": "“나도 아직 청년?” 39세도 4억 전셋집 버팀목 대출 받는다 [2027년 경제정책방향]",
-              "source": "중앙일보",
-              "url": "https://www.joongang.co.kr/article/25489767",
-              "time": "12/22 01:00"
-            },
-            {
-              "type": "article",
               "title": "내년 1월 정시부터 원서마감 3시간 전에 경쟁률 공개…‘꼼수’ 막는다",
               "source": "동아일보",
               "url": "https://www.donga.com/news/Society/article/all/20261222/135246741/1",
@@ -4602,19 +4595,33 @@
             },
             {
               "type": "article",
-              "title": "탄핵 직진 속 \"대학생 이해 안 돼\"…\"탄핵 철회 포함 수습\" 요구",
-              "source": "MBN",
-              "url": "https://www.mbn.co.kr/pages/news/newsView.php?category=mbn00006&news_seq_no=5237763",
-              "time": "12/22 18:09"
+              "title": "AI 코딩 도구 도입했더니… 글로벌기업 초급 개발자 채용 40% 줄었다",
+              "source": "동아일보",
+              "url": "https://www.donga.com/news/Economy/article/all/20261222/135250005/2",
+              "time": "12/23 00:30"
+            },
+            {
+              "type": "article",
+              "title": "“나도 아직 청년?” 39세도 4억 전셋집 버팀목 대출 받는다 [2027년 경제정책방향]",
+              "source": "중앙일보",
+              "url": "https://www.joongang.co.kr/article/25489767",
+              "time": "12/22 01:00"
             }
           ],
           "finance": [
             {
               "type": "article",
-              "title": "“서학개미 돌아와요”…정부, 내년 국내주식 배당 분리과세 검토",
+              "title": "국내주식 장기투자자에 배당소득 분리과세 등 세제혜택 도입 추진",
               "source": "동아일보",
-              "url": "https://www.donga.com/news/Economy/article/all/20261222/135247292/1",
-              "time": "12/22 17:07"
+              "url": "https://www.donga.com/news/Economy/article/all/20261222/135250034/2",
+              "time": "12/23 00:30"
+            },
+            {
+              "type": "article",
+              "title": "한은 “금리상승땐 예금이자도 늘어 빚 부담 일부 상쇄”",
+              "source": "동아일보",
+              "url": "https://www.donga.com/news/Economy/article/all/20261222/135249716/2",
+              "time": "12/23 00:30"
             },
             {
               "type": "article",
@@ -4625,31 +4632,24 @@
             },
             {
               "type": "article",
-              "title": "IBK기업은행 ‘i-ONE Bank’, 제28회 대한민국 브랜드대상 산업통상부 장관상",
-              "source": "동아일보",
-              "url": "https://www.donga.com/news/Economy/article/all/20261222/135247117/1",
-              "time": "12/22 15:24"
+              "title": "“한은 적립금 빼서 서민금융 활용” 괜찮다는 與…무엇이 문제일까",
+              "source": "조선일보",
+              "url": "https://www.chosun.com/economy/economy_general/2026/12/22/LANVEENUIRG2ZAMDMYY4MPMGGA/",
+              "time": "12/22 14:18"
             },
             {
               "type": "article",
-              "title": "호실적에 곳간 채운 기업들…“금리 올라도 예금 이자로 부담 상쇄”",
+              "title": "“3년 만에 가치 70% 뚝”…구찌 모회사, 발렌티노 투자에 실적 빨간불",
               "source": "동아일보",
-              "url": "https://www.donga.com/news/Economy/article/all/20261222/135246059/1",
-              "time": "12/22 17:04"
+              "url": "https://www.donga.com/news/Economy/article/all/20261222/135248254/2",
+              "time": "12/22 17:29"
             },
             {
               "type": "article",
-              "title": "미스토홀딩스 350억 원 규모 자사주 전량 소각…100억 원 추가 매입",
-              "source": "동아일보",
-              "url": "https://www.donga.com/news/Economy/article/all/20261222/135248348/1",
-              "time": "12/22 16:59"
-            },
-            {
-              "type": "article",
-              "title": "머스크, 美아동 920만명에 스페이스X 주식 2주씩…트럼프 “위대한 인물”",
-              "source": "동아일보",
-              "url": "https://www.donga.com/news/Inter/article/all/20261222/135246794/1",
-              "time": "12/22 15:46"
+              "title": "[주식 매매 상위 종목 및 환율] 2026년 12월 22일자",
+              "source": "조선일보",
+              "url": "https://www.chosun.com/economy/stock-finance/2026/12/23/KTZIWWQPU5AYLMA2OKP37ZIW2E/",
+              "time": "12/23 00:35"
             }
           ],
           "headline": [
@@ -4659,27 +4659,6 @@
               "source": "MBN",
               "url": "https://www.mbn.co.kr/pages/news/newsView.php?category=mbn00006&news_seq_no=5237781",
               "time": "12/22 20:19"
-            },
-            {
-              "type": "article",
-              "title": "산업용 전기료 지역차등제 내년 4월 시행…kWh당 최대 17.4원↓",
-              "source": "동아일보",
-              "url": "https://www.donga.com/news/Economy/article/all/20261222/135247556/1",
-              "time": "12/22 16:39"
-            },
-            {
-              "type": "article",
-              "title": "[단독]曺 탄핵심판 증인석에 대법관들 세우나…국회 대리인단 신청 추진",
-              "source": "동아일보",
-              "url": "https://www.donga.com/news/Society/article/all/20261222/135247839/1",
-              "time": "12/22 18:17"
-            },
-            {
-              "type": "article",
-              "title": "재계, 2027년 경제정책방향 긍정평가…석화·철강 지원 확대 주문",
-              "source": "조선일보",
-              "url": "https://www.chosun.com/economy/industry-company/2026/12/22/GIZTANJWMYYWCZLGG5QWGZJSGY/",
-              "time": "12/22 17:40"
             },
             {
               "type": "article",
@@ -4694,6 +4673,27 @@
               "source": "MBN",
               "url": "https://www.mbn.co.kr/pages/news/newsView.php?category=mbn00009&news_seq_no=5237780",
               "time": "12/22 19:20"
+            },
+            {
+              "type": "article",
+              "title": "[단독]曺 탄핵심판 증인석에 대법관들 세우나…국회 대리인단 신청 추진",
+              "source": "동아일보",
+              "url": "https://www.donga.com/news/Society/article/all/20261222/135247839/1",
+              "time": "12/22 18:17"
+            },
+            {
+              "type": "article",
+              "title": "산업용 전기료, 영호남이 서울-경기보다 kWh당 16.4원 싸진다",
+              "source": "동아일보",
+              "url": "https://www.donga.com/news/Economy/article/all/20261222/135249723/2",
+              "time": "12/23 00:30"
+            },
+            {
+              "type": "article",
+              "title": "“서학개미 돌아와요”…정부, 내년 국내주식 배당 분리과세 검토",
+              "source": "동아일보",
+              "url": "https://www.donga.com/news/Economy/article/all/20261222/135247292/1",
+              "time": "12/22 17:07"
             }
           ]
         }
