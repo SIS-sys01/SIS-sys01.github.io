@@ -548,6 +548,8 @@ function fetchGoJobs(cleanQ, regions, limit, preResp) {
       while ((mt = tdRe.exec(tr)) !== null) tds.push(decodeHtmlEntities(mt[1]));
 
       const company = tds.length >= 3 ? tds[2] : '국가·지자체 기관';
+      // 이미 마감된 '합격자 발표' 공고(최종합격자·서류전형 합격자·추가합격자)만 정밀 제외
+      if (/합격자/.test(title)) continue;
       const regDateRaw = tds.length >= 4 ? tds[3] : '';
       const mRegGo = regDateRaw.match(/(\d{4})[.\-](\d{2})[.\-](\d{2})/);
       const deadline = tds.length >= 5 ? tds[4] : '상세 확인';
@@ -560,10 +562,14 @@ function fetchGoJobs(cleanQ, regions, limit, preResp) {
         postedDate: mRegGo ? mRegGo[1] + '-' + mRegGo[2] + '-' + mRegGo[3] : '',
         url: 'https://www.gojobs.go.kr/apmView.do?empmnsn=' + empmnsn + '&menuNo=401'
       };
-      allFallback.push(entry);
       const hay = company + ' ' + title;
+      const ALL_REGIONS = ['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
       if (physRegions.length === 0 || physRegions.some((r) => hay.indexOf(r) !== -1)) {
         items.push(entry);
+      } else {
+        // 선택한 지역 외 다른 시·도가 명시된 타지역 공고는 폴백에서도 차단
+        const hasOtherRegion = ALL_REGIONS.some((r) => physRegions.indexOf(r) === -1 && hay.indexOf(r) !== -1);
+        if (!hasOtherRegion) allFallback.push(entry);
       }
     }
   } catch (err) {
@@ -629,10 +635,14 @@ function fetchJobAlioJobs(cleanQ, regions, limit, preResp) {
         postedDate: mRegAlio ? mRegAlio[1] + '-' + mRegAlio[2] + '-' + mRegAlio[3] : '',
         url: 'https://job.alio.go.kr/recruitview.do?idx=' + idx
       };
-      allFallback.push(entry);
       const hay = company + ' ' + title + ' ' + regionTxt;
+      const ALL_REGIONS = ['서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '세종', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
       if (physRegions.length === 0 || physRegions.some((r) => hay.indexOf(r) !== -1)) {
         items.push(entry);
+      } else {
+        // 선택한 지역 외 부산·대구 등 타지역이 명시된 공고는 혼입 차단
+        const hasOtherRegion = ALL_REGIONS.some((r) => physRegions.indexOf(r) === -1 && hay.indexOf(r) !== -1);
+        if (!hasOtherRegion) allFallback.push(entry);
       }
     }
   } catch (err) {
