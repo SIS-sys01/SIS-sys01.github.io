@@ -3819,9 +3819,9 @@ body.page-sequenced .hero .is-hero-live {
    -------------------------------------------------------------------------- */
 .career-modal-shell {
   position: relative;
-  width: min(95vw, 1020px);
-  height: min(86vh, 760px);
-  max-height: 86vh;
+  width: min(94vw, 900px);
+  height: min(85vh, 720px);
+  max-height: 85vh;
   border-radius: var(--radius-lg);
 }
 

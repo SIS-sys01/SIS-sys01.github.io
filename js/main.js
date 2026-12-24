@@ -2787,28 +2787,28 @@
       return;
     }
 
-    const cardsHtml = list
+    const rowsHtml = list
       .map((item) => {
         const srcCls = getCareerSourceClass(item.source || '');
         const safeUrl = normalizeCareerItemUrl(item.url);
         return `
-          <article class="career-card ${srcCls}">
-            <div>
-              <div class="career-card-top">
-                <div class="career-card-badges">
-                  <span class="career-source-tag ${srcCls}">${escapeHtml(item.source || '')}</span>
-                  ${item.postedDate ? `<span class="career-card-reg">등록 ${escapeHtml(item.postedDate.slice(5))}</span>` : ''}
-                </div>
-                <span class="career-dday-pill is-open">${escapeHtml(item.deadline || '확인')}</span>
+          <tr class="career-main-row ${srcCls}">
+            <td>
+              <div class="career-org">
+                <span class="career-source-tag ${srcCls}">${escapeHtml(item.source || '')}</span>
+                <span>${escapeHtml(item.company || '')}</span>
               </div>
-              <div class="career-card-company" style="margin-top:0.42rem;">${escapeHtml(item.company || '')}</div>
-              <h4 class="career-card-title" style="margin:0.18rem 0 0.34rem;">${escapeHtml(item.title || '')}</h4>
-              <p class="career-card-cond" style="margin:0;">${escapeHtml(item.condition || '세부 조건은 공고 원문에서 확인하세요.')}</p>
-            </div>
-            <div class="career-card-foot">
+              <div class="career-job-title">${escapeHtml(item.title || '')}</div>
+            </td>
+            <td>${escapeHtml(item.condition || '-')}</td>
+            <td>
+              <span class="career-dday-pill is-open">${escapeHtml(item.deadline || '확인')}</span>
+              ${item.postedDate ? `<div style="font-size:0.68rem;color:#94a3b8;margin-top:3px;">등록 ${escapeHtml(item.postedDate.slice(5))}</div>` : ''}
+            </td>
+            <td>
               <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="career-link-btn">공고 열기 ↗</a>
-            </div>
-          </article>
+            </td>
+          </tr>
         `;
       })
       .join('');
@@ -2816,7 +2816,17 @@
     careerTableWrap.innerHTML =
       catBarHtml +
       subBarHtml +
-      `<div class="career-card-grid">${cardsHtml}</div>`;
+      `<table class="career-table">
+        <thead>
+          <tr>
+            <th>출처 · 기관/기업 · 공고/과정명</th>
+            <th>지역 · 경력 · 학력 · 급여/내용</th>
+            <th>마감/등록</th>
+            <th>원문</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>`;
 
     bindCareerCategoryEvents(t, channels, payload);
   }
@@ -2946,9 +2956,11 @@
         careerRecentRow.hidden = false;
         careerRecentRow.querySelectorAll('[data-recent-q]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            if (careerQueryInput) careerQueryInput.value = btn.dataset.recentQ || '';
-            activeCareerChannel = 'ALL';
-            renderCareerModal({ scanFx: true });
+            if (careerQueryInput) {
+              careerQueryInput.value = btn.dataset.recentQ || '';
+              careerQueryInput.focus();
+            }
+            renderCareerModal({ scanFx: false });
           });
         });
       } else {
@@ -3129,9 +3141,11 @@
     careerQuickChips.querySelectorAll('[data-q]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const q = btn.dataset.q || '';
-        if (careerQueryInput) careerQueryInput.value = q;
-        saveRecentCareerQuery(q);
-        renderCareerModal({ scanFx: true });
+        if (careerQueryInput) {
+          careerQueryInput.value = q;
+          careerQueryInput.focus();
+        }
+        renderCareerModal({ scanFx: false });
       });
     });
   }
