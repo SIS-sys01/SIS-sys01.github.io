@@ -288,26 +288,14 @@ const GOSITE_CATEGORIES = [
         monogram: 'SR'
       },
       {
-        name: '잡코리아',
-        koName: '취업·이직',
-        url: 'https://www.jobkorea.co.kr',
-        domain: 'jobkorea.co.kr',
-        iconHost: 'www.jobkorea.co.kr',
-        playUrl: 'https://play.google.com/store/apps/details?id=com.jobkorea.app',
-        desc: '공채 달력, 원픽 맞춤 추천, 합격 자소서와 기업 분석 자료가 풍부한 국내 취업 플랫폼',
-        accent: '#1d4ed8',
-        monogram: 'JK'
-      },
-      {
-        name: '인크루트',
-        koName: 'Incruit 채용',
-        url: 'https://www.incruit.com',
-        domain: 'incruit.com',
-        iconHost: 'www.incruit.com',
-        playUrl: 'https://play.google.com/store/apps/details?id=incruit.app',
-        desc: '대기업·공기업 공채 속보, 이력서·자소서 무료 도구 및 직무 적성검사 정보에 강한 취업 포털',
-        accent: '#f97316',
-        monogram: 'IC'
+        name: '잡알리오',
+        koName: '공공기관 채용정보',
+        url: 'https://job.alio.go.kr',
+        domain: 'job.alio.go.kr',
+        iconHost: 'job.alio.go.kr',
+        desc: '기획재정부 운영 전국 공기업·준정부기관 정규직·체험형 인턴 공식 채용정보 통합 포털',
+        accent: '#a855f7',
+        monogram: 'JA'
       },
       {
         name: 'KOSME',
