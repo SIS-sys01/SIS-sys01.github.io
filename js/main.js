@@ -3106,13 +3106,13 @@
   if (careerRegionDone) {
     careerRegionDone.addEventListener('click', () => {
       closeCareerDropdowns();
-      renderCareerModal({ scanFx: true });
+      renderCareerModal({ scanFx: false });
     });
   }
   if (careerExpDone) {
     careerExpDone.addEventListener('click', () => {
       closeCareerDropdowns();
-      renderCareerModal({ scanFx: true });
+      renderCareerModal({ scanFx: false });
     });
   }
   document.addEventListener('click', (e) => {
@@ -3140,14 +3140,20 @@
       btn.addEventListener('click', () => {
         activeCareerTab = btn.dataset.careerTab || 'jobs';
         activeCareerChannel = 'ALL';
+        liveCareerReqSeq += 1;
         liveCareerPayload = null;
+        const scanBtn = careerSearchForm ? careerSearchForm.querySelector('.career-scan-btn') : null;
+        if (scanBtn) {
+          scanBtn.disabled = false;
+          scanBtn.textContent = '🔍 스캔';
+        }
         careerTabsEl.querySelectorAll('[data-career-tab]').forEach((b) => {
           const isAct = b === btn;
           b.classList.toggle('active', isAct);
           b.setAttribute('aria-selected', String(isAct));
         });
         if (careerScrollBody) careerScrollBody.scrollTop = 0;
-        renderCareerModal({ scanFx: true });
+        renderCareerModal({ scanFx: false });
       });
     });
   }
