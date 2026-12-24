@@ -2788,7 +2788,7 @@
     }
 
     const cardsHtml = list
-      .map((item, idx) => {
+      .map((item) => {
         const srcCls = getCareerSourceClass(item.source || '');
         const safeUrl = normalizeCareerItemUrl(item.url);
         return `
@@ -2806,7 +2806,6 @@
               <p class="career-card-cond" style="margin:0;">${escapeHtml(item.condition || '세부 조건은 공고 원문에서 확인하세요.')}</p>
             </div>
             <div class="career-card-foot">
-              <button type="button" class="career-card-ai-btn" data-ai-card-idx="${idx}">🤖 AI 분석</button>
               <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="career-link-btn">공고 열기 ↗</a>
             </div>
           </article>
@@ -2819,159 +2818,15 @@
       subBarHtml +
       `<div class="career-card-grid">${cardsHtml}</div>`;
 
-    bindCareerCategoryEvents(t, channels, payload, list);
+    bindCareerCategoryEvents(t, channels, payload);
   }
 
-  function bindCareerCategoryEvents(t, channels, payload, currentList = []) {
+  function bindCareerCategoryEvents(t, channels, payload) {
     if (!careerTableWrap) return;
     careerTableWrap.querySelectorAll('[data-cat-id]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeCareerChannel = btn.dataset.catId || 'ALL';
         renderCareerCategoryView(t, channels, payload, false);
-      });
-    });
-    careerTableWrap.querySelectorAll('[data-ai-card-idx]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.dataset.aiCardIdx);
-        const item = currentList[idx];
-        if (!item) return;
-        const q = `"${item.company} - ${item.title}" 공고에 지원할 때 핵심 준비 포인트와 관련 검색어를 알려줘`;
-        askCareerAiAssistant(q, item);
-      });
-    });
-  }
-
-  // 우측 KSIS AI 커리어 비서 (Apps Script Gemini 연동 + 미설정 시 즉시 스마트 폴백)
-  const careerAiFeed = document.getElementById('career-ai-feed');
-  const careerAiChips = document.getElementById('career-ai-chips');
-  const careerAiForm = document.getElementById('career-ai-form');
-  const careerAiInput = document.getElementById('career-ai-input');
-  const careerAiSend = document.getElementById('career-ai-send');
-
-  function appendCareerAiMsg(role, htmlText, keywords = []) {
-    if (!careerAiFeed) return null;
-    const box = document.createElement('div');
-    box.className = `career-ai-msg ${role === 'user' ? 'is-user' : 'is-bot'}`;
-    box.innerHTML = htmlText;
-    if (Array.isArray(keywords) && keywords.length > 0) {
-      const kwRow = document.createElement('div');
-      kwRow.className = 'career-ai-kw-row';
-      keywords.slice(0, 5).forEach((kw) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'career-ai-kw-btn';
-        b.textContent = `🔍 ${kw}`;
-        b.addEventListener('click', () => {
-          if (careerQueryInput) careerQueryInput.value = kw;
-          saveRecentCareerQuery(kw);
-          renderCareerModal({ scanFx: true });
-        });
-        kwRow.appendChild(b);
-      });
-      box.appendChild(kwRow);
-    }
-    careerAiFeed.appendChild(box);
-    careerAiFeed.scrollTop = careerAiFeed.scrollHeight;
-    return box;
-  }
-
-  function buildLocalCareerAiFallback(question, focusItem) {
-    const t = buildCareerSearchTerms();
-    const q = t.rawQ || '';
-    const items = (liveCareerPayload && Array.isArray(liveCareerPayload.items) && liveCareerPayload.items) || [];
-    if (focusItem) {
-      return {
-        reply:
-          `<strong>[${escapeHtml(focusItem.source)}] ${escapeHtml(focusItem.company)}</strong><br />` +
-          `• <strong>공고명:</strong> ${escapeHtml(focusItem.title)}<br />` +
-          `• <strong>조건:</strong> ${escapeHtml(focusItem.condition || '원문 확인')}<br />` +
-          `• <strong>준비 팁:</strong> 공고 제목의 핵심 직무 키워드를 이력서 상단 경력 요약에 먼저 배치하고, 마감일(<strong>${escapeHtml(focusItem.deadline || '확인')}</strong>) 전 미리 지원하는 것이 유리합니다.`,
-        keywords: [q || focusItem.title.split(/\s+/)[0] || '채용', '국민취업지원제도', '공공기관']
-      };
-    }
-    if (/요약|핵심|스캔/.test(question) && items.length > 0) {
-      const top3 = items.slice(0, 3).map((it) => `• [${escapeHtml(it.source)}] <strong>${escapeHtml(it.company)}</strong> — ${escapeHtml(it.title.slice(0, 36))}`).join('<br />');
-      return {
-        reply: `현재 <strong>[${escapeHtml(t.displayRegion)}]</strong> 최신 공고 <strong>${items.length}건</strong>이 스캔되었습니다.<br /><br />${top3}<br /><br />카드 하단의 <strong>🤖 AI 분석</strong>을 누르면 개별 공고별 팁도 바로 확인하실 수 있습니다.`,
-        keywords: q ? [q, `${q} 신입`, `${q} 공공기관`] : ['직업상담사', '행정 사무', '파이썬 데이터']
-      };
-    }
-    const baseKws = /상담|복지/.test(question + ' ' + q)
-      ? ['직업상담사', '국민취업지원제도', '취업지원관', '일자리센터']
-      : /개발|파이썬|AI|데이터/i.test(question + ' ' + q)
-        ? ['파이썬', '생성형 AI', '데이터 분석', '업무 자동화']
-        : ['직업상담사', '회계 사무', '공공기관 행정', '생성형 AI'];
-    return {
-      reply:
-        `<strong>[${escapeHtml(t.displayRegion)} · ${escapeHtml(t.displayExp)}]</strong> 기준으로 바로 스캔해 볼 만한 실용 검색어를 추천해 드립니다.<br />` +
-        `아래 초록색 키워드를 누르시면 <strong>즉시 실시간 스캔</strong>이 실행됩니다.`,
-      keywords: baseKws
-    };
-  }
-
-  async function askCareerAiAssistant(rawQuestion, focusItem = null) {
-    const question = String(rawQuestion || '').trim();
-    if (!question) return;
-    appendCareerAiMsg('user', escapeHtml(question));
-    const loadingEl = appendCareerAiMsg('bot', '🛰️ KSIS AI가 조건과 공고를 분석 중입니다...');
-    if (careerAiSend) careerAiSend.disabled = true;
-
-    const endpoint = String(SUBSCRIBE_CFG.endpoint || '').trim();
-    const t = buildCareerSearchTerms();
-    const topSample = ((liveCareerPayload && liveCareerPayload.items) || [])
-      .slice(0, 6)
-      .map((it) => `[${it.source}] ${it.company} - ${it.title} (${it.deadline})`)
-      .join(' | ');
-    const ctxObj = {
-      tab: activeCareerTab,
-      keyword: t.rawQ || '',
-      region: t.displayRegion,
-      cond: t.displayExp,
-      focus: focusItem ? `${focusItem.source} ${focusItem.company} ${focusItem.title} ${focusItem.condition}` : '',
-      scanned: topSample
-    };
-
-    try {
-      if (!endpoint) throw new Error('NO_ENDPOINT');
-      const params = new URLSearchParams({
-        ai: 'career',
-        q: question.slice(0, 180),
-        ctx: JSON.stringify(ctxObj).slice(0, 900),
-        t: String(Date.now())
-      });
-      const resp = await fetch(`${endpoint}?${params.toString()}`, { method: 'GET' });
-      const data = await resp.json();
-      if (data && data.ok && data.reply) {
-        if (loadingEl) loadingEl.remove();
-        const formatted = escapeHtml(data.reply).replace(/\n/g, '<br />');
-        appendCareerAiMsg('bot', formatted, Array.isArray(data.keywords) ? data.keywords : []);
-        return;
-      }
-      throw new Error('FALLBACK');
-    } catch {
-      if (loadingEl) loadingEl.remove();
-      const fb = buildLocalCareerAiFallback(question, focusItem);
-      appendCareerAiMsg('bot', fb.reply, fb.keywords);
-    } finally {
-      if (careerAiSend) careerAiSend.disabled = false;
-    }
-  }
-
-  if (careerAiForm) {
-    careerAiForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!careerAiInput) return;
-      const q = careerAiInput.value.trim();
-      if (!q) return;
-      careerAiInput.value = '';
-      askCareerAiAssistant(q);
-    });
-  }
-  if (careerAiChips) {
-    careerAiChips.querySelectorAll('[data-ai-prompt]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const prompt = btn.dataset.aiPrompt || '';
-        if (prompt) askCareerAiAssistant(prompt);
       });
     });
   }
