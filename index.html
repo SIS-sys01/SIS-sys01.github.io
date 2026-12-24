@@ -31,7 +31,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 
-  <link rel="stylesheet" href="css/style.css?v=20261224a" />
+  <link rel="stylesheet" href="css/style.css?v=20261224b" />
 </head>
 <body>
   <!-- 우주 별빛 + 별자리 연결선 + 스크롤 반응형 궤도 캔버스 -->
@@ -879,16 +879,52 @@
 
         <div class="career-filter-row" aria-label="채용·훈련 전환 탭">
           <div class="career-tabs" id="career-tabs" role="tablist">
-            <button type="button" class="bnews-tab active" data-career-tab="jobs" role="tab" aria-selected="true">📋 채용 통합 레이더 (8곳)</button>
-            <button type="button" class="bnews-tab" data-career-tab="trainings" role="tab" aria-selected="false">🎓 국비훈련 · 자격 레이더 (6곳)</button>
+            <button type="button" class="bnews-tab active" data-career-tab="jobs" role="tab" aria-selected="true">📋 채용 통합 레이더 (4대 실시간)</button>
+            <button type="button" class="bnews-tab" data-career-tab="trainings" role="tab" aria-selected="false">🎓 국비훈련 · 자격 레이더</button>
           </div>
         </div>
       </header>
 
-      <div class="dossier-scroll-body" id="career-scroll-body">
-        <div class="career-summary-bar" id="career-summary-bar"></div>
-        <div class="career-recent-row" id="career-recent-row" hidden></div>
-        <div class="career-table-wrap" id="career-table-wrap"></div>
+      <div class="career-workspace-grid">
+        <div class="dossier-scroll-body" id="career-scroll-body">
+          <div class="career-summary-bar" id="career-summary-bar"></div>
+          <div class="career-recent-row" id="career-recent-row" hidden></div>
+          <div class="career-table-wrap" id="career-table-wrap"></div>
+        </div>
+
+        <!-- 우측 KSIS AI 커리어 비서 패널 -->
+        <aside class="career-ai-panel" id="career-ai-panel" aria-label="KSIS AI 커리어 비서">
+          <div class="career-ai-head">
+            <div class="career-ai-title">
+              <span class="career-ai-dot" aria-hidden="true"></span>
+              <strong>AI에게 물어보세요</strong>
+            </div>
+            <span class="career-ai-badge mono">KSIS AI</span>
+          </div>
+          <div class="career-ai-feed" id="career-ai-feed">
+            <div class="career-ai-msg is-bot">
+              안녕하세요! <strong>KSIS AI 커리어 비서</strong>입니다.<br />
+              원하는 조건을 말로 물어보시면 <strong>맞춤 검색어 · 스캔 결과 요약 · 준비 포인트</strong>를 바로 정리해 드립니다.
+            </div>
+          </div>
+          <div class="career-ai-chips" id="career-ai-chips">
+            <button type="button" class="career-ai-chip" data-ai-prompt="현재 조건에 맞는 실용적인 검색어 4개 추천해줘">✨ 맞춤 검색어</button>
+            <button type="button" class="career-ai-chip" data-ai-prompt="지금 스캔된 공고 중 눈여겨볼 핵심 포인트 요약해줘">📋 스캔 결과 요약</button>
+            <button type="button" class="career-ai-chip" data-ai-prompt="이 분야 취업에 유리한 자격증과 국비훈련 추천해줘">🎓 자격·국비 추천</button>
+            <button type="button" class="career-ai-chip" data-ai-prompt="서류와 면접에서 꼭 어필해야 할 핵심 포인트 알려줘">📝 면접·자소서 팁</button>
+          </div>
+          <form class="career-ai-form" id="career-ai-form">
+            <input
+              type="text"
+              id="career-ai-input"
+              class="career-ai-input"
+              placeholder="직무·조건·공고에 대해 물어보세요..."
+              maxlength="160"
+              autocomplete="off"
+            />
+            <button type="submit" class="career-ai-send" id="career-ai-send">전송</button>
+          </form>
+        </aside>
       </div>
 
       <footer class="dossier-footer">
@@ -965,8 +1001,8 @@
     </button>
   </div>
 
-  <script src="js/data.js?v=20261224a"></script>
-  <script src="js/orbital-bg.js?v=20261224a"></script>
-  <script src="js/main.js?v=20261224a"></script>
+  <script src="js/data.js?v=20261224b"></script>
+  <script src="js/orbital-bg.js?v=20261224b"></script>
+  <script src="js/main.js?v=20261224b"></script>
 </body>
 </html>

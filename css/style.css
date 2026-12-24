@@ -3819,10 +3819,18 @@ body.page-sequenced .hero .is-hero-live {
    -------------------------------------------------------------------------- */
 .career-modal-shell {
   position: relative;
-  width: min(94vw, 900px);
-  height: min(85vh, 720px);
-  max-height: 85vh;
+  width: min(96vw, 1180px);
+  height: min(88vh, 780px);
+  max-height: 88vh;
   border-radius: var(--radius-lg);
+}
+
+.career-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .career-header {
@@ -4501,6 +4509,302 @@ body.page-sequenced .hero .is-hero-live {
 .career-cat-btn.src-qnet.is-active {
   background: rgba(234, 179, 8, 0.24);
   border-color: #facc15;
+}
+
+/* 직행 감성 시원한 2열 카드 그리드 + 출처별 컬러 포인트 */
+.career-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.72rem;
+  padding: 0.8rem;
+}
+
+.career-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.52rem;
+  padding: 0.88rem 0.96rem;
+  border-radius: 12px;
+  background: rgba(11, 21, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-left: 3px solid rgba(56, 189, 248, 0.55);
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.career-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.48);
+  background: rgba(15, 29, 56, 0.96);
+}
+
+.career-card.src-work24 { border-left-color: #10b981; }
+.career-card.src-gojobs { border-left-color: #3b82f6; }
+.career-card.src-alio { border-left-color: #a855f7; }
+.career-card.src-saramin { border-left-color: #0ea5e9; }
+.career-card.src-kdigital { border-left-color: #14b8a6; }
+.career-card.src-qnet { border-left-color: #eab308; }
+
+.career-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.career-card-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  flex-wrap: wrap;
+}
+
+.career-card-reg {
+  font-size: 0.66rem;
+  color: #94a3b8;
+  font-family: var(--font-mono);
+}
+
+.career-card-company {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #bae6fd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.career-card-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.42;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.career-card-cond {
+  font-size: 0.74rem;
+  color: #94a3b8;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.career-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding-top: 0.46rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.career-card-ai-btn {
+  padding: 0.26rem 0.56rem;
+  border-radius: 7px;
+  border: 1px solid rgba(129, 140, 248, 0.38);
+  background: rgba(79, 70, 229, 0.16);
+  color: #c7d2fe;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.career-card-ai-btn:hover {
+  background: rgba(79, 70, 229, 0.32);
+  border-color: rgba(165, 180, 252, 0.72);
+  color: #ffffff;
+}
+
+/* 우측 KSIS AI 커리어 비서 패널 */
+.career-ai-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid rgba(56, 189, 248, 0.2);
+  background: rgba(6, 13, 28, 0.94);
+}
+
+.career-ai-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.72rem 0.95rem;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.16);
+  background: rgba(10, 22, 46, 0.9);
+}
+
+.career-ai-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  color: #f8fafc;
+}
+
+.career-ai-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #38bdf8;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
+}
+
+.career-ai-badge {
+  font-size: 0.64rem;
+  padding: 0.14rem 0.44rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.36);
+}
+
+.career-ai-feed {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.78rem 0.88rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.career-ai-msg {
+  font-size: 0.76rem;
+  line-height: 1.56;
+  padding: 0.62rem 0.76rem;
+  border-radius: 11px;
+  word-break: keep-all;
+}
+
+.career-ai-msg.is-bot {
+  background: rgba(15, 28, 56, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  color: #dbeafe;
+  align-self: flex-start;
+  max-width: 96%;
+}
+
+.career-ai-msg.is-user {
+  background: rgba(2, 132, 199, 0.28);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #f8fafc;
+  align-self: flex-end;
+  max-width: 88%;
+}
+
+.career-ai-kw-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+  margin-top: 0.48rem;
+}
+
+.career-ai-kw-btn {
+  padding: 0.22rem 0.52rem;
+  border-radius: 999px;
+  border: 1px solid rgba(52, 211, 153, 0.48);
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  font-size: 0.69rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.career-ai-kw-btn:hover {
+  background: rgba(16, 185, 129, 0.32);
+  color: #ffffff;
+}
+
+.career-ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+  padding: 0.52rem 0.82rem;
+  border-top: 1px solid rgba(56, 189, 248, 0.12);
+  background: rgba(8, 17, 36, 0.85);
+}
+
+.career-ai-chip {
+  padding: 0.24rem 0.52rem;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  background: rgba(15, 23, 42, 0.86);
+  color: #cbd5e1;
+  font-size: 0.69rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.career-ai-chip:hover {
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #ffffff;
+}
+
+.career-ai-form {
+  display: flex;
+  gap: 0.38rem;
+  padding: 0.6rem 0.82rem 0.72rem;
+  border-top: 1px solid rgba(56, 189, 248, 0.16);
+  background: rgba(7, 15, 32, 0.96);
+}
+
+.career-ai-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.46rem 0.68rem;
+  border-radius: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  font-size: 0.76rem;
+}
+
+.career-ai-input:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+.career-ai-send {
+  padding: 0.46rem 0.76rem;
+  border-radius: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.career-ai-send:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+@media (max-width: 960px) {
+  .career-workspace-grid {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .career-modal-shell .dossier-scroll-body {
+    overflow-y: visible;
+  }
+  .career-card-grid {
+    grid-template-columns: 1fr;
+  }
+  .career-ai-panel {
+    border-left: none;
+    border-top: 1px solid rgba(56, 189, 248, 0.24);
+    min-height: 280px;
+    max-height: 360px;
+  }
 }
 
 /* 채널 카테고리 탭 바 (전체 추천 + 개별 사이트 탭) */

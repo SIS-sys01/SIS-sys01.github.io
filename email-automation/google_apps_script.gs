@@ -230,6 +230,20 @@ function doGet(e) {
     }
   }
 
+  // A-01. KSIS AI 커리어 비서 (?ai=career&q=...&ctx=...) — 스크립트 속성 GEMINI_API_KEY 사용
+  if (params.ai === 'career') {
+    try {
+      const q = String(params.q || '').trim().slice(0, 200);
+      const ctxRaw = String(params.ctx || '').slice(0, 1000);
+      const aiRes = handleCareerAiAssistant(q, ctxRaw);
+      return ContentService.createTextOutput(JSON.stringify(aiRes))
+        .setMimeType(ContentService.MimeType.JSON);
+    } catch (err) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+  }
+
   // A-0. KSIS 통합 취업·훈련 레이더 실시간 검색 API (?radar=jobs|trainings&q=...&regions=...&exps=...)
   if (params.radar) {
     try {
@@ -1002,6 +1016,77 @@ function searchLiveTrainings(query, regions) {
     items: latestAll,
     bySource: bySource
   };
+}
+
+/**
+ * KSIS AI 커리어 비서 — 스크립트 속성 GEMINI_API_KEY 사용 (하드코딩 금지)
+ * - Gemini Interactions API v1 (gemini-3.5-flash-lite 우선, gemini-4-hydrogen 폴백)
+ */
+function handleCareerAiAssistant(question, ctxRaw) {
+  const apiKey = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
+  if (!apiKey) {
+    return { ok: false, reason: 'NO_GEMINI_KEY' };
+  }
+  let ctx = {};
+  try {
+    ctx = JSON.parse(ctxRaw || '{}') || {};
+  } catch (_) {}
+
+  const prompt =
+    '너는 대한민국 취업·국비훈련 전문 "KSIS AI 커리어 비서"다. 비전공자도 이해하기 쉽게 친절하고 실용적인 한국어로 4~6줄 이내로 핵심만 답하라.\n' +
+    '반드시 아래 JSON 형식으로만 응답하라:\n' +
+    '{"reply":"답변 본문(줄바꿈은 \\n 사용, 마크다운 기호 없이 깔끔하게)","keywords":["바로 스캔할 추천 검색어 2~4개"]}\n\n' +
+    '[현재 화면 상태]\n' +
+    '- 탭: ' + (ctx.tab === 'trainings' ? '국비훈련·자격' : '채용 통합') + '\n' +
+    '- 검색어: ' + (ctx.keyword || '미입력') + ' / 지역: ' + (ctx.region || '전국 전체') + ' / 조건: ' + (ctx.cond || '조건 전체') + '\n' +
+    (ctx.focus ? '- 선택한 공고: ' + ctx.focus + '\n' : '') +
+    (ctx.scanned ? '- 현재 스캔된 상위 공고: ' + ctx.scanned + '\n' : '') +
+    '\n[사용자 질문]\n' + question;
+
+  const models = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen'];
+  for (let i = 0; i < models.length; i++) {
+    try {
+      const resp = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1/interactions', {
+        method: 'post',
+        contentType: 'application/json',
+        muteHttpExceptions: true,
+        headers: { 'x-goog-api-key': apiKey },
+        payload: JSON.stringify({
+          model: models[i],
+          store: false,
+          input: prompt
+        })
+      });
+      if (resp.getResponseCode() !== 200) continue;
+      const body = JSON.parse(resp.getContentText('UTF-8'));
+      const outs = (body && body.outputs) || [];
+      let rawTxt = '';
+      for (let k = 0; k < outs.length; k++) {
+        if (outs[k] && outs[k].type === 'text' && outs[k].text) {
+          rawTxt += outs[k].text;
+        }
+      }
+      const cleaned = rawTxt.replace(/```json|```/gi, '').trim();
+      const mObj = cleaned.match(/\{[\s\S]*\}/);
+      if (mObj) {
+        const parsed = JSON.parse(mObj[0]);
+        if (parsed && parsed.reply) {
+          return {
+            ok: true,
+            model: models[i],
+            reply: String(parsed.reply).trim(),
+            keywords: Array.isArray(parsed.keywords) ? parsed.keywords.slice(0, 4) : []
+          };
+        }
+      }
+      if (cleaned) {
+        return { ok: true, model: models[i], reply: cleaned.slice(0, 600), keywords: [] };
+      }
+    } catch (err) {
+      Logger.log('Career AI error (' + models[i] + '): ' + err);
+    }
+  }
+  return { ok: false, reason: 'AI_UNAVAILABLE' };
 }
 
 /**
