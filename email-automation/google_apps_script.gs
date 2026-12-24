@@ -1059,11 +1059,25 @@ function handleCareerAiAssistant(question, ctxRaw) {
       });
       if (resp.getResponseCode() !== 200) continue;
       const body = JSON.parse(resp.getContentText('UTF-8'));
-      const outs = (body && body.outputs) || [];
       let rawTxt = '';
-      for (let k = 0; k < outs.length; k++) {
-        if (outs[k] && outs[k].type === 'text' && outs[k].text) {
-          rawTxt += outs[k].text;
+      // Interactions API v1: steps[*].content[*].text 추출
+      const steps = (body && body.steps) || [];
+      for (let s = 0; s < steps.length; s++) {
+        const st = steps[s];
+        if (!st || !Array.isArray(st.content)) continue;
+        for (let p = 0; p < st.content.length; p++) {
+          if (st.content[p] && st.content[p].type === 'text' && st.content[p].text) {
+            rawTxt += st.content[p].text;
+          }
+        }
+      }
+      // 호환 폴백: outputs[*].text
+      if (!rawTxt) {
+        const outs = (body && body.outputs) || [];
+        for (let k = 0; k < outs.length; k++) {
+          if (outs[k] && outs[k].type === 'text' && outs[k].text) {
+            rawTxt += outs[k].text;
+          }
         }
       }
       const cleaned = rawTxt.replace(/```json|```/gi, '').trim();
